@@ -102,6 +102,7 @@ You never type an ID: write `[[`, pick the note, and Kram fills in the rest.
 - On the disk, notes are always encrypted, also while Kram is open. File names are disguised too, because they would give away what you write about. Readable text exists only in memory, so a crash or an empty battery leaves nothing behind.
 - While Kram is closed, a reminder only says how many cards are waiting.
 - A recovery code from the start: without it, a deleted passkey would lock the notes for good.
+- If the recovery code is lost, the YubiKey is enough to make a new one. The old code then no longer opens Kram, except in older copies and backups of its folder.
 
 ## Made to last
 

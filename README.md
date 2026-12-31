@@ -13,7 +13,7 @@ dotnet run --project src/Kram.Desktop
 ```
 
 - The AI for suggestions and flashcards is set up in **Settings**. It downloads [llama.cpp](https://github.com/ggml-org/llama.cpp) and two models. Everything else works without it.
-- [Hinkelstein](https://github.com/binerdy/hinkelstein) is needed to open Kram with a YubiKey. The recovery code always works.
+- [Hinkelstein](https://github.com/binerdy/hinkelstein) is needed to open Kram with a YubiKey. The recovery code always works, and with the YubiKey you can make a new one in **Settings**.
 
 ## Read on
 

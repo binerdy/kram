@@ -1,6 +1,4 @@
-﻿using System.Buffers.Binary;
-using System.IO.Pipes;
-using System.Text;
+﻿using System.Text;
 using System.Text.Json.Nodes;
 using Kram.Core.Opening;
 using Kram.Tests.Support;
@@ -46,6 +44,26 @@ public sealed class OpeningTests : IDisposable
     }
 
     [Fact]
+    public void A_new_recovery_code_takes_the_place_of_the_former_one()
+    {
+        var (former, code) = (RecoveryCode.Create(), RecoveryCode.Create());
+        var secret = new PasskeySecret("id", new byte[32]);
+        var door = new Door(this.DoorPath);
+        using var key = door.Create(former);
+        door.Add(secret, key);
+        var box = key.Seal("menhir"u8, "note");
+
+        door.Replace(code, key);
+
+        var reopened = new Door(this.DoorPath);
+        using var byCode = reopened.Open(code);
+        using var byPasskey = reopened.Open(secret);
+        Assert.Equal("menhir"u8, byCode.Open(box, "note"));
+        Assert.Equal("menhir"u8, byPasskey.Open(box, "note"));
+        Assert.Equal(OpeningProblem.WrongRecoveryCode, Assert.Throws<OpeningException>(() => reopened.Open(former)).Problem);
+    }
+
+    [Fact]
     public void A_recovery_code_forgives_how_it_is_typed()
     {
         var code = string.Join('-', Enumerable.Repeat("0A1B", 13));
@@ -59,7 +77,7 @@ public sealed class OpeningTests : IDisposable
     public async Task Hinkelstein_is_asked_for_a_passkey_and_hands_over_its_secret()
     {
         var pipe = $"kram-test-{Guid.NewGuid():N}";
-        var asked = AnswerOnceAsync(pipe, """{"problem":"None","values":["{\"id\":\"cGFzcw\",\"clientExtensionResults\":{\"prf\":{\"results\":{\"first\":\"c2VjcmV0\"}}}}"],"detail":""}""");
+        var asked = FakeHinkelstein.AnswerOnceAsync(pipe, """{"problem":"None","values":["{\"id\":\"cGFzcw\",\"clientExtensionResults\":{\"prf\":{\"results\":{\"first\":\"c2VjcmV0\"}}}}"],"detail":""}""");
 
         var secret = await new Hinkelstein(pipe).AskForSecretAsync("cGFzcw", CancellationToken.None);
 
@@ -80,7 +98,7 @@ public sealed class OpeningTests : IDisposable
     public async Task What_goes_wrong_in_hinkelstein_has_a_name(string reply, OpeningProblem problem)
     {
         var pipe = $"kram-test-{Guid.NewGuid():N}";
-        _ = AnswerOnceAsync(pipe, reply);
+        _ = FakeHinkelstein.AnswerOnceAsync(pipe, reply);
 
         var exception = await Assert.ThrowsAsync<OpeningException>(() => new Hinkelstein(pipe).CreatePasskeyAsync(CancellationToken.None));
 
@@ -93,20 +111,5 @@ public sealed class OpeningTests : IDisposable
         var exception = await Assert.ThrowsAsync<OpeningException>(() => new Hinkelstein($"kram-test-{Guid.NewGuid():N}").CreatePasskeyAsync(CancellationToken.None));
 
         Assert.Equal(OpeningProblem.HinkelsteinIsNotRunning, exception.Problem);
-    }
-
-    private static async Task<JsonNode> AnswerOnceAsync(string name, string reply)
-    {
-        await using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-        await pipe.WaitForConnectionAsync();
-        var size = new byte[sizeof(int)];
-        await pipe.ReadExactlyAsync(size);
-        var request = new byte[BinaryPrimitives.ReadInt32LittleEndian(size)];
-        await pipe.ReadExactlyAsync(request);
-        var answer = Encoding.UTF8.GetBytes(reply);
-        BinaryPrimitives.WriteInt32LittleEndian(size, answer.Length);
-        await pipe.WriteAsync(size);
-        await pipe.WriteAsync(answer);
-        return JsonNode.Parse(request)!;
     }
 }

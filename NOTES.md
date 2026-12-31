@@ -26,6 +26,7 @@ Tried with Hinkelstein's own code from commit `a2e4229` and a simulated YubiKey,
 
 - Kram uses the direct connection that `hink` and the browser use as well.
 - It gets a key, and the same key again after both were closed and opened.
+- After a touch, Kram can make a new recovery code. The old one then opens nothing, the YubiKey still does.
 - If Hinkelstein is closed, too old, or no longer has the passkey, Kram says so. The recovery code works in every case.
 
 ## Watch out
@@ -34,6 +35,8 @@ Tried with Hinkelstein's own code from commit `a2e4229` and a simulated YubiKey,
 - **Android 14 or newer** is needed.
 - **Hinkelstein knows Kram by its signing certificate.** If Kram gets signed with another key, it no longer gets its key. So choose the final signing key before real notes are in it. A debug build counts as another app.
 - **Deleting the passkey in Hinkelstein locks the notes for good**, so Kram needs its own recovery code from the start.
+- **Do not connect with Hinkelstein 2026-12-31.12.** Kram says it is too old, but a useless passkey for Kram stays behind in Hinkelstein.
+- **The phone needs a passkey of its own.** Hinkelstein gives an Android app only the keys of passkeys that this app created. `door.json` has room for one passkey so far, so it needs room for one per kind of device.
 
 ## Still open
 

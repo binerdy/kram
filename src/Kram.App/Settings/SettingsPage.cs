@@ -138,6 +138,15 @@ public sealed partial class SettingsPage : Page
     }
 
     [RelayCommand]
+    private async Task RenewCodeAsync()
+    {
+        if (await RecoveryCodePage.ForOpenNotesAsync(this.workspace) is { } page)
+        {
+            this.workspace.Navigator.Go(page);
+        }
+    }
+
+    [RelayCommand]
     private void ShowDataFolder() => this.workspace.Platform.ShowFolder(this.DataFolder);
 
     [RelayCommand]

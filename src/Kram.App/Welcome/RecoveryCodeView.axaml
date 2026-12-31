@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:f="using:Kram.App.Foundation"
@@ -9,6 +9,7 @@
     <StackPanel MaxWidth="560" Margin="24" Spacing="16" VerticalAlignment="Center">
       <TextBlock Classes="title" Text="{Binding Title}" />
       <TextBlock Text="{f:Text recovery.help}" LineHeight="23" />
+      <TextBlock Text="{f:Text recovery.former}" LineHeight="23" IsVisible="{Binding ReplacesFormer}" />
       <Border Classes="card" Padding="20">
         <SelectableTextBlock Classes="mono" Text="{Binding Code}" FontSize="20" LineHeight="32" TextAlignment="Center" />
       </Border>
@@ -17,7 +18,10 @@
         <TextBlock Text="{f:Text recovery.typeEnd}" />
         <TextBox Classes="mono" Text="{Binding LastCharacters}" MaxLength="8" AutomationProperties.Name="{f:Text recovery.typeEnd}" />
       </StackPanel>
-      <Button Classes="primary" Command="{Binding FinishCommand}" Content="{f:Text next}" HorizontalAlignment="Left" IsDefault="True" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Command="{Binding FinishCommand}" Content="{Binding Accept}" IsDefault="True" />
+        <Button Classes="quiet" Command="{Binding CancelCommand}" Content="{f:Text cancel}" IsVisible="{Binding ReplacesFormer}" />
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

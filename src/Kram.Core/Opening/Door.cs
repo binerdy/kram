@@ -44,6 +44,13 @@ public sealed class Door
         this.Save(this.locks with { Passkey = secret.Passkey, Hinkelstein = lockKey.SealKey(key, PasskeyLabel) });
     }
 
+    // One write: either the former code still opens the door or the new one does, never neither.
+    public void Replace(RecoveryCode code, SealingKey key)
+    {
+        using var lockKey = code.ToKey();
+        this.Save(this.locks with { Recovery = lockKey.SealKey(key, RecoveryLabel) });
+    }
+
     public SealingKey Open(PasskeySecret secret) => Open(secret.ToKey(), this.locks.Hinkelstein, PasskeyLabel, OpeningProblem.PasskeyNotFound);
 
     public SealingKey Open(RecoveryCode code) => Open(code.ToKey(), this.locks.Recovery, RecoveryLabel, OpeningProblem.WrongRecoveryCode);

@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:f="using:Kram.App.Foundation"
@@ -14,6 +14,7 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <TextBlock Text="{Binding TouchStatus}" VerticalAlignment="Center" />
           <Button Grid.Column="1" Command="{Binding ConnectCommand}" Content="{f:Text connect.now}" IsVisible="{Binding !OpensWithTouch}" />
+          <Button Grid.Column="1" Command="{Binding RenewCodeCommand}" Content="{f:Text recovery.renew}" IsVisible="{Binding OpensWithTouch}" />
         </Grid>
       </Border>
 

@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:f="using:Kram.App.Foundation"
@@ -16,6 +16,7 @@
       <TextBlock Text="{f:Text opening.code}" />
       <TextBox Classes="mono" Text="{Binding Code}" TextWrapping="Wrap" AutomationProperties.Name="{f:Text opening.code}" />
       <Button Command="{Binding UseCodeCommand}" Content="{f:Text opening.openWithCode}" HorizontalAlignment="Center" IsDefault="{Binding AsksForCode}" />
+      <TextBlock Classes="soft" Text="{f:Text opening.codeLost}" TextAlignment="Center" IsVisible="{Binding CanTouch}" />
     </StackPanel>
   </StackPanel>
 </UserControl>

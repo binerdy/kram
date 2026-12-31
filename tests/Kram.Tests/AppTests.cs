@@ -27,6 +27,8 @@ public sealed class AppTests : IDisposable
     private static readonly string Pictures = Path.Combine(Repository.Folder, ".artifacts", "screenshots");
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
 
+    private static readonly string Pipe = $"kram-test-{Guid.NewGuid():N}";
+
     private readonly string folder = Directory.CreateTempSubdirectory("kram-app").FullName;
     private readonly FakeLlama llama = new();
     private readonly TestClock clock = new();
@@ -123,11 +125,21 @@ public sealed class AppTests : IDisposable
         workspace.Dialogs.Current!.No();
         await deleting;
 
+        workspace.Navigator.Start(new SettingsPage(workspace));
+        Connect(workspace);
+        await RenewAsync(workspace, FakeHinkelstein.Secret);
+        Assert.IsType<RecoveryCodePage>(workspace.Navigator.Current);
+        Picture("17-new-recovery-code");
+        workspace.Navigator.Back();
+        Picture("18-settings-connected");
+
         window.Close();
         using var closed = this.CreateWorkspace();
         closed.Start();
         var again = Show(closed, width, height);
         Save(again, $"{language}-16-closed");
+        Assert.IsType<ClosedPage>(closed.Navigator.Current).AskForCodeCommand.Execute(null);
+        Save(again, $"{language}-19-closed-code");
         again.Close();
     });
 
@@ -157,6 +169,52 @@ public sealed class AppTests : IDisposable
         await closed.UseCodeCommand.ExecuteAsync(null);
 
         Assert.Equal("A standing stone.", Assert.Single(reopened.Open.Notebook.All).Text);
+    });
+
+    [Fact]
+    public Task A_new_recovery_code_counts_only_once_it_is_written_down() => Run(async () =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace();
+        var former = Begin(workspace);
+        workspace.Navigator.Start(new SettingsPage(workspace));
+        Connect(workspace);
+
+        await RenewAsync(workspace, FakeHinkelstein.Secret);
+        var cancelled = Assert.IsType<RecoveryCodePage>(workspace.Navigator.Current);
+        cancelled.CancelCommand.Execute(null);
+        Assert.IsType<SettingsPage>(workspace.Navigator.Current);
+        Assert.True(this.Opens(former));
+        Assert.False(this.Opens(cancelled.Code));
+
+        await RenewAsync(workspace, FakeHinkelstein.Secret);
+        var page = Assert.IsType<RecoveryCodePage>(workspace.Navigator.Current);
+        page.LastCharacters = "????";
+        await page.FinishCommand.ExecuteAsync(null);
+        Assert.True(this.Opens(former));
+        page.LastCharacters = page.Code[^4..];
+        await page.FinishCommand.ExecuteAsync(null);
+
+        Assert.IsType<SettingsPage>(workspace.Navigator.Current);
+        Assert.True(this.Opens(page.Code));
+        Assert.False(this.Opens(former));
+    });
+
+    [Theory]
+    [InlineData(FakeHinkelstein.Refusal)]
+    [InlineData(FakeHinkelstein.OtherSecret)]
+    public Task Without_the_right_touch_there_is_no_new_recovery_code(string reply) => Run(async () =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace();
+        var former = Begin(workspace);
+        workspace.Navigator.Start(new SettingsPage(workspace));
+        Connect(workspace);
+
+        await RenewAsync(workspace, reply);
+
+        Assert.IsType<SettingsPage>(workspace.Navigator.Current);
+        Assert.True(this.Opens(former));
     });
 
     [Fact]
@@ -247,6 +305,15 @@ public sealed class AppTests : IDisposable
         return recovery.Code;
     }
 
+    private static void Connect(Workspace workspace) => workspace.Door.Add(new PasskeySecret("cGFzcw", "secret"u8.ToArray()), workspace.Open.Key);
+
+    private static async Task RenewAsync(Workspace workspace, string reply)
+    {
+        var asked = FakeHinkelstein.AnswerOnceAsync(Pipe, reply);
+        await Assert.IsType<SettingsPage>(workspace.Navigator.Current).RenewCodeCommand.ExecuteAsync(null);
+        await asked;
+    }
+
     private static NoteReader ReaderIn(Workspace workspace) => Assert.IsType<NoteReader>(Assert.IsType<NotesPage>(workspace.Navigator.Current).Pane);
 
     private static Note Fill(Notebook notebook)
@@ -300,7 +367,20 @@ public sealed class AppTests : IDisposable
         },
         TestContext.Current.CancellationToken);
 
-    private Workspace CreateWorkspace() => new(new TestPlatform(this.folder), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.llama.Open(Path.Combine(this.folder, "models"), this.clock), new Hinkelstein("kram-test-nobody"), this.clock);
+    private bool Opens(string code)
+    {
+        try
+        {
+            new Door(Path.Combine(this.folder, "door.json")).Open(RecoveryCode.Read(code)!).Dispose();
+            return true;
+        }
+        catch (OpeningException)
+        {
+            return false;
+        }
+    }
+
+    private Workspace CreateWorkspace() => new(new TestPlatform(this.folder), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.llama.Open(Path.Combine(this.folder, "models"), this.clock), new Hinkelstein(Pipe), this.clock);
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1144", Justification = "Called through reflection.")]
     private static class TestApp
