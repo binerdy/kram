@@ -1,0 +1,53 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:cards="using:Kram.App.Remembering"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Remembering.NoteCardsView"
+  x:DataType="cards:NoteCards">
+  <StackPanel Spacing="10">
+    <WrapPanel ItemSpacing="6" LineSpacing="6">
+      <Button Classes="small primary" Command="{Binding PractiseCommand}" IsVisible="{Binding CanPractise}">
+        <TextBlock Foreground="{DynamicResource OnAccent}" Text="{Binding Available, StringFormat={f:Text card.practise}}" />
+      </Button>
+      <Button Classes="small" Command="{Binding DraftCommand}" Content="{f:Text model.askCards}" IsVisible="{Binding CanUseModel}" />
+      <Button Classes="small" Command="{Binding WriteCommand}" Content="{f:Text card.write}" />
+    </WrapPanel>
+
+    <ItemsControl ItemsSource="{Binding Drafts}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="cards:DraftRow">
+          <Border Classes="card" Padding="12" Margin="0,0,0,8" BorderBrush="{DynamicResource Accent}">
+            <StackPanel Spacing="8">
+              <TextBox Text="{Binding Question}" PlaceholderText="{f:Text card.question}" AutomationProperties.Name="{f:Text card.question}" AcceptsReturn="True" TextWrapping="Wrap" />
+              <TextBox Text="{Binding Solution}" PlaceholderText="{f:Text card.answer}" AutomationProperties.Name="{f:Text card.answer}" AcceptsReturn="True" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="small primary" Command="{Binding $parent[cards:NoteCardsView].((cards:NoteCards)DataContext).KeepCommand}" CommandParameter="{Binding}" Content="{f:Text card.keep}" />
+                <Button Classes="small" Command="{Binding $parent[cards:NoteCardsView].((cards:NoteCards)DataContext).DiscardCommand}" CommandParameter="{Binding}" Content="{f:Text no}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <ItemsControl ItemsSource="{Binding Cards}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="cards:CardRow">
+          <Border Classes="card" Padding="12,10" Margin="0,0,0,8">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Question}" FontWeight="Medium" />
+              <TextBlock Text="{Binding Solution}" />
+              <TextBlock Classes="soft danger" Text="{f:Text card.outdated}" IsVisible="{Binding IsOutdated}" />
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Classes="soft" Text="{Binding Due}" VerticalAlignment="Center" />
+                <Button Classes="round small" Grid.Column="1" Command="{Binding $parent[cards:NoteCardsView].((cards:NoteCards)DataContext).EditCommand}" CommandParameter="{Binding}" ToolTip.Tip="{f:Text edit}" AutomationProperties.Name="{f:Text edit}"><Path Classes="icon soft" Data="{StaticResource IconEdit}" /></Button>
+                <Button Classes="round small" Grid.Column="2" Command="{Binding $parent[cards:NoteCardsView].((cards:NoteCards)DataContext).DeleteCommand}" CommandParameter="{Binding}" ToolTip.Tip="{f:Text delete}" AutomationProperties.Name="{f:Text delete}"><Path Classes="icon soft" Data="{StaticResource IconDelete}" /></Button>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

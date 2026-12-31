@@ -1,0 +1,68 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:links="using:Kram.Core.Links"
+  xmlns:notes="using:Kram.App.Notes"
+  x:Class="Kram.App.Notes.NoteMapView"
+  x:DataType="notes:NoteReader">
+  <UserControl.Styles>
+    <Style Selector="Rectangle">
+      <Setter Property="Fill" Value="{DynamicResource Line}" />
+    </Style>
+    <Style Selector="Rectangle.up">
+      <Setter Property="Width" Value="2" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Rectangle.across">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="notes:NeighbourGroup">
+      <StackPanel Margin="6,2">
+        <TextBlock Classes="soft" FontSize="12" Text="{Binding Name}" TextAlignment="Center" Margin="0,0,0,4" />
+        <ScrollViewer MaxHeight="124">
+          <ItemsControl ItemsSource="{Binding Members}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="links:Neighbour">
+                <Button Classes="small" MaxWidth="230" Command="{Binding $parent[notes:NoteMapView].((notes:NoteReader)DataContext).OpenCommand}" CommandParameter="{Binding Note.Id}" ToolTip.Tip="{Binding Reason}" ToolTip.ServiceEnabled="{Binding Reason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <Button.ContextFlyout>
+                    <MenuFlyout>
+                      <MenuItem Header="{f:Text link.remove}" Command="{Binding $parent[notes:NoteMapView].((notes:NoteReader)DataContext).UnlinkCommand}" CommandParameter="{Binding}" />
+                    </MenuFlyout>
+                  </Button.ContextFlyout>
+                  <TextBlock Text="{Binding Note.Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+    <ItemsControl ItemsSource="{Binding Map.Above}" Grid.ColumnSpan="5" HorizontalAlignment="Center" />
+    <Rectangle Classes="up" Grid.Row="1" Grid.Column="2" IsVisible="{Binding Map.HasAbove}" />
+
+    <ItemsControl ItemsSource="{Binding Map.Left}" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+    <Rectangle Classes="across" Grid.Row="2" Grid.Column="1" IsVisible="{Binding Map.HasLeft}" />
+    <Grid Grid.Row="2" Grid.Column="2" RowDefinitions="*,*">
+      <Rectangle Width="2" IsVisible="{Binding Map.HasAbove}" />
+      <Rectangle Width="2" Grid.Row="1" IsVisible="{Binding Map.HasBelow}" />
+    </Grid>
+    <Border Grid.Row="2" Grid.Column="2" Background="{DynamicResource Accent}" CornerRadius="12" Padding="18,10" MaxWidth="280" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Map.Name}" Foreground="{DynamicResource OnAccent}" FontWeight="SemiBold" TextAlignment="Center" />
+    </Border>
+    <Rectangle Classes="across" Grid.Row="2" Grid.Column="3" IsVisible="{Binding Map.HasRight}" />
+    <ItemsControl ItemsSource="{Binding Map.Right}" Grid.Row="2" Grid.Column="4" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+    <Rectangle Classes="up" Grid.Row="3" Grid.Column="2" IsVisible="{Binding Map.HasBelow}" />
+    <ItemsControl ItemsSource="{Binding Map.Below}" Grid.Row="4" Grid.ColumnSpan="5" HorizontalAlignment="Center" />
+  </Grid>
+</UserControl>

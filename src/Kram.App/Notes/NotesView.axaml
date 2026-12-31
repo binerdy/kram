@@ -1,0 +1,46 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:notes="using:Kram.App.Notes"
+  x:Class="Kram.App.Notes.NotesView"
+  x:DataType="notes:NotesPage">
+  <Grid ColumnDefinitions="270,*">
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="12,16,12,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+          <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="{f:Text notes.search}" AutomationProperties.Name="{f:Text notes.search}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Classes="small primary" Command="{Binding NewThoughtCommand}" Content="{f:Text notes.newThought}" HorizontalAlignment="Stretch" HotKey="Ctrl+N" />
+            <Button Classes="small" Grid.Column="1" Command="{Binding NewSourceCommand}" Content="{f:Text notes.newSource}" ToolTip.Tip="{f:Text notes.newSourceHelp}" HorizontalAlignment="Stretch" />
+          </Grid>
+        </StackPanel>
+        <Panel>
+          <TextBlock Classes="soft" Text="{f:Text notes.none}" IsVisible="{Binding IsEmpty}" Margin="8,12" />
+          <ListBox Classes="plain" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="notes:NoteItem">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="soft" Text="{Binding Detail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </Border>
+    <Panel Grid.Column="1">
+      <StackPanel IsVisible="{Binding HasNothingOpen}" MaxWidth="380" Spacing="12" VerticalAlignment="Center">
+        <Path Classes="icon soft" Data="{StaticResource IconKram}" Width="48" Height="48" Stretch="Uniform" />
+        <TextBlock Classes="soft" Text="{f:Text notes.pick}" TextAlignment="Center" />
+      </StackPanel>
+      <ContentControl Content="{Binding Pane}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="notes:NoteReader"><notes:NoteReaderView /></DataTemplate>
+          <DataTemplate DataType="notes:NoteEditor"><notes:NoteEditorView /></DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </Panel>
+  </Grid>
+</UserControl>

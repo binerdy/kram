@@ -1,0 +1,226 @@
+﻿using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Kram.App.Foundation;
+using Kram.App.Foundation.Markdown;
+using Kram.App.Frame;
+using Kram.App.Remembering;
+using Kram.Core.Links;
+using Kram.Core.Notes;
+using Kram.Core.Tidying;
+
+namespace Kram.App.Notes;
+
+public sealed partial class NoteReader : ObservableObject
+{
+    private const int MostClose = 5;
+    private const int MostCandidates = 30;
+
+    public NoteReader(NotesPage page, Note note)
+    {
+        this.Page = page;
+        this.Note = note;
+        this.Cards = new NoteCards(page.Workspace, note);
+        this.Draw();
+        this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
+    }
+
+    public Workspace Workspace => this.Page.Workspace;
+
+    public NotesPage Page { get; }
+
+    public NoteCards Cards { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Name), nameof(Detail), nameof(FormerNames), nameof(Blocks), nameof(HasText))]
+    public partial Note Note { get; private set; }
+
+    [ObservableProperty]
+    public partial NoteMap Map { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasClose))]
+    public partial IReadOnlyList<CloseNote> Close { get; private set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLinking))]
+    public partial LinkForm? Form { get; private set; }
+
+    public ObservableCollection<IdeaRow> Ideas { get; } = [];
+
+    public ObservableCollection<FoundThought> Thoughts { get; } = [];
+
+    public string Name => new NoteItem(this.Note).Name;
+
+    public string Detail => this.Note.Source is null ? string.Empty : new NoteItem(this.Note).Detail;
+
+    public string FormerNames => this.Note.FormerNames.Count > 0 ? Texts.Format("note.formerNames", string.Join(", ", this.Note.FormerNames)) : string.Empty;
+
+    public IReadOnlyList<Block> Blocks => LinkWords.Resolve(MarkdownReader.Read(this.Note.Text), this.Workspace.Open.Notebook);
+
+    public bool HasText => this.Note.Text.Length > 0;
+
+    public bool HasClose => this.Close.Count > 0;
+
+    public bool IsLinking => this.Form is not null;
+
+    public bool CanUseModel => this.Workspace.Models.CanWrite;
+
+    internal Task LookForCloseNotesTask { get; private set; }
+
+    public void LinkTo(Note other, LinkKind kind, string reason)
+    {
+        if (this.Workspace.Open.Web.WouldCircle(this.Note.Id, kind, other.Id))
+        {
+            this.Workspace.Activity.Warn(Texts.Format("link.circle", other.Name, this.Name));
+            return;
+        }
+
+        this.Keep(this.Note.LinkTo(new Link(kind, other.Id, other.Name, reason)));
+        this.Form = null;
+    }
+
+    private static bool Is(LinkKind kind, Side side) => side switch
+    {
+        Side.PartOf or Side.Contains => kind == LinkKind.PartOf,
+        Side.BuildsOn or Side.BasisFor => kind == LinkKind.BuildsOn,
+        Side.Contradicts => kind == LinkKind.Contradicts,
+        Side.ComesFrom or Side.LearnedHere => kind == LinkKind.ComesFrom,
+        _ => kind == LinkKind.Related,
+    };
+
+    [RelayCommand]
+    private void Open(string id) => this.Page.Show(id);
+
+    [RelayCommand]
+    private void Edit() => this.Page.Edit(this.Note);
+
+    [RelayCommand]
+    private void StartLinking() => this.Form = this.Form is null ? new LinkForm(this) : null;
+
+    // The link is written down in one of the two notes, so it has to be removed there.
+    [RelayCommand]
+    private void Unlink(Neighbour neighbour)
+    {
+        var owner = neighbour.Link is not null ? this.Note : neighbour.Note;
+        var other = neighbour.Link is not null ? neighbour.Note.Id : this.Note.Id;
+        var links = owner.Links.Where(link => link.To == other && Is(link.Kind, neighbour.Side)).ToList();
+        if (links.Count == 0)
+        {
+            this.Workspace.Activity.Tell(Texts.Get("link.inText"));
+            return;
+        }
+
+        var changed = links.Aggregate(owner, (note, link) => note.Unlink(link));
+        if (owner.Id == this.Note.Id)
+        {
+            this.Keep(changed);
+        }
+        else
+        {
+            this.Workspace.Open.Notebook.Save(changed);
+            this.Draw();
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        var neighbours = this.Workspace.Open.Web.Around(this.Note.Id).Count;
+        var cards = this.Workspace.Open.Cards.Of(this.Note.Id).Count;
+        var question = new Question { Title = Texts.Format("note.deleteTitle", this.Name), Message = Texts.Format("note.deleteHelp", neighbours, cards), Accept = Texts.Get("delete"), IsDestructive = true };
+        if (await this.Workspace.Dialogs.AskAsync(question, CancellationToken.None))
+        {
+            this.Workspace.Open.Delete(this.Note.Id);
+            this.Page.ShowNothing();
+        }
+    }
+
+    [RelayCommand]
+    private void LinkClose(CloseNote close)
+    {
+        this.Form = new LinkForm(this) { Search = close.Note.Name };
+        this.Form.Target = this.Form.Targets.FirstOrDefault(target => target.Id == close.Note.Id);
+    }
+
+    [RelayCommand]
+    private Task JoinAsync(CloseNote close) => NoteJoin.AskAsync(this.Page, this.Note, close.Note);
+
+    [RelayCommand]
+    private Task SuggestLinksAsync() => this.Workspace.Activity.RunAsync("model.links", async cancellation =>
+    {
+        await this.LookForCloseNotesTask;
+        var linked = this.Workspace.Open.Web.Around(this.Note.Id).Select(neighbour => neighbour.Note.Id).ToHashSet();
+        var candidates = this.Close.Select(close => close.Note)
+            .Concat(this.Workspace.Open.Notebook.All.OrderByDescending(note => note.Changed))
+            .Where(note => note.Id != this.Note.Id && !linked.Contains(note.Id))
+            .DistinctBy(note => note.Id)
+            .Take(MostCandidates)
+            .ToList();
+        var ideas = await new LinkAdviser(this.Workspace.Models.Ollama, this.Workspace.Models.Writer!).SuggestAsync(this.Note, candidates, this.Workspace.Open.Web, cancellation);
+        this.Ideas.Clear();
+        foreach (var idea in ideas)
+        {
+            this.Ideas.Add(new IdeaRow(idea));
+        }
+
+        if (ideas.Count == 0)
+        {
+            this.Workspace.Activity.Tell(Texts.Get("model.noLinks"));
+        }
+    });
+
+    [RelayCommand]
+    private void AcceptIdea(IdeaRow row)
+    {
+        this.Ideas.Remove(row);
+        this.LinkTo(row.Idea.Note, row.Idea.Kind, row.Idea.Reason);
+    }
+
+    [RelayCommand]
+    private void RefuseIdea(IdeaRow row) => this.Ideas.Remove(row);
+
+    [RelayCommand]
+    private Task FindThoughtsAsync() => this.Workspace.Activity.RunAsync("model.thoughts", async cancellation =>
+    {
+        var found = await new ThoughtFinder(this.Workspace.Models.Ollama, this.Workspace.Models.Writer!).FindAsync(this.Note, cancellation);
+        this.Thoughts.Clear();
+        foreach (var thought in found)
+        {
+            this.Thoughts.Add(thought);
+        }
+
+        if (found.Count == 0)
+        {
+            this.Workspace.Activity.Tell(Texts.Get("model.noThoughts"));
+        }
+    });
+
+    // The passage stands there as a quote. The thought itself is still for the person to write.
+    [RelayCommand]
+    private void WriteThought(FoundThought thought) => this.Page.Edit(new Note
+    {
+        Name = thought.Name,
+        Text = $"> {thought.Passage.ReplaceLineEndings(" ")}\n\n",
+        Links = [new Link(this.Note.Source is null ? LinkKind.Related : LinkKind.ComesFrom, this.Note.Id, this.Note.Name)],
+    });
+
+    private void Keep(Note changed)
+    {
+        this.Note = this.Workspace.Open.Notebook.Save(changed);
+        this.Draw();
+        this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
+    }
+
+    private void Draw() => this.Map = NoteMap.Draw(this.Name, this.Workspace.Open.Web.Around(this.Note.Id));
+
+    private async Task LookForCloseNotesAsync()
+    {
+        var close = await this.Workspace.Open.FindCloseAsync(this.Note, CancellationToken.None);
+        if (this.Workspace.IsOpen)
+        {
+            var linked = this.Workspace.Open.Web.Around(this.Note.Id).Select(neighbour => neighbour.Note.Id).ToHashSet();
+            this.Close = [.. close.Where(other => !linked.Contains(other.Note.Id)).Take(MostClose)];
+        }
+    }
+}

@@ -1,0 +1,40 @@
+<Application
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:notes="using:Kram.App.Notes"
+  xmlns:opening="using:Kram.App.Opening"
+  xmlns:overview="using:Kram.App.Overview"
+  xmlns:remembering="using:Kram.App.Remembering"
+  xmlns:settings="using:Kram.App.Settings"
+  xmlns:welcome="using:Kram.App.Welcome"
+  x:Class="Kram.App.App"
+  Name="Kram"
+  RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Frame/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#54439A" RegionColor="#FFFFFF" />
+        <ColorPaletteResources x:Key="Dark" Accent="#B7A8F2" RegionColor="#121117" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="/Frame/Theme.axaml" />
+  </Application.Styles>
+  <Application.DataTemplates>
+    <DataTemplate DataType="welcome:WelcomePage"><welcome:WelcomeView /></DataTemplate>
+    <DataTemplate DataType="welcome:RecoveryCodePage"><welcome:RecoveryCodeView /></DataTemplate>
+    <DataTemplate DataType="welcome:ConnectPage"><welcome:ConnectView /></DataTemplate>
+    <DataTemplate DataType="opening:ClosedPage"><opening:ClosedView /></DataTemplate>
+    <DataTemplate DataType="notes:NotesPage"><notes:NotesView /></DataTemplate>
+    <DataTemplate DataType="overview:OverviewPage"><overview:OverviewView /></DataTemplate>
+    <DataTemplate DataType="remembering:CardsPage"><remembering:CardsView /></DataTemplate>
+    <DataTemplate DataType="remembering:StudyPage"><remembering:StudyView /></DataTemplate>
+    <DataTemplate DataType="settings:SettingsPage"><settings:SettingsView /></DataTemplate>
+  </Application.DataTemplates>
+</Application>

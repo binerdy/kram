@@ -1,0 +1,34 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:frame="using:Kram.App.Frame"
+  x:Class="Kram.App.Frame.Overlays"
+  x:DataType="frame:MainFrame">
+  <Panel>
+    <Border Background="{DynamicResource Shade}" IsVisible="{Binding Activity.IsBusy}">
+      <Border Classes="card" VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Padding="24">
+        <StackPanel Spacing="18">
+          <TextBlock Text="{Binding Activity.Busy}" TextAlignment="Center" />
+          <ProgressBar IsIndeterminate="True" />
+          <Button Command="{Binding Activity.CancelCommand}" Content="{f:Text cancel}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border Background="{DynamicResource Shade}" IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ContentControl Content="{Binding Dialogs.Current}" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Margin="16">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="f:Question"><f:QuestionView /></DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+
+    <Border Classes="card" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="560" Margin="16,16,16,32" Padding="16,6,6,6" BoxShadow="0 8 32 0 #30000000" IsVisible="{Binding Activity.HasNotice}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Classes.danger="{Binding Activity.IsProblem}" Text="{Binding Activity.Notice}" VerticalAlignment="Center" />
+        <Button Classes="round" Command="{Binding Activity.CloseNoticeCommand}" Grid.Column="1" ToolTip.Tip="{f:Text close}" AutomationProperties.Name="{f:Text close}"><Path Classes="icon soft" Data="{StaticResource IconClose}" /></Button>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

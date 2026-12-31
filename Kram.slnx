@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kram.App/Kram.App.csproj" />
+    <Project Path="src/Kram.Core/Kram.Core.csproj" />
+    <Project Path="src/Kram.Desktop/Kram.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kram.Tests/Kram.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,45 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:cards="using:Kram.App.Remembering"
+  xmlns:core="using:Kram.Core.Remembering"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:md="using:Kram.App.Foundation.Markdown"
+  x:Class="Kram.App.Remembering.StudyView"
+  x:DataType="cards:StudyPage"
+  Focusable="True">
+  <Grid RowDefinitions="Auto,*" Margin="24,16" MaxWidth="720">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+      <Button Classes="small" Command="{Binding StopCommand}" Content="{f:Text study.stop}" />
+      <ProgressBar Grid.Column="1" Value="{Binding Progress, Mode=OneWay}" Maximum="1" VerticalAlignment="Center" />
+    </Grid>
+
+    <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="16" IsVisible="{Binding IsDone}">
+      <TextBlock Classes="title" Text="{f:Text study.doneTitle}" TextAlignment="Center" />
+      <TextBlock Classes="soft" Text="{Binding Done}" TextAlignment="Center" />
+      <Button Classes="primary" Command="{Binding StopCommand}" Content="{f:Text done}" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" RowDefinitions="*,Auto" IsVisible="{Binding !IsDone}">
+      <ScrollViewer VerticalAlignment="Center">
+        <Border Classes="card" Padding="32" MinHeight="260" Margin="0,16">
+          <StackPanel Spacing="18">
+            <Button Classes="quiet small" Padding="0" Command="{Binding OpenNoteCommand}" Content="{Binding NoteName}" HorizontalAlignment="Left" ToolTip.Tip="{f:Text study.openNote}" />
+            <md:MarkdownView Blocks="{Binding Question}" />
+            <Border Height="1" Background="{DynamicResource Line}" IsVisible="{Binding IsTurned}" />
+            <md:MarkdownView Blocks="{Binding Solution}" IsVisible="{Binding IsTurned}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+      <Panel Grid.Row="1">
+        <Button Classes="primary" Command="{Binding TurnCommand}" Content="{f:Text study.turn}" HorizontalAlignment="Center" IsVisible="{Binding CanTurn}" />
+        <UniformGrid Rows="1" ColumnSpacing="8" IsVisible="{Binding CanAnswer}">
+          <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.NotKnown}" Content="{f:Text answer.NotKnown}" HorizontalAlignment="Stretch" ToolTip.Tip="1" />
+          <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.Hard}" Content="{f:Text answer.Hard}" HorizontalAlignment="Stretch" ToolTip.Tip="2" />
+          <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.Good}" Content="{f:Text answer.Good}" HorizontalAlignment="Stretch" ToolTip.Tip="3" />
+          <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.Easy}" Content="{f:Text answer.Easy}" HorizontalAlignment="Stretch" ToolTip.Tip="4" />
+        </UniformGrid>
+      </Panel>
+    </Grid>
+  </Grid>
+</UserControl>

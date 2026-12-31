@@ -1,0 +1,306 @@
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Media.Imaging;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Kram.App.Foundation;
+using Kram.App.Frame;
+using Kram.App.Notes;
+using Kram.App.Opening;
+using Kram.App.Overview;
+using Kram.App.Remembering;
+using Kram.App.Settings;
+using Kram.App.Welcome;
+using Kram.Core.Notes;
+using Kram.Core.Opening;
+using Kram.Core.Remembering;
+using Kram.Tests.Support;
+
+namespace Kram.Tests;
+
+// Clicks through the real app without a screen. Pictures of every page land in .artifacts/screenshots.
+public sealed class AppTests : IDisposable
+{
+    private static readonly string Pictures = Path.Combine(Repository.Folder, ".artifacts", "screenshots");
+    private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+
+    private readonly string folder = Directory.CreateTempSubdirectory("kram-app").FullName;
+    private readonly FakeOllama ollama = new();
+    private readonly TestClock clock = new();
+
+    public void Dispose()
+    {
+        this.ollama.Dispose();
+        Directory.Delete(this.folder, recursive: true);
+    }
+
+    [Theory]
+    [InlineData("en", true, 1280, 840)]
+    [InlineData("de", false, 960, 640)]
+    public Task Every_page_can_be_shown(string language, bool isDark, int width, int height) => Run(async () =>
+    {
+        Texts.Use(language);
+        Application.Current!.RequestedThemeVariant = isDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        using var workspace = this.CreateWorkspace();
+        workspace.Start();
+        var window = Show(workspace, width, height);
+        void Picture(string name) => Save(window, $"{language}-{name}");
+
+        Picture("01-welcome");
+        Assert.IsType<WelcomePage>(workspace.Navigator.Current).BeginCommand.Execute(null);
+        var recovery = Assert.IsType<RecoveryCodePage>(workspace.Navigator.Current);
+        Picture("02-recovery");
+        recovery.LastCharacters = recovery.Code[^4..];
+        recovery.FinishCommand.Execute(null);
+        Picture("03-connect");
+        Assert.IsType<ConnectPage>(workspace.Navigator.Current).LaterCommand.Execute(null);
+        Picture("04-notes-empty");
+
+        var herring = Fill(workspace.Open.Notebook);
+        workspace.ShowNote(herring.Id);
+        var reader = ReaderIn(workspace);
+        await reader.LookForCloseNotesTask;
+        Picture("05-note");
+
+        reader.StartLinkingCommand.Execute(null);
+        Picture("06-link");
+        reader.StartLinkingCommand.Execute(null);
+
+        this.ollama.Answer = """{"links":[{"number":1,"relation":"Contradicts","reason":"One distracts, the other stays on the question"}]}""";
+        await reader.SuggestLinksCommand.ExecuteAsync(null);
+        this.ollama.Answer = """{"thoughts":[{"name":"Smoked fish","passage":"strong-smelling smoked fish"}]}""";
+        await reader.FindThoughtsCommand.ExecuteAsync(null);
+        this.ollama.Answer = """{"cards":[{"question":"What does a red herring do?","solution":"It distracts from the question."},{"question":"How do you spot one?","solution":"Ask whether it helps to answer the question."}]}""";
+        await reader.Cards.DraftCommand.ExecuteAsync(null);
+        Picture("07-suggestions");
+        reader.Cards.KeepCommand.Execute(reader.Cards.Drafts[0]);
+        reader.Cards.KeepCommand.Execute(reader.Cards.Drafts[0]);
+        Picture("08-cards-of-a-note");
+
+        reader.EditCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var text = window.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "TextArea");
+        text.Focus();
+        text.CaretIndex = text.Text!.Length;
+        window.KeyTextInput(" See [[arg");
+        Picture("09-write");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Contains("See [Argument](argument-", text.Text, StringComparison.Ordinal);
+
+        workspace.Navigator.Start(new OverviewPage(workspace));
+        Picture("10-fields");
+        workspace.Navigator.Start(new CardsPage(workspace));
+        Picture("11-cards");
+        ((CardsPage)workspace.Navigator.Current).BeginCommand.Execute(null);
+        var study = Assert.IsType<StudyPage>(workspace.Navigator.Current);
+        Dispatcher.UIThread.RunJobs();
+        window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
+        Assert.True(study.CanAnswer);
+        Picture("12-study");
+        study.AnswerCommand.Execute(Answer.NotKnown);
+        study.TurnCommand.Execute(null);
+        study.AnswerCommand.Execute(Answer.Good);
+        study.TurnCommand.Execute(null);
+        study.AnswerCommand.Execute(Answer.Good);
+        Picture("13-study-done");
+        Assert.True(study.IsDone);
+
+        workspace.Navigator.Start(new SettingsPage(workspace));
+        Picture("14-settings");
+        workspace.ShowNote(herring.Id);
+        var deleting = ReaderIn(workspace).DeleteCommand.ExecuteAsync(null);
+        Picture("15-delete");
+        workspace.Dialogs.Current!.No();
+        await deleting;
+
+        window.Close();
+        using var closed = this.CreateWorkspace();
+        closed.Start();
+        var again = Show(closed, width, height);
+        Save(again, $"{language}-16-closed");
+        again.Close();
+    });
+
+    [Fact]
+    public Task Notes_written_before_closing_are_there_after_opening_with_the_code() => Run(async () =>
+    {
+        Texts.Use("en");
+        string code;
+        using (var workspace = this.CreateWorkspace())
+        {
+            code = Begin(workspace);
+            var page = Assert.IsType<NotesPage>(workspace.Navigator.Current);
+            page.NewThoughtCommand.Execute(null);
+            var editor = Assert.IsType<NoteEditor>(page.Pane);
+            editor.Name = "Menhir";
+            editor.Text = "A standing stone.";
+        }
+
+        using var reopened = this.CreateWorkspace();
+        reopened.Start();
+        var closed = Assert.IsType<ClosedPage>(reopened.Navigator.Current);
+        closed.Code = "wrong";
+        await closed.UseCodeCommand.ExecuteAsync(null);
+        Assert.False(reopened.IsOpen);
+        Assert.True(reopened.Activity.HasNotice);
+        closed.Code = code;
+        await closed.UseCodeCommand.ExecuteAsync(null);
+
+        Assert.Equal("A standing stone.", Assert.Single(reopened.Open.Notebook.All).Text);
+    });
+
+    [Fact]
+    public Task Renaming_while_writing_keeps_one_former_name_and_every_link() => Run(() =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace();
+        Begin(workspace);
+        var logic = workspace.Open.Notebook.Save(new Note { Name = "Logic" });
+        var fallacies = workspace.Open.Notebook.Save(new Note { Name = "Formal fallacies", Links = [new Link(LinkKind.PartOf, logic.Id, "Logic")] });
+        var page = new NotesPage(workspace);
+        workspace.Navigator.Start(page);
+
+        page.Edit(fallacies);
+        var editor = (NoteEditor)page.Pane!;
+        editor.Name = "Err";
+        editor.Save();
+        editor.Name = "Errors of form";
+        editor.FinishCommand.Execute(null);
+
+        var note = workspace.Open.Notebook.Find(fallacies.Id)!;
+        Assert.Equal(["Formal fallacies"], note.FormerNames);
+        Assert.Equal(logic.Id, Assert.Single(note.Links).To);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Linking_joining_and_deleting_from_the_note_itself() => Run(async () =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace();
+        Begin(workspace);
+        var herring = Fill(workspace.Open.Notebook);
+        var notebook = workspace.Open.Notebook;
+        var argument = notebook.All.Single(note => note.Name == "Argument");
+        workspace.ShowNote(argument.Id);
+        var reader = ReaderIn(workspace);
+
+        reader.LinkTo(herring, LinkKind.BuildsOn, string.Empty);
+        Assert.Empty(notebook.Find(argument.Id)!.Links);
+        reader.UnlinkCommand.Execute(reader.Map.Above.SelectMany(group => group.Members).Single(neighbour => neighbour.Note.Id == herring.Id));
+        Assert.DoesNotContain(notebook.Find(herring.Id)!.Links, link => link.To == argument.Id);
+        reader.LinkTo(notebook.Find(herring.Id)!, LinkKind.BuildsOn, "now it can");
+        Assert.Equal("now it can", Assert.Single(notebook.Find(argument.Id)!.Links).Reason);
+
+        var card = workspace.Open.Cards.Add(argument.Id, new CardDraft("q", "a"));
+        var joining = NoteJoin.AskAsync(reader.Page, notebook.Find(argument.Id)!, notebook.Find(herring.Id)!);
+        workspace.Dialogs.Current!.Yes();
+        await joining;
+        Assert.Null(notebook.Find(argument.Id));
+        Assert.Equal(herring.Id, workspace.Open.Cards.All.Single(known => known.Id == card.Id).NoteId);
+
+        workspace.ShowNote(herring.Id);
+        var deleting = ReaderIn(workspace).DeleteCommand.ExecuteAsync(null);
+        workspace.Dialogs.Current.Yes();
+        await deleting;
+        Assert.Null(notebook.Find(herring.Id));
+        Assert.Empty(workspace.Open.Cards.All);
+    });
+
+    [Fact]
+    public Task Exported_notes_are_readable_and_link_to_each_other() => Run(async () =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace();
+        Begin(workspace);
+        var herring = Fill(workspace.Open.Notebook);
+        var settings = new SettingsPage(workspace);
+
+        var exporting = settings.ExportCommand.ExecuteAsync(null);
+        workspace.Dialogs.Current!.Yes();
+        await exporting;
+
+        var files = Directory.GetFiles(Path.Combine(this.folder, "chosen"), "*.md", SearchOption.AllDirectories);
+        Assert.Equal(workspace.Open.Notebook.All.Count, files.Count(file => workspace.Open.Notebook.Find(Path.GetFileNameWithoutExtension(file)) is not null));
+        var text = await File.ReadAllTextAsync(files.Single(file => Path.GetFileNameWithoutExtension(file) == herring.Id));
+        Assert.All(herring.Links, link => Assert.Contains($"({link.To}.md)", text, StringComparison.Ordinal));
+    });
+
+    private static string Begin(Workspace workspace)
+    {
+        workspace.Start();
+        ((WelcomePage)workspace.Navigator.Current!).BeginCommand.Execute(null);
+        var recovery = (RecoveryCodePage)workspace.Navigator.Current;
+        recovery.LastCharacters = recovery.Code[^4..];
+        recovery.FinishCommand.Execute(null);
+        ((ConnectPage)workspace.Navigator.Current).LaterCommand.Execute(null);
+        return recovery.Code;
+    }
+
+    private static NoteReader ReaderIn(Workspace workspace) => Assert.IsType<NoteReader>(Assert.IsType<NotesPage>(workspace.Navigator.Current).Pane);
+
+    private static Note Fill(Notebook notebook)
+    {
+        var philosophy = notebook.Save(new Note { Name = "Philosophy" });
+        var logic = notebook.Save(new Note { Name = "Logic", Text = "How to think without fooling yourself.", Links = [new Link(LinkKind.PartOf, philosophy.Id, "Philosophy")] });
+        var fallacies = notebook.Save(new Note { Name = "Informal fallacies", Text = "Errors in what an argument says, not in its form.", Links = [new Link(LinkKind.PartOf, logic.Id, "Logic")] });
+        var relevance = notebook.Save(new Note { Name = "Relevance", Text = "A reason is relevant if it makes the claim more likely." });
+        var argument = notebook.Save(new Note { Name = "Argument", Text = "Reasons that support a claim." });
+        var straw = notebook.Save(new Note { Name = "Straw man", Text = "A fallacy: attacking a weaker version of what was said.", Links = [new Link(LinkKind.PartOf, fallacies.Id, "Informal fallacies")] });
+        var book = notebook.Save(new Note { Name = "Introduction to Logic", Text = "A classic.", Source = new SourceDetails("Book", "Irving Copi", "1953") });
+        notebook.Save(new Note { Name = "Ad hominem", Text = "A fallacy that distracts by attacking the person." });
+        notebook.Save(new Note { Name = "Sourdough", Text = "Flour, water, time." });
+        return notebook.Save(new Note
+        {
+            Name = "Red herring",
+            Text = $"An argument that **distracts** from the question instead of answering it. It works because the new topic is more interesting or easier.\n\n## How to spot it\n\n- Ask: does this help to answer the question?\n- Compare it with {LinkMarkdown.Print("relevance", relevance.Id)}.\n\n> The name comes from strong-smelling smoked fish that led dogs off a trail.",
+            Links =
+            [
+                new Link(LinkKind.PartOf, fallacies.Id, "Informal fallacies"),
+                new Link(LinkKind.BuildsOn, relevance.Id, "Relevance"),
+                new Link(LinkKind.BuildsOn, argument.Id, "Argument"),
+                new Link(LinkKind.ComesFrom, book.Id, "Introduction to Logic"),
+                new Link(LinkKind.Related, straw.Id, "Straw man", "both avoid the real argument"),
+            ],
+        });
+    }
+
+    private static Window Show(Workspace workspace, int width, int height)
+    {
+        var window = new Window { Width = width, Height = height, Content = new MainView { DataContext = new MainFrame(workspace) } };
+        window.Show();
+        return window;
+    }
+
+    private static void Save(Window window, string name)
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        using var picture = window.CaptureRenderedFrame();
+        Assert.NotNull(picture);
+        Directory.CreateDirectory(Pictures);
+        picture.Save(Path.Combine(Pictures, $"{name}.png"), PngBitmapEncoderOptions.Default);
+    }
+
+    private static Task Run(Func<Task> test) => Session.Dispatch(
+        async () =>
+        {
+            await test();
+            return true;
+        },
+        TestContext.Current.CancellationToken);
+
+    private Workspace CreateWorkspace() => new(new TestPlatform(this.folder), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.ollama.Open(), new Hinkelstein("kram-test-nobody"), this.clock);
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1144", Justification = "Called through reflection.")]
+    private static class TestApp
+    {
+        public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App.App>()
+            .UseSkia()
+            .WithInterFont()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+    }
+}

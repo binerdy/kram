@@ -1,0 +1,30 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:core="using:Kram.Core.Notes"
+  xmlns:notes="using:Kram.App.Notes"
+  x:Class="Kram.App.Notes.LinkFormView"
+  x:DataType="notes:LinkForm">
+  <StackPanel Spacing="8">
+    <ListBox Classes="choice" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" AutomationProperties.Name="{f:Text link.kind}">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="{x:Type f:Option, x:TypeArguments=core:LinkKind}"><TextBlock Text="{Binding Name}" FontSize="13" /></DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBox Text="{Binding Search}" PlaceholderText="{f:Text link.search}" AutomationProperties.Name="{f:Text link.search}" />
+    <ListBox Classes="plain" ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" MaxHeight="190">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="notes:NoteItem"><TextBlock Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" /></DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBox Text="{Binding Reason}" PlaceholderText="{f:Text link.reason}" AutomationProperties.Name="{f:Text link.reason}" />
+    <WrapPanel ItemSpacing="8" LineSpacing="8">
+      <Button Classes="small primary" Command="{Binding LinkCommand}" Content="{f:Text link.do}" />
+      <Button Classes="small" Command="{Binding CreateCommand}" Content="{Binding NewName}" IsVisible="{Binding CanCreate}" />
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,85 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:settings="using:Kram.App.Settings"
+  x:Class="Kram.App.Settings.SettingsView"
+  x:DataType="settings:SettingsPage">
+  <ScrollViewer>
+    <StackPanel Margin="28,20,28,40" MaxWidth="640" Spacing="12">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+
+      <TextBlock Classes="heading" Text="{f:Text settings.opening}" />
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Text="{Binding TouchStatus}" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Command="{Binding ConnectCommand}" Content="{f:Text connect.now}" IsVisible="{Binding !OpensWithTouch}" />
+        </Grid>
+      </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text cards.title}" />
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <StackPanel Classes="form" Spacing="8">
+            <TextBlock Text="{f:Text settings.dailyCards}" />
+            <ComboBox ItemsSource="{Binding DailyLimits}" SelectedItem="{Binding DailyCards}" AutomationProperties.Name="{f:Text settings.dailyCards}" />
+          </StackPanel>
+          <StackPanel Classes="form" Spacing="8" Grid.Column="1">
+            <TextBlock Text="{f:Text settings.reminder}" />
+            <ComboBox ItemsSource="{Binding Reminders}" SelectedItem="{Binding Reminder}" AutomationProperties.Name="{f:Text settings.reminder}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text settings.models}" />
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Text="{Binding ModelStatus}" VerticalAlignment="Center" />
+            <Button Classes="round" Grid.Column="1" Command="{Binding LookForModelsCommand}" ToolTip.Tip="{f:Text models.look}" AutomationProperties.Name="{f:Text models.look}"><Path Classes="icon soft" Data="{StaticResource IconRefresh}" /></Button>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Classes="form" Spacing="8">
+              <TextBlock Text="{f:Text models.writer}" />
+              <ComboBox ItemsSource="{Binding Writers}" SelectedItem="{Binding Writer}" AutomationProperties.Name="{f:Text models.writer}" />
+            </StackPanel>
+            <StackPanel Classes="form" Spacing="8" Grid.Column="1">
+              <TextBlock Text="{f:Text models.comparer}" />
+              <ComboBox ItemsSource="{Binding Comparers}" SelectedItem="{Binding Comparer}" AutomationProperties.Name="{f:Text models.comparer}" />
+            </StackPanel>
+          </Grid>
+          <StackPanel IsVisible="{Binding NeedsComparer}" Spacing="6">
+            <TextBlock Classes="soft" Text="{f:Text models.needsComparer}" />
+            <SelectableTextBlock Classes="mono" Text="ollama pull bge-m3" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text settings.look}" />
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <StackPanel Classes="form" Spacing="8">
+            <TextBlock Text="{f:Text settings.language}" />
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{f:Text settings.language}" />
+          </StackPanel>
+          <StackPanel Classes="form" Spacing="8" Grid.Column="1">
+            <TextBlock Text="{f:Text settings.theme}" />
+            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="{f:Text settings.theme}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text settings.files}" />
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{f:Text settings.filesHelp}" />
+          <SelectableTextBlock Classes="mono" FontSize="13" Text="{Binding DataFolder}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Command="{Binding ShowDataFolderCommand}" Content="{f:Text settings.showFolder}" />
+            <Button Command="{Binding ExportCommand}" Content="{f:Text export.title}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

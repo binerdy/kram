@@ -1,0 +1,14 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:welcome="using:Kram.App.Welcome"
+  x:Class="Kram.App.Welcome.WelcomeView"
+  x:DataType="welcome:WelcomePage">
+  <StackPanel MaxWidth="480" Margin="24" Spacing="18" VerticalAlignment="Center">
+    <Path Classes="icon accent" Data="{StaticResource IconKram}" Width="64" Height="64" Stretch="Uniform" HorizontalAlignment="Left" />
+    <TextBlock Classes="title" Text="{Binding Title}" />
+    <TextBlock Text="{f:Text welcome.help}" LineHeight="23" />
+    <Button Classes="primary" Command="{Binding BeginCommand}" Content="{f:Text welcome.begin}" HorizontalAlignment="Left" IsDefault="True" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,44 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:overview="using:Kram.App.Overview"
+  x:Class="Kram.App.Overview.OverviewView"
+  x:DataType="overview:OverviewPage">
+  <DockPanel Margin="28,20,28,0">
+    <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,16">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <ListBox Classes="choice" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="{x:Type f:Option, x:TypeArguments=overview:Level}"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Classes="soft" Text="{Binding Help}" />
+    </StackPanel>
+    <Panel>
+      <TextBlock Classes="soft" Text="{f:Text overview.empty}" IsVisible="{Binding IsEmpty}" />
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Cards}" Margin="0,0,0,30">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="12" LineSpacing="12" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="overview:TopicCard">
+              <Button Width="270" MinHeight="112" Padding="16,14" CornerRadius="16" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" FontWeight="Normal"
+                Command="{Binding $parent[overview:OverviewView].((overview:OverviewPage)DataContext).OpenCommand}" CommandParameter="{Binding}">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="name" Text="{Binding Name}" />
+                  <TextBlock Classes="soft" Text="{Binding Size}" />
+                  <TextBlock Classes="soft" Text="{Binding Parts}" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

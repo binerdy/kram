@@ -1,0 +1,21 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:opening="using:Kram.App.Opening"
+  x:Class="Kram.App.Opening.ClosedView"
+  x:DataType="opening:ClosedPage">
+  <StackPanel MaxWidth="520" Margin="24" Spacing="18" VerticalAlignment="Center">
+    <Path Classes="icon accent" Data="{StaticResource IconKram}" Width="64" Height="64" Stretch="Uniform" />
+    <TextBlock Classes="title" Text="{Binding Title}" TextAlignment="Center" />
+    <StackPanel Spacing="8" IsVisible="{Binding CanTouch}">
+      <Button Classes="primary" Command="{Binding TouchCommand}" Content="{f:Text opening.open}" HorizontalAlignment="Center" IsDefault="{Binding !AsksForCode}" />
+      <Button Classes="quiet" Command="{Binding AskForCodeCommand}" Content="{f:Text opening.useCode}" HorizontalAlignment="Center" IsVisible="{Binding !AsksForCode}" />
+    </StackPanel>
+    <StackPanel Classes="form" Spacing="10" IsVisible="{Binding AsksForCode}">
+      <TextBlock Text="{f:Text opening.code}" />
+      <TextBox Classes="mono" Text="{Binding Code}" TextWrapping="Wrap" AutomationProperties.Name="{f:Text opening.code}" />
+      <Button Command="{Binding UseCodeCommand}" Content="{f:Text opening.openWithCode}" HorizontalAlignment="Center" IsDefault="{Binding AsksForCode}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

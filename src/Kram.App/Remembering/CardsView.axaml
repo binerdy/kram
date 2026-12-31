@@ -1,0 +1,33 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:cards="using:Kram.App.Remembering"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Remembering.CardsView"
+  x:DataType="cards:CardsPage">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" MaxWidth="720" Spacing="14">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding Status}" FontSize="18" />
+          <Button Classes="primary" Command="{Binding BeginCommand}" Content="{f:Text cards.begin}" IsVisible="{Binding HasWaiting}" IsDefault="True" />
+          <Button Classes="quiet small" Padding="0" Command="{Binding SetReminderCommand}" Content="{f:Text cards.setReminder}" IsVisible="{Binding HasNoReminder}" />
+        </StackPanel>
+      </Border>
+      <TextBlock Classes="heading" Text="{f:Text cards.topics}" IsVisible="{Binding HasTopics}" />
+      <ItemsControl ItemsSource="{Binding Topics}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="cards:TopicRow">
+            <Button Classes="row" Command="{Binding $parent[cards:CardsView].((cards:CardsPage)DataContext).PractiseCommand}" CommandParameter="{Binding}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="name" Text="{Binding Name}" />
+                <TextBlock Classes="soft" Grid.Column="1" Text="{Binding Size}" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

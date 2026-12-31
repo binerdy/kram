@@ -1,0 +1,17 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:welcome="using:Kram.App.Welcome"
+  x:Class="Kram.App.Welcome.ConnectView"
+  x:DataType="welcome:ConnectPage">
+  <StackPanel MaxWidth="480" Margin="24" Spacing="18" VerticalAlignment="Center">
+    <Path Classes="icon accent" Data="{StaticResource IconTouch}" Width="56" Height="56" Stretch="Uniform" HorizontalAlignment="Left" />
+    <TextBlock Classes="title" Text="{Binding Title}" />
+    <TextBlock Text="{f:Text connect.help}" LineHeight="23" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Classes="primary" Command="{Binding ConnectCommand}" Content="{f:Text connect.now}" IsDefault="True" />
+      <Button Classes="quiet" Command="{Binding LaterCommand}" Content="{f:Text connect.later}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

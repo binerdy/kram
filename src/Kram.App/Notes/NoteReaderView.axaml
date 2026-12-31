@@ -1,0 +1,103 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:cards="using:Kram.App.Remembering"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:md="using:Kram.App.Foundation.Markdown"
+  xmlns:notes="using:Kram.App.Notes"
+  xmlns:tidying="using:Kram.Core.Tidying"
+  x:Class="Kram.App.Notes.NoteReaderView"
+  x:DataType="notes:NoteReader">
+  <Grid ColumnDefinitions="*,Auto">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="16,12,16,0">
+        <Button Classes="round small" Command="{Binding Page.BackCommand}" IsEnabled="{Binding Page.CanGoBack}" ToolTip.Tip="{f:Text back}" AutomationProperties.Name="{f:Text back}"><Path Classes="icon soft" Data="{StaticResource IconBack}" /></Button>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+          <Button Classes="small" Command="{Binding StartLinkingCommand}" Content="{f:Text link.start}" HotKey="Ctrl+L" />
+          <Button Classes="small" Command="{Binding EditCommand}" Content="{f:Text edit}" HotKey="Ctrl+E" />
+          <Button Classes="round small" Command="{Binding DeleteCommand}" ToolTip.Tip="{f:Text delete}" AutomationProperties.Name="{f:Text delete}"><Path Classes="icon soft" Data="{StaticResource IconDelete}" /></Button>
+        </StackPanel>
+      </Grid>
+      <ScrollViewer>
+        <StackPanel Margin="24,12,24,40" Spacing="16">
+          <notes:NoteMapView />
+          <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,8,0,0" />
+          <StackPanel MaxWidth="720" Spacing="8">
+            <TextBlock Classes="title" Text="{Binding Name}" />
+            <TextBlock Classes="soft" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="soft" Text="{Binding FormerNames}" IsVisible="{Binding FormerNames, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <md:MarkdownView x:Name="NoteText" Blocks="{Binding Blocks}" Margin="0,10,0,0" />
+            <TextBlock Classes="soft" Text="{f:Text note.empty}" IsVisible="{Binding !HasText}" />
+          </StackPanel>
+          <Border x:Name="BesideBelow" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="-24,8,-24,0" IsVisible="False" />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <Border x:Name="BesideRight" Grid.Column="1" Width="310" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+      <ScrollViewer x:Name="BesideScroll">
+        <StackPanel x:Name="Beside" Margin="16,14,16,40" Spacing="10">
+          <Border x:Name="Linking" Classes="card" IsVisible="{Binding IsLinking}" Padding="14">
+            <ContentControl Content="{Binding Form}">
+              <ContentControl.ContentTemplate><DataTemplate x:DataType="notes:LinkForm"><notes:LinkFormView /></DataTemplate></ContentControl.ContentTemplate>
+            </ContentControl>
+          </Border>
+
+          <TextBlock Classes="heading" Text="{f:Text close.title}" Margin="0,4,0,0" />
+          <TextBlock Classes="soft" Text="{f:Text close.none}" IsVisible="{Binding !HasClose}" />
+          <ItemsControl ItemsSource="{Binding Close}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="tidying:CloseNote">
+                <StackPanel Margin="0,0,0,8">
+                  <Button Classes="row small" Command="{Binding $parent[notes:NoteReaderView].((notes:NoteReader)DataContext).OpenCommand}" CommandParameter="{Binding Note.Id}" Padding="8,6">
+                    <TextBlock Text="{Binding Note.Name}" FontWeight="Medium" />
+                  </Button>
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="quiet small" Padding="8,0" Command="{Binding $parent[notes:NoteReaderView].((notes:NoteReader)DataContext).LinkCloseCommand}" CommandParameter="{Binding}" Content="{f:Text link.do}" />
+                    <Button Classes="quiet small" Padding="8,0" Command="{Binding $parent[notes:NoteReaderView].((notes:NoteReader)DataContext).JoinCommand}" CommandParameter="{Binding}" Content="{f:Text join.offer}" />
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding CanUseModel}">
+            <Button Classes="small" Command="{Binding SuggestLinksCommand}" Content="{f:Text model.askLinks}" />
+            <Button Classes="small" Command="{Binding FindThoughtsCommand}" Content="{f:Text model.askThoughts}" IsEnabled="{Binding HasText}" />
+          </WrapPanel>
+          <ItemsControl ItemsSource="{Binding Ideas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="notes:IdeaRow">
+                <Border Classes="card" Padding="12,10" Margin="0,0,0,8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Text}" FontWeight="Medium" />
+                    <TextBlock Classes="soft" Text="{Binding Reason}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                      <Button Classes="small primary" Command="{Binding $parent[notes:NoteReaderView].((notes:NoteReader)DataContext).AcceptIdeaCommand}" CommandParameter="{Binding}" Content="{f:Text link.do}" />
+                      <Button Classes="small" Command="{Binding $parent[notes:NoteReaderView].((notes:NoteReader)DataContext).RefuseIdeaCommand}" CommandParameter="{Binding}" Content="{f:Text no}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding Thoughts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="tidying:FoundThought">
+                <Border Classes="card" Padding="12,10" Margin="0,0,0,8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                    <TextBlock Classes="soft" Text="{Binding Passage}" />
+                    <Button Classes="small" Command="{Binding $parent[notes:NoteReaderView].((notes:NoteReader)DataContext).WriteThoughtCommand}" CommandParameter="{Binding}" Content="{f:Text thought.write}" Margin="0,4,0,0" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Classes="heading" Text="{f:Text cards.title}" Margin="0,12,0,0" />
+          <cards:NoteCardsView DataContext="{Binding Cards}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

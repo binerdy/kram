@@ -1,0 +1,17 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Foundation.QuestionView"
+  x:DataType="f:Question">
+  <Border Classes="card" MaxWidth="420" Padding="24">
+    <StackPanel Spacing="14">
+      <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Message}" LineHeight="22" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,6,0,0">
+        <Button Command="{Binding NoCommand}" Content="{Binding Refuse}" HorizontalAlignment="Stretch" IsCancel="True" />
+        <Button Grid.Column="1" Classes="primary" Classes.danger="{Binding IsDestructive}" Command="{Binding YesCommand}" Content="{Binding Accept}" HorizontalAlignment="Stretch" IsDefault="True" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

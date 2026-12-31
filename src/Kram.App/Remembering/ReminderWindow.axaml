@@ -1,0 +1,24 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Remembering.ReminderWindow"
+  Title="Kram"
+  Width="340"
+  SizeToContent="Height"
+  CanResize="False"
+  Topmost="True"
+  ShowActivated="False"
+  ShowInTaskbar="False"
+  WindowDecorations="BorderOnly">
+  <StackPanel Margin="18" Spacing="14">
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <Path Classes="icon accent" Data="{StaticResource IconKram}" />
+      <TextBlock x:Name="Message" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+      <Button Click="CloseLater" Content="{f:Text reminder.later}" HorizontalAlignment="Stretch" />
+      <Button Classes="primary" Grid.Column="1" Click="OpenKram" Content="{f:Text reminder.open}" HorizontalAlignment="Stretch" />
+    </Grid>
+  </StackPanel>
+</Window>

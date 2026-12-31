@@ -1,0 +1,55 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:core="using:Kram.Core.Notes"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:notes="using:Kram.App.Notes"
+  xmlns:tidying="using:Kram.Core.Tidying"
+  x:Class="Kram.App.Notes.NoteEditorView"
+  x:DataType="notes:NoteEditor">
+  <Grid ColumnDefinitions="*,250">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" Margin="24,12,24,20">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="{f:Text note.name}" FontSize="22" FontWeight="SemiBold" AutomationProperties.Name="{f:Text note.name}" />
+        <Button Grid.Column="1" Classes="primary" Command="{Binding FinishCommand}" Content="{f:Text done}" HotKey="Ctrl+Enter" ToolTip.Tip="Ctrl+Enter" />
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="*,2*,*" ColumnSpacing="8" IsVisible="{Binding IsSource}">
+        <TextBox Text="{Binding Medium}" PlaceholderText="{f:Text source.medium}" AutomationProperties.Name="{f:Text source.medium}" />
+        <TextBox Grid.Column="1" Text="{Binding Author}" PlaceholderText="{f:Text source.author}" AutomationProperties.Name="{f:Text source.author}" />
+        <TextBox Grid.Column="2" Text="{Binding Year}" PlaceholderText="{f:Text source.year}" AutomationProperties.Name="{f:Text source.year}" />
+      </Grid>
+      <TextBox x:Name="TextArea" Grid.Row="2" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" LineHeight="24" PlaceholderText="{f:Text note.text}" AutomationProperties.Name="{f:Text note.text}" />
+      <Panel Grid.Row="3">
+        <TextBlock Classes="soft" Text="{f:Text note.howTo}" IsVisible="{Binding !Picker.IsOpen}" />
+        <Border Classes="card" Padding="6" IsVisible="{Binding Picker.IsOpen}">
+          <ListBox x:Name="PickerList" Classes="plain" ItemsSource="{Binding Picker.Choices}" SelectedItem="{Binding Picker.Chosen}" MaxHeight="260">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="{x:Type f:Option, x:TypeArguments=core:Note}"><TextBlock Text="{Binding Name}" /></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+      </Panel>
+    </Grid>
+    <Border Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel Margin="16,14" Spacing="8">
+          <TextBlock Classes="heading" Text="{f:Text close.title}" Margin="0,4,0,0" />
+          <TextBlock Classes="soft" Text="{f:Text close.writing}" IsVisible="{Binding !HasClose}" />
+          <ItemsControl ItemsSource="{Binding Close}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="tidying:CloseNote">
+                <StackPanel Margin="0,0,0,10">
+                  <TextBlock Text="{Binding Note.Name}" FontWeight="Medium" />
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="quiet small" Padding="0,0,12,0" Click="LinkHere" Content="{f:Text close.linkHere}" />
+                    <Button Classes="quiet small" Padding="0" Command="{Binding $parent[notes:NoteEditorView].((notes:NoteEditor)DataContext).ContinueThereCommand}" CommandParameter="{Binding}" Content="{f:Text join.offer}" />
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>
