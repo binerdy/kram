@@ -40,7 +40,14 @@ public sealed class SealedFolder(string path, SealingKey key)
         SafeFile.Write(this.PathOf(disguise), key.Seal(Encoding.UTF8.GetBytes($"{name}{NameEnd}{text}"), disguise));
     }
 
-    public void Delete(string name) => File.Delete(this.PathOf(key.Disguise(name)));
+    public void Delete(string name)
+    {
+        var file = this.PathOf(key.Disguise(name));
+        if (File.Exists(file))
+        {
+            File.Delete(file);
+        }
+    }
 
     private string PathOf(string disguise) => Path.Combine(path, disguise + Ending);
 }
