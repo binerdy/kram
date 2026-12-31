@@ -1,19 +1,23 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Welcome;
 using Kram.Core.Exporting;
+using Kram.Core.Models;
 
 namespace Kram.App.Settings;
 
 public sealed partial class SettingsPage : Page
 {
+    private const double Megabyte = 1_000_000;
+    private const double Gigabyte = 1000 * Megabyte;
+
     private static readonly int[] Limits = [10, 20, 30, 50, 100];
     private static readonly int[] Hours = [7, 8, 9, 12, 17, 18, 19, 20, 21];
 
     private readonly Workspace workspace;
-    private bool isFilling;
 
     public SettingsPage(Workspace workspace)
     {
@@ -23,6 +27,10 @@ public sealed partial class SettingsPage : Page
         this.Language = this.Languages.First(option => option.Value == settings.Language);
         this.DailyCards = this.DailyLimits.FirstOrDefault(option => option.Value == settings.DailyCards) ?? this.DailyLimits[0];
         this.Reminder = this.Reminders.FirstOrDefault(option => option.Value == settings.ReminderTime) ?? this.Reminders[0];
+        var catalog = workspace.Models.Llama.Folder.Catalog;
+        this.Writers = [.. catalog.Writers.Select(model => new Option<LocalModel>($"{model.Name} · {SizeOf(model.File.Size)}", model))];
+        var writer = workspace.Models.Writer ?? catalog.SuggestWriter(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
+        this.Writer = this.Writers.First(option => option.Value == writer);
     }
 
     public override string Title => Texts.Get("settings.title");
@@ -49,23 +57,21 @@ public sealed partial class SettingsPage : Page
     [ObservableProperty]
     public partial Option<TimeOnly?> Reminder { get; set; }
 
-    [ObservableProperty]
-    public partial IReadOnlyList<string> Writers { get; private set; } = [];
+    public ModelDesk Models => this.workspace.Models;
+
+    public IReadOnlyList<Option<LocalModel>> Writers { get; }
 
     [ObservableProperty]
-    public partial IReadOnlyList<string> Comparers { get; private set; } = [];
+    [NotifyPropertyChangedFor(nameof(NeedsSetUp), nameof(Download))]
+    public partial Option<LocalModel> Writer { get; set; }
 
-    [ObservableProperty]
-    public partial string? Writer { get; set; }
+    public string ModelStatus => this.Models.Writer is { } writer && this.Models.CanCompare ? Texts.Format("models.ready", writer.Name) : Texts.Get("models.help");
 
-    [ObservableProperty]
-    public partial string? Comparer { get; set; }
+    public bool HasModels => this.Models.CanWrite || this.Models.CanCompare;
 
-    [ObservableProperty]
-    public partial string ModelStatus { get; private set; } = string.Empty;
+    public bool NeedsSetUp => this.Models.Writer != this.Writer.Value || !this.Models.CanCompare;
 
-    [ObservableProperty]
-    public partial bool NeedsComparer { get; private set; }
+    public string Download => Texts.Format("models.download", SizeOf(this.Models.Llama.Folder.ToDownload(this.Writer.Value)));
 
     public bool OpensWithTouch => this.workspace.Door.Passkey is not null;
 
@@ -75,9 +81,15 @@ public sealed partial class SettingsPage : Page
 
     public override void Refresh()
     {
-        this.ShowModels();
-        _ = this.LookForModelsAsync();
+        this.Models.PropertyChanged += this.ShowModels;
+        this.ShowModels(this, new PropertyChangedEventArgs(null));
     }
+
+    public override void Leave() => this.Models.PropertyChanged -= this.ShowModels;
+
+    private static string SizeOf(long bytes) => bytes < Gigabyte
+        ? string.Create(Texts.Culture, $"{bytes / Megabyte:0} MB")
+        : string.Create(Texts.Culture, $"{bytes / Gigabyte:0.0} GB");
 
     partial void OnThemeChanged(Option<AppTheme> value) => this.Change(settings => settings with { Theme = value.Value });
 
@@ -100,15 +112,18 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    partial void OnWriterChanged(string? value) => this.ChooseModel(settings => settings with { WritingModel = value });
-
-    partial void OnComparerChanged(string? value) => this.ChooseModel(settings => settings with { ComparingModel = value });
+    [RelayCommand]
+    private Task SetUpModelsAsync() => this.Models.SetUpAsync(this.Writer.Value);
 
     [RelayCommand]
-    private async Task LookForModelsAsync()
+    private async Task RemoveModelsAsync()
     {
-        await this.workspace.Models.LookAsync();
-        this.ShowModels();
+        var question = new Question { Title = Texts.Get("models.removeTitle"), Message = Texts.Get("models.removeHelp"), Accept = Texts.Get("models.remove") };
+        if (await this.workspace.Dialogs.AskAsync(question, CancellationToken.None))
+        {
+            await this.workspace.Activity.RunAsync("models.removing", this.Models.Llama.RemoveAsync);
+            this.ShowModels(this, new PropertyChangedEventArgs(null));
+        }
     }
 
     [RelayCommand]
@@ -163,24 +178,14 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private void ChooseModel(Func<AppSettings, AppSettings> change)
+    private void ShowModels(object? sender, PropertyChangedEventArgs change)
     {
-        if (!this.isFilling)
+        if (change.PropertyName != nameof(ModelDesk.Percent))
         {
-            this.Change(change);
+            this.OnPropertyChanged(nameof(this.ModelStatus));
+            this.OnPropertyChanged(nameof(this.HasModels));
+            this.OnPropertyChanged(nameof(this.NeedsSetUp));
+            this.OnPropertyChanged(nameof(this.Download));
         }
-    }
-
-    private void ShowModels()
-    {
-        var models = this.workspace.Models;
-        this.isFilling = true;
-        this.Writers = [.. models.All.Where(model => model.Writes).Select(model => model.Name)];
-        this.Comparers = [.. models.All.Where(model => model.Compares).Select(model => model.Name)];
-        this.Writer = models.Writer;
-        this.Comparer = models.Comparer;
-        this.isFilling = false;
-        this.NeedsComparer = models.IsRunning && models.Comparer is null;
-        this.ModelStatus = Texts.Get(models.IsRunning ? "models.running" : "models.missing");
     }
 }

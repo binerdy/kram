@@ -15,4 +15,9 @@ public sealed class ModelException : Exception
         : base(message, innerException)
     {
     }
+
+    public ModelException(ModelProblem problem, Exception? innerException = null)
+        : base(problem.ToString(), innerException) => this.Problem = problem;
+
+    public ModelProblem Problem { get; }
 }

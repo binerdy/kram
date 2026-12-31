@@ -1,44 +1,69 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Kram.App.Settings;
+using CommunityToolkit.Mvvm.Input;
+using Kram.App.Foundation;
 using Kram.Core.Models;
 
 namespace Kram.App.Frame;
 
-// Knows which models on this computer can help. Kram works without any, only with fewer suggestions.
-public sealed partial class ModelDesk(Ollama ollama, SettingsFile settings) : ObservableObject
+// The AI on this computer. Kram works without it, only with fewer suggestions.
+public sealed partial class ModelDesk(LlamaCpp llama, Activity activity) : ObservableObject, IDisposable
 {
-    public Ollama Ollama => ollama;
+    private Action? stopSettingUp;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Writer), nameof(Comparer), nameof(CanWrite))]
-    public partial IReadOnlyList<LocalModel> All { get; private set; } = [];
+    public LlamaCpp Llama => llama;
 
-    [ObservableProperty]
-    public partial bool IsRunning { get; private set; }
-
-    public string? Writer => Pick(this.All.Where(model => model.Writes), settings.Current.WritingModel);
-
-    public string? Comparer => Pick(this.All.Where(model => model.Compares), settings.Current.ComparingModel);
+    public LocalModel? Writer => llama.Folder.Writer;
 
     public bool CanWrite => this.Writer is not null;
 
-    public async Task LookAsync()
+    public bool CanCompare => llama.Folder.Comparer is not null;
+
+    [ObservableProperty]
+    public partial bool IsSettingUp { get; private set; }
+
+    [ObservableProperty]
+    public partial int Percent { get; private set; }
+
+    // Goes on while the person looks at other pages, because several gigabytes take their time.
+    public async Task SetUpAsync(LocalModel writer)
     {
+        if (this.IsSettingUp)
+        {
+            return;
+        }
+
+        using var cancellation = new CancellationTokenSource();
+        this.stopSettingUp = cancellation.Cancel;
+        this.Percent = 0;
+        this.IsSettingUp = true;
         try
         {
-            this.All = await ollama.ListAsync(CancellationToken.None);
-            this.IsRunning = true;
+            var shown = new Progress<int>(percent => this.Percent = percent);
+            await Task.Run(() => llama.SetUpAsync(writer, done => Report(shown, done), cancellation.Token), cancellation.Token);
+            activity.Tell(Texts.Get("models.done"));
         }
-        catch (ModelException)
+        catch (Exception exception) when (Activity.Explain(exception) is { } text)
         {
-            this.All = [];
-            this.IsRunning = false;
+            if (text.Length > 0)
+            {
+                activity.Warn(text);
+            }
+        }
+        finally
+        {
+            this.stopSettingUp = null;
+            this.IsSettingUp = false;
         }
     }
 
-    private static string? Pick(IEnumerable<LocalModel> able, string? wanted)
+    [RelayCommand]
+    public void Cancel() => this.stopSettingUp?.Invoke();
+
+    public void Dispose()
     {
-        var names = able.Select(model => model.Name).ToList();
-        return wanted is not null && names.Contains(wanted) ? wanted : names.FirstOrDefault();
+        this.stopSettingUp?.Invoke();
+        llama.Dispose();
     }
+
+    private static void Report(IProgress<int> shown, double done) => shown.Report((int)(done * 100));
 }

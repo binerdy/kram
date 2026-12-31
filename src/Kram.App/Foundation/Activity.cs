@@ -71,12 +71,13 @@ public sealed partial class Activity : ObservableObject
     public void CloseNotice() => this.Notice = string.Empty;
 
     // Empty means the user changed their mind; null means a bug that must not be hidden.
-    private static string? Explain(Exception exception) => exception switch
+    internal static string? Explain(Exception exception) => exception switch
     {
         OpeningException { Problem: OpeningProblem.Refused } or OperationCanceledException => string.Empty,
         OpeningException { Problem: OpeningProblem.Failed } failed => Texts.Format("opening.Failed", failed.Message),
         OpeningException problem => Texts.Get($"opening.{problem.Problem}"),
-        ModelException => Texts.Format("problem.model", exception.Message),
+        ModelException { Problem: ModelProblem.Failed } => Texts.Format("problem.model", exception.Message),
+        ModelException problem => Texts.Get($"models.{problem.Problem}"),
         IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException => Texts.Format("problem.other", exception.Message),
         _ => null,
     };

@@ -28,12 +28,12 @@ public sealed class AppTests : IDisposable
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
 
     private readonly string folder = Directory.CreateTempSubdirectory("kram-app").FullName;
-    private readonly FakeOllama ollama = new();
+    private readonly FakeLlama llama = new();
     private readonly TestClock clock = new();
 
     public void Dispose()
     {
-        this.ollama.Dispose();
+        this.llama.Dispose();
         Directory.Delete(this.folder, recursive: true);
     }
 
@@ -64,16 +64,23 @@ public sealed class AppTests : IDisposable
         var reader = ReaderIn(workspace);
         await reader.LookForCloseNotesTask;
         Picture("05-note");
+        reader.SetUpModelCommand.Execute(null);
+        Picture("05-settings-without-ai");
+        await Assert.IsType<SettingsPage>(workspace.Navigator.Current).SetUpModelsCommand.ExecuteAsync(null);
+        Assert.True(workspace.Models.CanWrite);
+        workspace.ShowNote(herring.Id);
+        reader = ReaderIn(workspace);
+        await reader.LookForCloseNotesTask;
 
         reader.StartLinkingCommand.Execute(null);
         Picture("06-link");
         reader.StartLinkingCommand.Execute(null);
 
-        this.ollama.Answer = """{"links":[{"number":1,"relation":"Contradicts","reason":"One distracts, the other stays on the question"}]}""";
+        this.llama.Answer = """{"links":[{"number":1,"relation":"Contradicts","reason":"One distracts, the other stays on the question"}]}""";
         await reader.SuggestLinksCommand.ExecuteAsync(null);
-        this.ollama.Answer = """{"thoughts":[{"name":"Smoked fish","passage":"strong-smelling smoked fish"}]}""";
+        this.llama.Answer = """{"thoughts":[{"name":"Smoked fish","passage":"strong-smelling smoked fish"}]}""";
         await reader.FindThoughtsCommand.ExecuteAsync(null);
-        this.ollama.Answer = """{"cards":[{"question":"What does a red herring do?","solution":"It distracts from the question."},{"question":"How do you spot one?","solution":"Ask whether it helps to answer the question."}]}""";
+        this.llama.Answer = """{"cards":[{"question":"What does a red herring do?","solution":"It distracts from the question."},{"question":"How do you spot one?","solution":"Ask whether it helps to answer the question."}]}""";
         await reader.Cards.DraftCommand.ExecuteAsync(null);
         Picture("07-suggestions");
         reader.Cards.KeepCommand.Execute(reader.Cards.Drafts[0]);
@@ -293,7 +300,7 @@ public sealed class AppTests : IDisposable
         },
         TestContext.Current.CancellationToken);
 
-    private Workspace CreateWorkspace() => new(new TestPlatform(this.folder), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.ollama.Open(), new Hinkelstein("kram-test-nobody"), this.clock);
+    private Workspace CreateWorkspace() => new(new TestPlatform(this.folder), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.llama.Open(Path.Combine(this.folder, "models"), this.clock), new Hinkelstein("kram-test-nobody"), this.clock);
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1144", Justification = "Called through reflection.")]
     private static class TestApp

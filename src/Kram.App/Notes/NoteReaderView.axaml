@@ -60,6 +60,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <Button Classes="quiet small" Padding="8,0" Command="{Binding SetUpModelCommand}" Content="{f:Text model.setUp}" IsVisible="{Binding !CanUseModel}" />
           <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding CanUseModel}">
             <Button Classes="small" Command="{Binding SuggestLinksCommand}" Content="{f:Text model.askLinks}" />
             <Button Classes="small" Command="{Binding FindThoughtsCommand}" Content="{f:Text model.askThoughts}" IsEnabled="{Binding HasText}" />

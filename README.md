@@ -12,7 +12,7 @@ Needs the .NET 11 SDK.
 dotnet run --project src/Kram.Desktop
 ```
 
-- [Ollama](https://ollama.com) is needed for suggestions and drafted flashcards. Everything else works without it.
+- The AI for suggestions and flashcards is set up in **Settings**. It downloads [llama.cpp](https://github.com/ggml-org/llama.cpp) and two models. Everything else works without it.
 - [Hinkelstein](https://github.com/binerdy/hinkelstein) is needed to open Kram with a YubiKey. The recovery code always works.
 
 ## Read on

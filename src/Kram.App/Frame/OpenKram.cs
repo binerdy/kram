@@ -17,7 +17,7 @@ public sealed class OpenKram : IDisposable
     private readonly string waitingPath;
     private readonly SealedFolder meanings;
     private readonly WordComparer words = new();
-    private (string Model, MeaningComparer Comparer)? meaning;
+    private MeaningComparer? meaning;
 
     public OpenKram(string folder, SealingKey key, SettingsFile settings, ModelDesk models, TimeProvider time)
     {
@@ -68,20 +68,16 @@ public sealed class OpenKram : IDisposable
     public async Task<IReadOnlyList<CloseNote>> FindCloseAsync(Note note, CancellationToken cancellation)
     {
         IReadOnlyCollection<Note> all = [.. this.Notebook.All];
-        if (this.models.Comparer is { } model)
+        if (this.models.CanCompare)
         {
             try
             {
-                if (this.meaning?.Model != model)
-                {
-                    this.meaning = (model, new MeaningComparer(this.models.Ollama, model, this.meanings));
-                }
-
-                return await this.meaning.Value.Comparer.FindCloseAsync(note, all, cancellation);
+                this.meaning ??= new MeaningComparer(this.models.Llama, this.meanings);
+                return await this.meaning.FindCloseAsync(note, all, cancellation);
             }
             catch (ModelException)
             {
-                // Ollama was closed in the meantime. Words still work.
+                // Words still work when the model does not.
             }
         }
 

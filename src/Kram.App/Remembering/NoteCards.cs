@@ -51,7 +51,7 @@ public sealed partial class NoteCards : ObservableObject
     [RelayCommand]
     private Task DraftAsync() => this.workspace.Activity.RunAsync("model.cards", async cancellation =>
     {
-        var drafts = await new CardDrafter(this.workspace.Models.Ollama, this.workspace.Models.Writer!).DraftAsync(this.Note, cancellation);
+        var drafts = await new CardDrafter(this.workspace.Models.Llama).DraftAsync(this.Note, cancellation);
         foreach (var draft in drafts.Where(draft => this.Cards.All(card => card.Question != draft.Question)))
         {
             this.Drafts.Add(new DraftRow(draft));

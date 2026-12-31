@@ -5,7 +5,7 @@ using Kram.Core.Notes;
 namespace Kram.Core.Tidying;
 
 // Lets a model propose how a note belongs to others. Whoever wrote the note decides.
-public sealed class LinkAdviser(Ollama ollama, string model)
+public sealed class LinkAdviser(LlamaCpp llama)
 {
     private const int LongestText = 6000;
     private const int LongestExcerpt = 200;
@@ -30,7 +30,7 @@ public sealed class LinkAdviser(Ollama ollama, string model)
         }
 
         var list = string.Join('\n', candidates.Select((candidate, index) => $"{index + 1}. {candidate.Name}: {Shorten(candidate.Text, LongestExcerpt)}"));
-        var answer = await ollama.AskAsync<Answer>(model, Task, $"The note:\n{note.Name}\n{Shorten(note.Text, LongestText)}\n\nOther notes:\n{list}", cancellation).ConfigureAwait(false);
+        var answer = await llama.AskAsync<Answer>(Task, $"The note:\n{note.Name}\n{Shorten(note.Text, LongestText)}\n\nOther notes:\n{list}", cancellation).ConfigureAwait(false);
         return [.. answer.Links
             .Where(link => link.Number >= 1 && link.Number <= candidates.Count)
             .DistinctBy(link => link.Number)

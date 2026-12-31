@@ -5,6 +5,7 @@ using Kram.App.Foundation;
 using Kram.App.Foundation.Markdown;
 using Kram.App.Frame;
 using Kram.App.Remembering;
+using Kram.App.Settings;
 using Kram.Core.Links;
 using Kram.Core.Notes;
 using Kram.Core.Tidying;
@@ -93,6 +94,9 @@ public sealed partial class NoteReader : ObservableObject
     private void Open(string id) => this.Page.Show(id);
 
     [RelayCommand]
+    private void SetUpModel() => this.Workspace.Navigator.Start(new SettingsPage(this.Workspace));
+
+    [RelayCommand]
     private void Edit() => this.Page.Edit(this.Note);
 
     [RelayCommand]
@@ -157,7 +161,7 @@ public sealed partial class NoteReader : ObservableObject
             .DistinctBy(note => note.Id)
             .Take(MostCandidates)
             .ToList();
-        var ideas = await new LinkAdviser(this.Workspace.Models.Ollama, this.Workspace.Models.Writer!).SuggestAsync(this.Note, candidates, this.Workspace.Open.Web, cancellation);
+        var ideas = await new LinkAdviser(this.Workspace.Models.Llama).SuggestAsync(this.Note, candidates, this.Workspace.Open.Web, cancellation);
         this.Ideas.Clear();
         foreach (var idea in ideas)
         {
@@ -183,7 +187,7 @@ public sealed partial class NoteReader : ObservableObject
     [RelayCommand]
     private Task FindThoughtsAsync() => this.Workspace.Activity.RunAsync("model.thoughts", async cancellation =>
     {
-        var found = await new ThoughtFinder(this.Workspace.Models.Ollama, this.Workspace.Models.Writer!).FindAsync(this.Note, cancellation);
+        var found = await new ThoughtFinder(this.Workspace.Models.Llama).FindAsync(this.Note, cancellation);
         this.Thoughts.Clear();
         foreach (var thought in found)
         {

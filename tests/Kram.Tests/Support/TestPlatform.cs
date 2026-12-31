@@ -6,6 +6,10 @@ internal sealed class TestPlatform(string folder) : IPlatform, IReminder
 {
     public string DataFolder => folder;
 
+    public string ModelFolder => Path.Combine(folder, "models");
+
+    public IReadOnlyList<string> OtherModelFolders => [];
+
     public IReminder Reminder => this;
 
     public TimeOnly? RemindsAt { get; private set; }

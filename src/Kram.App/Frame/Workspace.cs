@@ -13,14 +13,14 @@ public sealed class Workspace : IDisposable
 {
     private OpenKram? open;
 
-    public Workspace(IPlatform platform, Folders folders, Ollama ollama, Hinkelstein hinkelstein, TimeProvider time)
+    public Workspace(IPlatform platform, Folders folders, LlamaCpp llama, Hinkelstein hinkelstein, TimeProvider time)
     {
         this.Platform = platform;
         this.Folders = folders;
         this.Hinkelstein = hinkelstein;
         this.Time = time;
         this.Settings = new SettingsFile(platform.DataFolder);
-        this.Models = new ModelDesk(ollama, this.Settings);
+        this.Models = new ModelDesk(llama, this.Activity);
         this.Door = new Door(Path.Combine(platform.DataFolder, "door.json"));
     }
 
@@ -54,7 +54,6 @@ public sealed class Workspace : IDisposable
 
     public void Start()
     {
-        _ = this.Models.LookAsync();
         this.Navigator.Start(this.Door.IsNew ? new WelcomePage(this) : new ClosedPage(this));
     }
 
@@ -85,6 +84,7 @@ public sealed class Workspace : IDisposable
     public void Dispose()
     {
         this.Navigator.Current?.Leave();
+        this.Models.Dispose();
         this.open?.Dispose();
         this.open = null;
     }

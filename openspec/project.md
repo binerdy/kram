@@ -16,7 +16,10 @@ Same technology and same rules as Hinkelstein. Code is written for people to rea
 - Markdown is read by a small reader of our own, because notes need only a small part of it
 - Later, with syncing: putting two versions of a note together: DiffPlex is the first candidate (open source, Apache 2.0, compares both versions with the last common one)
 - No special work for quantum computers
-- Ollama runs the AI models. Kram talks to it only on this computer and leaves out its cloud models. One model writes and suggests, another one finds similar notes by meaning. Without the second, Kram compares words.
+- llama.cpp runs the AI models, as in Waygate. **Settings** sets it up with one click: Gemma 4 writes and suggests, bge-m3 finds similar notes by meaning. Without them, Kram compares words.
+  - Version and files are fixed in `ModelCatalog`, with a fingerprint for each. A newer one comes with a new Kram.
+  - Files that Waygate or Ollama already has are shared, not downloaded again.
+  - A model runs only while it is needed, and only this computer can reach it.
 
 ## Rules taken over
 
@@ -45,6 +48,7 @@ Everything lies in `%LOCALAPPDATA%\KramData`. Set `KRAM_DATA` to another folder 
 
 - `door.json`: the key of all notes, locked once for each way to open Kram
 - `notes`, `cards`, `answers`, `meanings`: encrypted, with disguised file names
+- `%LOCALAPPDATA%\KramModels` (or `KRAM_MODELS`): llama.cpp and the models, apart from the notes so that a backup stays small
 - `waiting.json`: how many cards fall due on which day. The only thing about the notes that is readable, because the reminder needs it while Kram is closed.
 
 ## Code

@@ -5,7 +5,7 @@ using Kram.Core.Notes;
 namespace Kram.Core.Remembering;
 
 // Lets a model draft cards from a note. Nothing gets into the box before the person has checked it.
-public sealed class CardDrafter(Ollama ollama, string model)
+public sealed class CardDrafter(LlamaCpp llama)
 {
     private const int LongestPiece = 8000;
 
@@ -25,7 +25,7 @@ public sealed class CardDrafter(Ollama ollama, string model)
         var drafts = new List<CardDraft>();
         foreach (var piece in TextPieces.Cut(LinkMarkdown.WithoutIds(note.Text), LongestPiece))
         {
-            var answer = await ollama.AskAsync<Drafts>(model, Task, $"{note.Name}\n\n{piece}", cancellation).ConfigureAwait(false);
+            var answer = await llama.AskAsync<Drafts>(Task, $"{note.Name}\n\n{piece}", cancellation).ConfigureAwait(false);
             drafts.AddRange(answer.Cards.Where(card => card.Question.Length > 0 && card.Solution.Length > 0));
         }
 

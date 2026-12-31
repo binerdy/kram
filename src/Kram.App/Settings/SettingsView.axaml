@@ -34,23 +34,25 @@
       <TextBlock Classes="heading" Text="{f:Text settings.models}" />
       <Border Classes="card">
         <StackPanel Spacing="10">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <TextBlock Text="{Binding ModelStatus}" VerticalAlignment="Center" />
-            <Button Classes="round" Grid.Column="1" Command="{Binding LookForModelsCommand}" ToolTip.Tip="{f:Text models.look}" AutomationProperties.Name="{f:Text models.look}"><Path Classes="icon soft" Data="{StaticResource IconRefresh}" /></Button>
-          </Grid>
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-            <StackPanel Classes="form" Spacing="8">
-              <TextBlock Text="{f:Text models.writer}" />
-              <ComboBox ItemsSource="{Binding Writers}" SelectedItem="{Binding Writer}" AutomationProperties.Name="{f:Text models.writer}" />
+          <TextBlock Text="{Binding ModelStatus}" />
+          <StackPanel Classes="form" Spacing="8" IsVisible="{Binding !Models.IsSettingUp}">
+            <TextBlock Text="{f:Text models.choice}" />
+            <ComboBox ItemsSource="{Binding Writers}" SelectedItem="{Binding Writer}" AutomationProperties.Name="{f:Text models.choice}" />
+          </StackPanel>
+          <TextBlock Classes="soft" Text="{f:Text models.choiceHelp}" IsVisible="{Binding !Models.IsSettingUp}" />
+          <StackPanel IsVisible="{Binding !Models.IsSettingUp}" Spacing="10">
+            <TextBlock Classes="soft" Text="{Binding Download}" IsVisible="{Binding NeedsSetUp}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Command="{Binding SetUpModelsCommand}" Content="{f:Text models.setUp}" IsVisible="{Binding NeedsSetUp}" />
+              <Button Command="{Binding RemoveModelsCommand}" Content="{f:Text models.remove}" IsVisible="{Binding HasModels}" />
             </StackPanel>
-            <StackPanel Classes="form" Spacing="8" Grid.Column="1">
-              <TextBlock Text="{f:Text models.comparer}" />
-              <ComboBox ItemsSource="{Binding Comparers}" SelectedItem="{Binding Comparer}" AutomationProperties.Name="{f:Text models.comparer}" />
-            </StackPanel>
-          </Grid>
-          <StackPanel IsVisible="{Binding NeedsComparer}" Spacing="6">
-            <TextBlock Classes="soft" Text="{f:Text models.needsComparer}" />
-            <SelectableTextBlock Classes="mono" Text="ollama pull bge-m3" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding Models.IsSettingUp}" Spacing="10">
+            <TextBlock Classes="soft" Text="{f:Text models.settingUp}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <ProgressBar Value="{Binding Models.Percent}" VerticalAlignment="Center" AutomationProperties.Name="{f:Text models.settingUp}" />
+              <Button Grid.Column="1" Command="{Binding Models.CancelCommand}" Content="{f:Text cancel}" />
+            </Grid>
           </StackPanel>
         </StackPanel>
       </Border>

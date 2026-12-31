@@ -30,7 +30,9 @@ public class App : Application
     private void Open(IPlatform platform, IClassicDesktopStyleApplicationLifetime desktop)
     {
         var window = new MainWindow();
-        var workspace = new Workspace(platform, new Folders(() => window.StorageProvider), new Ollama(Ollama.CreateHttp()), new Hinkelstein(), TimeProvider.System);
+        var models = new ModelFolder(platform.ModelFolder, new HttpClient(), ModelCatalog.Current, platform.OtherModelFolders);
+        var llama = new LlamaCpp(models, new LlamaRunner(), TimeProvider.System);
+        var workspace = new Workspace(platform, new Folders(() => window.StorageProvider), llama, new Hinkelstein(), TimeProvider.System);
         Texts.Use(workspace.Settings.Current.Language);
         this.UseTheme(workspace.Settings.Current.Theme);
         workspace.Start();
