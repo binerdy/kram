@@ -1,0 +1,161 @@
+# Kram: concept
+
+Approved on 2026-12-31.
+
+## TL;DR
+
+Kram is a private place for everything you learn, in any field, for life. You write down one thing at a time, link it to what you already know, and Kram makes sure you don't forget it. An AI on your own machine helps you link, tidy up and make things out of your notes. It suggests, you decide. Nothing leaves your devices. English and German, light and dark.
+
+## The idea
+
+Two movements run through everything:
+
+- **Dig down:** what does this rest on? Down to first principles.
+- **Zoom out:** what is this part of? Up to the whole system.
+
+## What Kram does
+
+**Write.** Add, edit, delete and find notes, on the desktop and on the phone, by typing or speaking. There are two kinds:
+
+- **Thought:** one thing you learned, in your own words.
+- **Source:** a book, a film, a course, with its details and your summary. It can be as long as you like.
+
+**Link.** A link says how two notes belong together:
+
+- *builds on*: digs down
+- *part of*: zooms out
+- *contradicts*
+- *comes from*: the book, film or course where you learned it
+- *related*, with a few words why
+
+A link is written down once, in the note where you made it. Kram shows it from the other side by itself.
+
+**Tidy up.** While you write, Kram shows notes that are close to this one: link them, or continue in the note you already have. This works across languages: a German note finds an English one. In a long summary it points out thoughts that deserve a note of their own. It never joins two notes or rewrites one by itself.
+
+**Remember.** Pick a note or a topic and Kram drafts flashcards from it. You check them, then Kram reminds you to go through them. A card you know well comes back after a longer and longer time, but never stops coming back. A daily limit keeps it doable when there are thousands of cards.
+
+**Create.** Make something out of your own notes: a mind map, timeline, paper, book, presentation or picture. Kram shows which notes it used and marks what the AI added.
+
+## Instead of one big graph
+
+A picture of all notes at once turns into a ball of mud. Kram puts one note in the middle:
+
+```text
+          part of: Informal fallacies
+                      |
+contradicts ---- Red herring ---- related
+                      |
+          builds on: Relevance, Argument
+```
+
+Click a neighbour and it moves to the middle. Zoom out and you see topics instead of notes, then fields instead of topics.
+
+Topics and fields are ordinary notes, and the *part of* links alone decide:
+
+- A **topic** is a note that others are part of.
+- A **field** is a topic that is part of nothing else.
+- A note without any links is neither. It waits in a list of notes still to be linked.
+
+## Everything stays on your devices
+
+Decided on 2026-12-31.
+
+- No server, no account, no AI over the internet.
+- Your devices pass notes directly to each other, encrypted, as in Hinkelstein.
+- Knowledge from work may be in Kram too, also on private devices.
+- The AI runs on the desktop. It drafts flashcards and looks for similar notes there, and the phone gets the results.
+- The phone is for writing, reading and flashcards, and works without the desktop nearby.
+
+## When two devices changed the same note
+
+- Changes in different places are put together without asking.
+- Changes in the same place are a conflict, as in Git. Kram shows both versions side by side: keep one, keep both, or write it anew.
+- Until you decide, both versions stay and the note stays readable.
+- Deleted on one device, changed on the other: the note stays, and Kram asks.
+
+## Names and links
+
+Every link has two parts:
+
+```markdown
+[Formal fallacies](formal-fallacies-7k3m.md)
+```
+
+- **Soft:** the text in front. It is what you read, and you can change it freely.
+- **Hard:** the ID behind it. It is also the file name of the note. Kram gives it once, and it never changes.
+
+The ID is the first name of the note plus a few random characters. So it stays readable, and two devices never give the same one.
+
+When *Formal fallacies* becomes *Errors of form*:
+
+- Only the name inside that note changes. Its ID and every link to it stay as they are.
+- Where a link still uses the former name, Kram shows **Formal fallacies (Errors of form)**. Your own wording stays as you wrote it.
+- The former name is free again for another note.
+
+You never type an ID: write `[[`, pick the note, and Kram fills in the rest.
+
+## Opening and closing
+
+- Hinkelstein opens Kram with a passkey: PIN and touch of the YubiKey.
+- Kram stays open until you close it. It does not lock itself after a while.
+- On the phone, Android ends apps in the background by itself. As long as you have not closed Kram, your fingerprint or phone lock brings it back. After you close it or restart the phone, it needs the YubiKey.
+- On the disk, notes are always encrypted, also while Kram is open. Readable text exists only in memory, so a crash or an empty battery leaves nothing behind.
+- While Kram is closed, a reminder only says how many cards are waiting.
+- A recovery code from the start: without it, a deleted passkey would lock the notes for good.
+
+## Made to last
+
+A note is plain Markdown. What Kram adds is readable text too, so a note still makes sense without Kram:
+
+```markdown
+# Red herring
+
+An argument that distracts from the question instead of answering it.
+
+## Links
+
+- part of: [Informal fallacies](informal-fallacies-2p8x.md)
+- builds on: [Relevance](relevance-9d4t.md)
+- comes from: [Introduction to Logic](introduction-to-logic-5h1w.md)
+- related: [Straw man](straw-man-3c6r.md), because both avoid the real argument
+```
+
+Flashcards are readable text as well. When you answered them is kept apart from the notes, so going through cards on the phone never changes a note.
+
+All notes can be exported at any time as a folder of ordinary Markdown files. The links in it work in other programs too.
+
+## What Kram is not
+
+- Not a part of Hinkelstein. Hinkelstein only opens it.
+- Not an AI that writes your notes. Putting things in your own words is part of learning.
+- Not a tool for teams.
+- Not an importer: it starts empty, without old notes or flashcards.
+
+## First version
+
+The full circle of write, link and remember:
+
+1. Notes on the desktop: write, edit, delete, find, including summaries of books and films
+2. Links with a meaning, and the view with one note in the middle
+3. Suggestions for links and similar notes
+4. Flashcards drafted from notes, with reminders
+5. The phone: notes and flashcards
+
+## Later
+
+- Mind map and timeline
+- Papers, books and presentations
+- Pictures
+- Kram's own voice input on the desktop
+- Mac and iPhone
+
+How it is built: [openspec/project.md](openspec/project.md).
+
+## Open questions
+
+- After a break, many cards are waiting: which come first?
+
+To try out before building:
+
+- Opening Kram through Hinkelstein on the desktop. So far it was only tried on an Android emulator.
+- Whether Kram can reuse Hinkelstein's way of connecting devices.

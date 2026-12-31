@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable><EnableSourceLink>false</EnableSourceLink><EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SupportedOSPlatformVersion>34</SupportedOSPlatformVersion>
+    <ApplicationId Condition="'$(ApplicationId)' == ''">io.github.binerdy.kramtry</ApplicationId>
+    <ApplicationTitle Condition="'$(ApplicationTitle)' == ''">Kram Test</ApplicationTitle>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifier>android-x64</RuntimeIdentifier>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidSdkDirectory>C:\Program Files (x86)\Android\android-sdk</AndroidSdkDirectory>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="Xamarin.AndroidX.Credentials" Version="1.6.0" /></ItemGroup>
+</Project>
