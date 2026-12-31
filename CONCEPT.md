@@ -82,7 +82,7 @@ Every link has two parts:
 ```
 
 - **Soft:** the text in front. It is what you read, and you can change it freely.
-- **Hard:** the ID behind it. It is also the file name of the note. Kram gives it once, and it never changes.
+- **Hard:** the ID behind it. In an export it is also the file name of the note. Kram gives it once, and it never changes.
 
 The ID is the first name of the note plus a few random characters. So it stays readable, and two devices never give the same one.
 
@@ -99,7 +99,7 @@ You never type an ID: write `[[`, pick the note, and Kram fills in the rest.
 - Hinkelstein opens Kram with a passkey: PIN and touch of the YubiKey.
 - Kram stays open until you close it. It does not lock itself after a while.
 - On the phone, Android ends apps in the background by itself. As long as you have not closed Kram, your fingerprint or phone lock brings it back. After you close it or restart the phone, it needs the YubiKey.
-- On the disk, notes are always encrypted, also while Kram is open. Readable text exists only in memory, so a crash or an empty battery leaves nothing behind.
+- On the disk, notes are always encrypted, also while Kram is open. File names are disguised too, because they would give away what you write about. Readable text exists only in memory, so a crash or an empty battery leaves nothing behind.
 - While Kram is closed, a reminder only says how many cards are waiting.
 - A recovery code from the start: without it, a deleted passkey would lock the notes for good.
 
@@ -133,7 +133,7 @@ All notes can be exported at any time as a folder of ordinary Markdown files. Th
 
 ## First version
 
-The full circle of write, link and remember:
+The full circle of write, link and remember. Points 1 to 4 are built for Windows; the phone comes next, and with it connecting devices and settling conflicts.
 
 1. Notes on the desktop: write, edit, delete, find, including summaries of books and films
 2. Links with a meaning, and the view with one note in the middle
@@ -155,7 +155,6 @@ How it is built: [openspec/project.md](openspec/project.md).
 
 - After a break, many cards are waiting: which come first?
 
-To try out before building:
+To try out before building the phone app:
 
-- Opening Kram through Hinkelstein on the desktop. So far it was only tried on an Android emulator.
 - Whether Kram can reuse Hinkelstein's way of connecting devices.

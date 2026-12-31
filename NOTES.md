@@ -9,7 +9,9 @@ Kram is an app for taking notes, linking ideas and learning. Desktop and Android
 
 ## What the trial showed (2026-12-31)
 
-Tried on an Android emulator with a simulated YubiKey, not yet on a real phone.
+### Android
+
+Tried on an emulator with a simulated YubiKey, not yet on a real phone.
 
 - Kram asks through Android's Credential Manager for a passkey with the WebAuthn extension **PRF**. The answer contains a secret that is the same every time. Kram derives its encryption key from it.
 - After a complete restart, the same key came back and the encrypted note opened.
@@ -17,6 +19,14 @@ Tried on an Android emulator with a simulated YubiKey, not yet on a real phone.
 - No website is needed with Hinkelstein. Other password managers may want one.
 
 `sample/MainActivity.cs` is the whole test app: create, encrypt, unlock. It is a trial, not a base to build on.
+
+### Desktop
+
+Tried with Hinkelstein's own code from commit `a2e4229` and a simulated YubiKey, not yet with a real one.
+
+- Kram uses the direct connection that `hink` and the browser use as well.
+- It gets a key, and the same key again after both were closed and opened.
+- If Hinkelstein is closed, too old, or no longer has the passkey, Kram says so. The recovery code works in every case.
 
 ## Watch out
 
@@ -27,5 +37,5 @@ Tried on an Android emulator with a simulated YubiKey, not yet on a real phone.
 
 ## Still open
 
-- Desktop: the direct connection that Hinkelstein's `hink` uses could work. Not tried.
+- Desktop: with the real YubiKey, once Hinkelstein has a release with PRF.
 - iPhone: once Hinkelstein runs there.
