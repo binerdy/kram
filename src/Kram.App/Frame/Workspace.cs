@@ -1,4 +1,5 @@
-﻿using Kram.App.Foundation;
+﻿using Kram.App.Devices;
+using Kram.App.Foundation;
 using Kram.App.Notes;
 using Kram.App.Opening;
 using Kram.App.Settings;
@@ -12,8 +13,10 @@ namespace Kram.App.Frame;
 public sealed class Workspace : IDisposable
 {
     private OpenKram? open;
+    private SyncDesk? sync;
+    private int toDecide;
 
-    public Workspace(IPlatform platform, Folders folders, LlamaCpp llama, TimeProvider time)
+    public Workspace(IPlatform platform, Folders folders, LlamaCpp llama, HttpClient http, TimeProvider time)
     {
         this.Platform = platform;
         this.Folders = folders;
@@ -21,6 +24,7 @@ public sealed class Workspace : IDisposable
         this.Time = time;
         this.Settings = new SettingsFile(platform.DataFolder);
         this.Models = new ModelDesk(llama, this.Activity);
+        this.Tunnels = new TunnelDesk(this, http);
         this.Door = new Door(Path.Combine(platform.DataFolder, "door.json"));
     }
 
@@ -40,6 +44,8 @@ public sealed class Workspace : IDisposable
 
     public ModelDesk Models { get; }
 
+    public TunnelDesk Tunnels { get; }
+
     public Door Door { get; }
 
     public Navigator Navigator { get; } = new();
@@ -52,6 +58,8 @@ public sealed class Workspace : IDisposable
 
     public OpenKram Open => this.open ?? throw new InvalidOperationException("Kram is closed.");
 
+    public SyncDesk Sync => this.sync ?? throw new InvalidOperationException("Kram is closed.");
+
     public void Start()
     {
         this.Navigator.Start(this.Door.IsNew ? new WelcomePage(this) : new ClosedPage(this));
@@ -62,6 +70,11 @@ public sealed class Workspace : IDisposable
     {
         this.open = new OpenKram(this.Platform.DataFolder, key, this.Settings, this.Models, this.Time);
         this.open.WaitingChanged += (_, _) => this.WaitingChanged?.Invoke(this, EventArgs.Empty);
+        this.open.Shared.Looking += (_, _) => this.Navigator.Current?.Hold();
+        this.open.Shared.Received += (_, _) => this.Receive();
+        this.toDecide = this.open.ToDecide.Count;
+        this.sync = new SyncDesk(this.open, this.Platform, this.Settings.Current.DeviceId, this.Time);
+        this.sync.StartIfLinked();
         if (this.open.Damaged > 0)
         {
             this.Activity.Warn(Texts.Format("problem.damaged", this.open.Damaged));
@@ -110,7 +123,19 @@ public sealed class Workspace : IDisposable
     {
         this.Navigator.Current?.Leave();
         this.Models.Dispose();
+        this.sync?.Dispose();
         this.open?.Dispose();
         this.open = null;
+    }
+
+    private void Receive()
+    {
+        this.Navigator.Current?.Receive();
+        var before = this.toDecide;
+        this.toDecide = this.Open.ToDecide.Count;
+        if (this.toDecide > before && this.Navigator.Current is not SyncPage)
+        {
+            this.Activity.Tell(Texts.Format("compare.waiting", this.toDecide));
+        }
     }
 }

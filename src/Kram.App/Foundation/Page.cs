@@ -19,6 +19,16 @@ public abstract class Page : ObservableObject
     {
     }
 
+    // Called before another device gets the notes: what is being written right now counts as well.
+    public virtual void Hold()
+    {
+    }
+
+    // Called after notes came from another device.
+    public virtual void Receive()
+    {
+    }
+
     // False if there is nothing left to go back to on this page.
     public virtual bool GoBack() => false;
 }

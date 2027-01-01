@@ -1,12 +1,15 @@
 ﻿using System.Diagnostics;
 using Kram.App.Foundation;
 using Kram.Core.Opening;
+using Kram.Desktop.Windows;
 
 namespace Kram.Desktop;
 
 internal sealed class DesktopPlatform : IPlatform
 {
     public bool IsPhone => false;
+
+    public string DeviceName => Environment.MachineName;
 
     public string DataFolder => DesktopFolders.Data;
 
@@ -17,6 +20,8 @@ internal sealed class DesktopPlatform : IPlatform
     public IReminder Reminder { get; } = new WindowsReminder();
 
     public IWayToHinkelstein WayToHinkelstein { get; } = new HinkelsteinPipe();
+
+    public bool IsFrom(string publisher, string program) => OperatingSystem.IsWindows() && ProgramSignature.IsFrom(publisher, program);
 
     public void ShowFolder(string path)
     {

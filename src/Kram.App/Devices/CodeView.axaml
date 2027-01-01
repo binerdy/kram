@@ -1,0 +1,24 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:devices="using:Kram.App.Devices"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Devices.CodeView"
+  x:DataType="devices:CodePage">
+  <StackPanel Spacing="12">
+    <StackPanel IsVisible="{Binding IsOpening}" Spacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <ProgressBar Value="{Binding Estimate.Percent}" VerticalAlignment="Center" AutomationProperties.Name="{f:Text code.Opening}" />
+        <TextBlock Grid.Column="1" Text="{Binding Estimate.Percent, StringFormat={}{0}%}" MinWidth="38" TextAlignment="Right" />
+      </Grid>
+      <Button Command="{Binding ShowEarlyCommand}" Content="{f:Text code.early}" IsVisible="{Binding IsHeldBack}" HorizontalAlignment="Stretch" />
+    </StackPanel>
+    <Border Classes="card" IsVisible="{Binding ShowsCode}">
+      <StackPanel Spacing="12">
+        <f:QrCode Text="{Binding Code}" Width="280" Height="280" HorizontalAlignment="Center" />
+        <Button Command="{Binding UseInternetCommand}" Content="{f:Text code.useInternet}" IsVisible="{Binding CanOpenTunnel}" HorizontalAlignment="Stretch" />
+        <Button Click="Copy" Content="{f:Text code.copy}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

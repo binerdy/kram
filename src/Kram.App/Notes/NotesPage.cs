@@ -43,11 +43,23 @@ public sealed partial class NotesPage(Workspace workspace) : Page
 
     public bool IsEmpty => this.Items.Count == 0;
 
-    public bool CanGoBack => this.visited.Count > 0 || (this.IsNarrow && this.Pane is not null);
+    public string ToDecide => Texts.Format("compare.waiting", workspace.Open.ToDecide.Count);
 
-    public override void Refresh() => this.List();
+    public bool HasToDecide => workspace.Open.ToDecide.Count > 0;
+
+    public bool CanGoBack => this.visited.Count > 0 || this.Pane is Comparison || (this.IsNarrow && this.Pane is not null);
+
+    public override void Refresh()
+    {
+        this.Renew();
+        this.List();
+    }
 
     public override void Save() => (this.Pane as NoteEditor)?.Save();
+
+    public override void Hold() => (this.Pane as NoteEditor)?.SaveIfBegun();
+
+    public override void Receive() => this.Refresh();
 
     public override bool GoBack()
     {
@@ -74,12 +86,25 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         this.Pane = new NoteEditor(this, note);
     }
 
+    public void Compare(string noteId)
+    {
+        this.Save();
+        if (workspace.Open.ToDecide.FirstOrDefault(version => version.NoteId == noteId) is { } version)
+        {
+            this.Pane = new Comparison(workspace, version, this.GoOn);
+            this.List();
+        }
+    }
+
     public void ShowNothing()
     {
         this.visited.Clear();
         this.Pane = null;
         this.List();
     }
+
+    [RelayCommand]
+    private void Decide() => this.Compare(workspace.Open.ToDecide[0].NoteId);
 
     [RelayCommand]
     private void NewThought() => this.Edit(new Note { Name = this.IsEmpty ? this.Search.Trim() : string.Empty });
@@ -94,6 +119,12 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         if (this.Pane is NoteEditor { Id.Length: > 0 } editor)
         {
             this.Read(editor.Id);
+            return;
+        }
+
+        if (this.Pane is Comparison comparison)
+        {
+            this.Read(comparison.NoteId);
             return;
         }
 
@@ -124,6 +155,47 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         }
     }
 
+    private void GoOn(Note? note)
+    {
+        if (note is null)
+        {
+            this.ShowNothing();
+        }
+        else
+        {
+            this.Read(note.Id);
+        }
+    }
+
+    // What is open may have changed or gone on another device.
+    private void Renew()
+    {
+        var id = (this.Pane as NoteReader)?.Note.Id ?? (this.Pane as NoteEditor)?.Id ?? (this.Pane as Comparison)?.NoteId;
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
+        if (workspace.Open.Notebook.Find(id) is not { } note)
+        {
+            this.Pane = null;
+            return;
+        }
+
+        switch (this.Pane)
+        {
+            case NoteReader reader:
+                reader.Renew(note);
+                break;
+            case NoteEditor editor:
+                editor.Renew(note);
+                break;
+            case Comparison { IsCurrent: false }:
+                this.Read(id);
+                break;
+        }
+    }
+
     private void Read(string id)
     {
         this.Pane = workspace.Open.Notebook.Find(id) is { } note ? new NoteReader(this, note) : null;
@@ -137,5 +209,7 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         this.Items = [.. NoteSearch.Find(workspace.Open.Notebook.All, this.Search).Select(note => new NoteItem(note))];
         this.Selected = this.Pane is NoteReader reader ? this.Items.FirstOrDefault(item => item.Id == reader.Note.Id) : null;
         this.isFollowing = false;
+        this.OnPropertyChanged(nameof(this.ToDecide));
+        this.OnPropertyChanged(nameof(this.HasToDecide));
     }
 }

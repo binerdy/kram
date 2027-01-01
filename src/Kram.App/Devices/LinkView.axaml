@@ -1,0 +1,20 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:devices="using:Kram.App.Devices"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Devices.LinkView"
+  x:DataType="devices:LinkPage">
+  <ScrollViewer>
+    <StackPanel MaxWidth="560" Margin="20,12,20,24" Spacing="16">
+      <Button Classes="round small" Command="{Binding FinishCommand}" ToolTip.Tip="{f:Text back}" AutomationProperties.Name="{f:Text back}"><Path Classes="icon soft" Data="{StaticResource IconBack}" /></Button>
+      <StackPanel Spacing="6">
+        <TextBlock Classes="title" Text="{Binding Status}" />
+        <TextBlock Classes="soft" Text="{Binding Detail}" />
+      </StackPanel>
+      <devices:CodeView />
+      <Button Classes="primary" Command="{Binding ShowCodeCommand}" Content="{f:Text linking.renew}" IsVisible="{Binding CanRenew}" HorizontalAlignment="Stretch" />
+      <Button Classes="primary" Command="{Binding FinishCommand}" Content="{f:Text done}" IsVisible="{Binding IsLinked}" HorizontalAlignment="Stretch" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

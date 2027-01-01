@@ -17,6 +17,14 @@ public sealed partial class Question : ObservableObject
 
     public bool IsDestructive { get; init; }
 
+    // Empty if a yes or no is enough.
+    public string InputLabel { get; init; } = string.Empty;
+
+    public bool HasInput => this.InputLabel.Length > 0;
+
+    [ObservableProperty]
+    public partial string Input { get; set; } = string.Empty;
+
     internal Task<bool> Answer => this.answer.Task;
 
     [RelayCommand]

@@ -59,6 +59,8 @@ public sealed partial class NoteReader : ObservableObject
 
     public IReadOnlyList<Block> Blocks => LinkWords.Resolve(MarkdownReader.Read(this.Note.Text), this.Workspace.Open.Notebook);
 
+    public bool IsToDecide => this.Workspace.Open.ToDecide.Any(version => version.NoteId == this.Note.Id);
+
     public bool HasText => this.Note.Text.Length > 0;
 
     public bool HasClose => this.Close.Count > 0;
@@ -83,6 +85,20 @@ public sealed partial class NoteReader : ObservableObject
         this.Form = null;
     }
 
+    // The note, its links or its cards may have changed on another device. What the person is doing here stays.
+    public void Renew(Note note)
+    {
+        if (!ReferenceEquals(note, this.Note))
+        {
+            this.Note = note;
+            this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
+        }
+
+        this.Draw();
+        this.Cards.List();
+        this.OnPropertyChanged(nameof(this.IsToDecide));
+    }
+
     private static bool Is(LinkKind kind, Side side) => side switch
     {
         Side.PartOf or Side.Contains => kind == LinkKind.PartOf,
@@ -94,6 +110,9 @@ public sealed partial class NoteReader : ObservableObject
 
     [RelayCommand]
     private void Open(string id) => this.Page.Show(id);
+
+    [RelayCommand]
+    private void Compare() => this.Page.Compare(this.Note.Id);
 
     [RelayCommand]
     private void SetUpModel() => this.Workspace.Navigator.Start(new SettingsPage(this.Workspace));

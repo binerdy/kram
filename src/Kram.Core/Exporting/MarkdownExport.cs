@@ -9,10 +9,11 @@ namespace Kram.Core.Exporting;
 public static class MarkdownExport
 {
     private const string Cards = "flashcards";
+    private const string Versions = "other-versions";
 
-    public static async Task WriteFolderAsync(string folder, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, CancellationToken cancellation)
+    public static async Task WriteFolderAsync(string folder, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, IReadOnlyCollection<OtherVersion> versions, CancellationToken cancellation)
     {
-        foreach (var (name, text) in Print(notes, cards))
+        foreach (var (name, text) in Print(notes, cards, versions))
         {
             var path = Path.Combine(folder, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -21,12 +22,12 @@ public static class MarkdownExport
     }
 
     // One file, for systems where an app may not fill a folder.
-    public static async Task WriteZipAsync(Stream target, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, CancellationToken cancellation)
+    public static async Task WriteZipAsync(Stream target, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, IReadOnlyCollection<OtherVersion> versions, CancellationToken cancellation)
     {
         var zip = new ZipArchive(target, ZipArchiveMode.Create, leaveOpen: true);
         await using (zip.ConfigureAwait(false))
         {
-            foreach (var (name, text) in Print(notes, cards))
+            foreach (var (name, text) in Print(notes, cards, versions))
             {
                 var file = await zip.CreateEntry(name).OpenAsync(cancellation).ConfigureAwait(false);
                 await using (file.ConfigureAwait(false))
@@ -37,9 +38,10 @@ public static class MarkdownExport
         }
     }
 
-    private static IEnumerable<(string Name, string Text)> Print(IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards) =>
+    private static IEnumerable<(string Name, string Text)> Print(IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, IReadOnlyCollection<OtherVersion> versions) =>
     [
         .. notes.Select(note => ($"{note.Id}.md", NoteMarkdown.Print(note))),
         .. cards.Select(card => ($"{Cards}/{card.Id}.md", CardBox.Print(card))),
+        .. versions.Where(version => !version.IsDeletion).Select(version => ($"{Versions}/{version.Id}.md", OtherVersions.Print(version))),
     ];
 }

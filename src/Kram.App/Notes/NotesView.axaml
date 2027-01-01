@@ -23,6 +23,9 @@
             <Button Classes="small primary" Command="{Binding NewThoughtCommand}" Content="{f:Text notes.newThought}" HorizontalAlignment="Stretch" HotKey="Ctrl+N" />
             <Button Classes="small" Grid.Column="1" Command="{Binding NewSourceCommand}" Content="{f:Text notes.newSource}" ToolTip.Tip="{f:Text notes.newSourceHelp}" HorizontalAlignment="Stretch" />
           </Grid>
+          <Button Classes="small" Command="{Binding DecideCommand}" IsVisible="{Binding HasToDecide}" HorizontalAlignment="Stretch">
+            <TextBlock Text="{Binding ToDecide}" TextAlignment="Center" />
+          </Button>
         </StackPanel>
         <Panel>
           <TextBlock Classes="soft" Text="{f:Text notes.none}" IsVisible="{Binding IsEmpty}" Margin="8,12" />
@@ -48,6 +51,14 @@
         <ContentControl.DataTemplates>
           <DataTemplate DataType="notes:NoteReader"><notes:NoteReaderView /></DataTemplate>
           <DataTemplate DataType="notes:NoteEditor"><notes:NoteEditorView /></DataTemplate>
+          <DataTemplate DataType="notes:Comparison">
+            <ScrollViewer>
+              <StackPanel Margin="20,12,20,40" Spacing="12" MaxWidth="1000">
+                <Button Classes="round small" Command="{Binding $parent[notes:NotesView].((notes:NotesPage)DataContext).BackCommand}" ToolTip.Tip="{f:Text back}" AutomationProperties.Name="{f:Text back}"><Path Classes="icon soft" Data="{StaticResource IconBack}" /></Button>
+                <notes:ComparisonView />
+              </StackPanel>
+            </ScrollViewer>
+          </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>
     </Panel>

@@ -172,7 +172,7 @@ public sealed partial class SettingsPage : Page
 
         var target = Path.Combine(folder, this.ExportName);
         var open = this.workspace.Open;
-        if (await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteFolderAsync(target, open.Notebook.All, open.Cards.All, cancellation)))
+        if (await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteFolderAsync(target, open.Notebook.All, open.Cards.All, open.Versions.All, cancellation)))
         {
             this.workspace.Activity.Tell(Texts.Format("export.done", target));
             this.workspace.Platform.ShowFolder(target);
@@ -190,7 +190,7 @@ public sealed partial class SettingsPage : Page
         await using (file)
         {
             var open = this.workspace.Open;
-            if (!await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteZipAsync(file, open.Notebook.All, open.Cards.All, cancellation)))
+            if (!await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteZipAsync(file, open.Notebook.All, open.Cards.All, open.Versions.All, cancellation)))
             {
                 return;
             }

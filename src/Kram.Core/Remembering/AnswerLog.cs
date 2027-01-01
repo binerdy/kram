@@ -18,6 +18,11 @@ public sealed class AnswerLog
         this.files = folder.ReadAll().ToDictionary(stored => stored.Name, stored => Read(stored.Text));
     }
 
+    public event EventHandler? Changed;
+
+    // One text per month and device.
+    public IReadOnlyDictionary<string, string> Texts => this.files.ToDictionary(file => file.Key, file => Print(file.Value));
+
     public ILookup<string, GivenAnswer> ByCard => this.files.Values.SelectMany(answers => answers).OrderBy(answer => answer.Time).ToLookup(answer => answer.CardId);
 
     public void Add(GivenAnswer answer)
@@ -29,8 +34,20 @@ public sealed class AnswerLog
         }
 
         answers.Add(answer);
-        this.folder.Write(name, string.Join('\n', answers.Select(Print)));
+        this.folder.Write(name, Print(answers));
+        this.Announce();
     }
+
+    // From another device. Whoever takes over many at once announces them at the end.
+    public void TakeOver(string name, string text)
+    {
+        this.files[name] = Read(text);
+        this.folder.Write(name, text);
+    }
+
+    public void Announce() => this.Changed?.Invoke(this, EventArgs.Empty);
+
+    private static string Print(List<GivenAnswer> answers) => string.Join('\n', answers.Select(Print));
 
     private static string Print(GivenAnswer answer) => $"{UtcTime.Print(answer.Time)} {answer.CardId} {answer.Answer}";
 

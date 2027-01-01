@@ -13,8 +13,8 @@ public sealed partial class NoteEditor : ObservableObject
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(1.5);
 
     private readonly NotesPage page;
-    private readonly Note original;
     private readonly DispatcherTimer rest;
+    private Note original;
     private Note saved;
     private CancellationTokenSource? looking;
 
@@ -93,6 +93,37 @@ public sealed partial class NoteEditor : ObservableObject
         }
     }
 
+    // The id comes from the first name, so a new note is not saved while only its name is being typed.
+    public void SaveIfBegun()
+    {
+        if (this.saved.Id.Length > 0 || this.Text != this.original.Text)
+        {
+            this.Save();
+        }
+    }
+
+    // Goes on with what came from another device. Text that is the same stays untouched, and so does the caret.
+    public void Renew(Note note)
+    {
+        if (ReferenceEquals(note, this.saved))
+        {
+            return;
+        }
+
+        this.original = note;
+        this.saved = note;
+        if (this.Current.Text != note.Text)
+        {
+            this.Text = note.Text;
+        }
+
+        this.Name = note.Name;
+        this.Medium = note.Source?.Medium ?? string.Empty;
+        this.Author = note.Source?.Author ?? string.Empty;
+        this.Year = note.Source?.Year ?? string.Empty;
+        this.OnPropertyChanged(nameof(this.IsSource));
+    }
+
     [RelayCommand]
     private void Finish()
     {
@@ -114,15 +145,10 @@ public sealed partial class NoteEditor : ObservableObject
         return NoteJoin.AskAsync(this.page, this.saved, close.Note);
     }
 
-    // The id comes from the first name, so a new note is not saved while only its name is being typed.
     private void Rest()
     {
         this.rest.Stop();
-        if (this.saved.Id.Length > 0 || this.Text != this.original.Text)
-        {
-            this.Save();
-        }
-
+        this.SaveIfBegun();
         _ = this.LookForCloseNotesAsync();
     }
 

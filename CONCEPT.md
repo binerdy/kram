@@ -61,7 +61,8 @@ Topics and fields are ordinary notes, and the *part of* links alone decide:
 Decided on 2026-12-31.
 
 - No server, no account, no AI over the internet.
-- Your devices pass notes directly to each other, encrypted, as in Hinkelstein.
+- Your devices pass notes directly to each other, encrypted, as in Hinkelstein. In the same network this happens by itself while Kram is open on both. Over the internet, the computer shows a code and the phone scans it.
+- Each device keeps its own key, passkey and recovery code.
 - Knowledge from work may be in Kram too, also on private devices.
 - The AI runs on the desktop. It drafts flashcards and looks for similar notes there, and the phone gets the results.
 - The phone is for writing, reading and flashcards, and works without the desktop nearby.
@@ -69,9 +70,10 @@ Decided on 2026-12-31.
 ## When two devices changed the same note
 
 - Changes in different places are put together without asking.
-- Changes in the same place are a conflict, as in Git. Kram shows both versions side by side: keep one, keep both, or write it anew.
+- Changes in the same place are a conflict, as in Git. Kram shows both versions side by side: keep one, or keep both and tidy up afterwards. A decision on one device counts on all.
 - Until you decide, both versions stay and the note stays readable.
 - Deleted on one device, changed on the other: the note stays, and Kram asks.
+- Flashcards are never asked about: the version you checked last counts.
 
 ## Names and links
 
@@ -134,7 +136,7 @@ All notes can be exported at any time as a folder of ordinary Markdown files. Th
 
 ## First version
 
-The full circle of write, link and remember. All five points are built, for Windows and Android. Still missing: connecting devices, settling conflicts, and opening with a fingerprint on the phone.
+The full circle of write, link and remember. All five points are built, for Windows and Android. Devices sync and conflicts can be settled. Still missing: opening with a fingerprint on the phone, and what the AI found on the computer also showing on the phone.
 
 1. Notes on the desktop: write, edit, delete, find, including summaries of books and films
 2. Links with a meaning, and the view with one note in the middle
@@ -155,7 +157,3 @@ How it is built: [openspec/project.md](openspec/project.md).
 ## Open questions
 
 - After a break, many cards are waiting: which come first?
-
-To try out before building the phone app:
-
-- Whether Kram can reuse Hinkelstein's way of connecting devices.

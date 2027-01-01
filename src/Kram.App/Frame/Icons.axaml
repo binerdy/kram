@@ -20,4 +20,5 @@
   <StreamGeometry x:Key="IconCards">M4,8 H16 V19 H4 Z M8,8 V5 H20 V16 H16</StreamGeometry>
   <StreamGeometry x:Key="IconLink">M10,14 L14,10 M8.5,11.5 L6,14 A3.5,3.5 0 0 0 11,19 L13,17 M11,7 L13,5 A3.5,3.5 0 0 1 18,10 L15.5,12.5</StreamGeometry>
   <StreamGeometry x:Key="IconIdea">M12,3.5 A6,6 0 0 1 15,14.7 V17 H9 V14.7 A6,6 0 0 1 12,3.5 Z M10,20 H14</StreamGeometry>
+  <StreamGeometry x:Key="IconDevices">M3.5,5 H16 V9 M12,15 H3.5 V5 M8,19 H12 M15,10 H20.5 V20 H15 Z</StreamGeometry>
 </ResourceDictionary>

@@ -11,10 +11,11 @@ Same technology and same rules as Hinkelstein. Code is written for people to rea
 - .NET 11 and Avalonia, on desktop and Android, with CommunityToolkit.Mvvm
 - xUnit v3 for tests
 - AI models run locally on the desktop, never over the internet
-- Devices sync directly with each other, without a server
+- Devices sync directly with each other, without a server: TCP 47475 in the same network, or a Cloudflare tunnel over the internet, both inside an encryption of our own
 - Notes are Markdown, encrypted on the disk and decrypted only in memory
 - Markdown is read by a small reader of our own, because notes need only a small part of it
-- Later, with syncing: putting two versions of a note together: DiffPlex is the first candidate (open source, Apache 2.0, compares both versions with the last common one)
+- DiffPlex compares two versions of a note. Putting them together is our own code, because its three-way merge loses changes that overlap.
+- The phone reads codes with CameraX and ZXing.Net, the computer draws them with QRCoder
 - No special work for quantum computers
 - llama.cpp runs the AI models, as in Waygate. **Settings** sets it up with one click: Gemma 4 writes and suggests, bge-m3 finds similar notes by meaning. Without them, Kram compares words.
   - Version and files are fixed in `ModelCatalog`, with a fingerprint for each. A newer one comes with a new Kram.
@@ -30,11 +31,11 @@ From Hinkelstein: `.editorconfig`, `BannedSymbols.txt`, `stylecop.json`, `extern
 The higher, the more specific. The lower, the more general. A layer uses only what is below it.
 
 ```text
-      Remembering   Tidying   Exporting     what a person does
-      ---------------------------------
-      Notes   Links   Models   Opening      what Kram is made of
-      ---------------------------------
-                 Foundation                 knows nothing about Kram
+  Remembering   Tidying   Exporting   Syncing     what a person does
+  -------------------------------------------
+       Notes   Links   Models   Opening           what Kram is made of
+  -------------------------------------------
+                 Foundation                       knows nothing about Kram
 ```
 
 - `Kram.Core`: everything without a user interface
@@ -42,12 +43,21 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 - `Kram.Desktop`, `Kram.Android`: only what one kind of device can do
 - A folder is named after a feature, never after a kind of class. No `Services`, `Helpers`, `ViewModels`.
 
+## Syncing
+
+- Two devices compare what they have with what both agreed on last time. What only one changed is taken over, what both changed is put together.
+- What cannot be put together waits in `versions` until the person decides. It is synced like a note, so one decision counts everywhere.
+- A deletion is remembered for good, together with fingerprints of the deleted text. So a device that was away for long cannot bring it back, and a text nobody has seen is never deleted.
+- `SyncTests` lets three devices change, delete and sync in random order until all have the same.
+
 ## Data
 
 Everything lies in `%LOCALAPPDATA%\KramData`, on a phone in the folder of the app that Android never backs up. Set `KRAM_DATA` to another folder to try things without touching real notes.
 
 - `door.json`: the key of all notes, locked once for each way to open Kram
-- `notes`, `cards`, `answers`, `meanings`: encrypted, with disguised file names
+- `notes`, `cards`, `answers`, `versions`, `meanings`: encrypted, with disguised file names. All but `meanings` are shared with linked devices.
+- `devices`: the linked devices, their keys and what was last in common with each, encrypted as well
+- `tools`: cloudflared, if the person agreed to install it
 - `%LOCALAPPDATA%\KramModels` (or `KRAM_MODELS`): llama.cpp and the models, apart from the notes so that a backup stays small
 - `waiting.json`: how many cards fall due on which day. The only thing about the notes that is readable, because the reminder needs it while Kram is closed.
 

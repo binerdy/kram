@@ -40,6 +40,14 @@ public sealed partial class NoteCards : ObservableObject
 
     private Note Note => this.workspace.Open.Notebook.Find(this.noteId)!;
 
+    public void List()
+    {
+        var open = this.workspace.Open;
+        this.Cards = [.. open.Cards.Of(this.noteId).Select(card => new CardRow(card, this.Note, open.Plan.ProgressOf(card), open.Plan.Today))];
+        var beneath = this.GatherBeneath();
+        this.Available = open.Cards.All.Count(card => beneath.Contains(card.NoteId));
+    }
+
     private HashSet<string> GatherBeneath() => [.. this.workspace.Open.Web.Beneath(this.noteId), this.noteId];
 
     [RelayCommand]
@@ -106,13 +114,5 @@ public sealed partial class NoteCards : ObservableObject
             this.workspace.Open.Cards.Delete(row.Card.Id);
             this.List();
         }
-    }
-
-    private void List()
-    {
-        var open = this.workspace.Open;
-        this.Cards = [.. open.Cards.Of(this.noteId).Select(card => new CardRow(card, this.Note, open.Plan.ProgressOf(card), open.Plan.Today))];
-        var beneath = this.GatherBeneath();
-        this.Available = open.Cards.All.Count(card => beneath.Contains(card.NoteId));
     }
 }

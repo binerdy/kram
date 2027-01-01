@@ -105,6 +105,11 @@ dotnet_diagnostic.S2325.severity = none
 dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1724.severity = none
 
+[src/Kram.Desktop/Windows/**.cs]
+# These types mirror the C headers of Windows.
+dotnet_diagnostic.CA1815.severity = none
+dotnet_diagnostic.S6640.severity = none
+
 [tests/**.cs]
 # Test names are sentences, and the test owns what it creates.
 dotnet_diagnostic.CA1707.severity = none

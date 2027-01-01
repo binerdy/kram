@@ -1,0 +1,55 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:devices="using:Kram.App.Devices"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Devices.DevicesView"
+  x:DataType="devices:DevicesPage">
+  <ScrollViewer>
+    <StackPanel Margin="28,20,28,40" MaxWidth="640" Spacing="12">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Text="{f:Text devices.help}" />
+      <StackPanel IsVisible="{Binding IsLinked}" Spacing="12">
+        <ItemsControl ItemsSource="{Binding Devices}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="devices:DeviceRow">
+              <Border Classes="card" Margin="0,0,0,8" Padding="16,10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <Ellipse Width="9" Height="9" Fill="{DynamicResource Accent}" IsVisible="{Binding IsNearby}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Classes="name" Text="{Binding Name}" />
+                    <TextBlock Classes="soft" Text="{Binding Status}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="round" Command="{Binding $parent[ItemsControl].((devices:DevicesPage)DataContext).RemoveCommand}" CommandParameter="{Binding}" ToolTip.Tip="{f:Text remove}" AutomationProperties.Name="{f:Text remove}"><Path Classes="icon soft" Data="{StaticResource IconDelete}" /></Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="primary" Command="{Binding SyncNowCommand}" Content="{f:Text sync.title}" HorizontalAlignment="Stretch" />
+        <TextBlock Classes="soft" Text="{f:Text sync.help}" />
+      </StackPanel>
+
+      <TextBlock Classes="heading" Text="{f:Text linking.title}" />
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{f:Text linking.help}" />
+          <Button Classes.primary="{Binding CanScanFirst}" Command="{Binding ScanCodeCommand}" Content="{f:Text code.scan}" IsVisible="{Binding CanScan}" HorizontalAlignment="Stretch" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button Command="{Binding ShowCodeCommand}" Content="{f:Text code.show}" HorizontalAlignment="Stretch" />
+            <Button Grid.Column="1" Command="{Binding EnterCodeCommand}" Content="{f:Text code.enter}" HorizontalAlignment="Stretch" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text tunnel.title}" IsVisible="{Binding CanUseTunnels}" />
+      <Border Classes="card" IsVisible="{Binding CanUseTunnels}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding Tunnels.Status}" />
+          <TextBlock Classes="soft" Text="{f:Text tunnel.help}" />
+          <Button Command="{Binding Tunnels.InstallCommand}" Content="{Binding Tunnels.NextStep}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

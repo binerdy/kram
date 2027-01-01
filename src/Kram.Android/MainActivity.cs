@@ -1,4 +1,5 @@
 ﻿using Android.Content.PM;
+using Android.Net.Wifi;
 using Android.Views;
 using Avalonia.Android;
 using Kram.App.Frame;
@@ -15,6 +16,7 @@ namespace Kram.Android;
 public sealed class MainActivity : AvaloniaMainActivity
 {
     private TaskCompletionSource<bool>? permission;
+    private WifiManager.MulticastLock? hearing;
 
     private static Workspace? Workspace => (Avalonia.Application.Current as App.App)?.Workspace;
 
@@ -52,8 +54,19 @@ public sealed class MainActivity : AvaloniaMainActivity
         this.BackRequested += (_, back) => back.Handled = Workspace?.GoBack() ?? false;
     }
 
+    // Phones drop network broadcasts to save power unless an app asks for them.
+    protected override void OnResume()
+    {
+        base.OnResume();
+        this.hearing = ((WifiManager)this.GetSystemService(WifiService)!).CreateMulticastLock("kram");
+        this.hearing?.Acquire();
+    }
+
     protected override void OnPause()
     {
+        this.hearing?.Release();
+        this.hearing?.Dispose();
+        this.hearing = null;
         Workspace?.Navigator.Current?.Save();
         base.OnPause();
     }
@@ -67,5 +80,15 @@ public sealed class MainActivity : AvaloniaMainActivity
         }
 
         base.OnDestroy();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            this.hearing?.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

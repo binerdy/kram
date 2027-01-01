@@ -43,13 +43,21 @@ Tried on an emulator with Hinkelstein 2027-01-01.13 and a simulated YubiKey, not
 - Android may ask Google instead of Hinkelstein. Google refuses, because Kram has no website: "RP ID cannot be validated". Kram therefore asks for Hinkelstein by name, and offers the right page of Android's settings if Hinkelstein is not turned on there.
 - Android waits only 3 seconds for an answer. Hinkelstein can take longer to start, so Kram wakes it first.
 
+### Syncing (2027-01-01)
+
+Tried between a computer and an emulator through a real Cloudflare tunnel, not yet with a real phone, a real camera or in a real home network.
+
+- Linking, syncing, a conflict and the decision on the phone all went over the internet.
+- Cloudflare needs half a minute or more until a tunnel works.
+- Since Android 17, an app needs permission to talk to devices in the same network. Kram asks for it. Not tried yet, as the emulator had Android 16.
+
 ## Watch out
 
 - **Hinkelstein 2027-01-01.13 or newer** is needed. Older versions cannot give Kram a key.
 - **Android 14 or newer** is needed.
 - **Hinkelstein knows Kram by its signing certificate.** If Kram gets signed with another key, it no longer gets its key. So choose the final signing key before real notes are in it. A debug build counts as another app.
 - **Deleting the passkey in Hinkelstein locks the notes for good**, so Kram needs its own recovery code from the start.
-- **The phone needs a passkey of its own.** Hinkelstein gives an Android app only the keys of passkeys that this app created. `door.json` has room for one passkey so far, so it needs room for one per kind of device once devices share notes.
+- **The phone needs a passkey of its own.** Hinkelstein gives an Android app only the keys of passkeys that this app created. So every device has its own key, and syncing passes on notes, never keys.
 
 ## Still open
 

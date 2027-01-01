@@ -5,6 +5,8 @@ using Kram.Core.Links;
 using Kram.Core.Models;
 using Kram.Core.Notes;
 using Kram.Core.Remembering;
+using Kram.Core.Syncing;
+using Kram.Core.Syncing.Shelves;
 using Kram.Core.Tidying;
 
 namespace Kram.App.Frame;
@@ -21,26 +23,39 @@ public sealed class OpenKram : IDisposable
 
     public OpenKram(string folder, SealingKey key, SettingsFile settings, ModelDesk models, TimeProvider time)
     {
-        SealedFolder In(string name) => new(Path.Combine(folder, name), key.For(name));
+        SealedFolder In(string name, bool isShared = true) => new(Path.Combine(folder, name), key.For(name), isShared);
 
         this.Key = key;
         this.models = models;
         this.settings = settings;
         this.waitingPath = Path.Combine(folder, WaitingFile);
-        this.meanings = In("meanings");
+        this.meanings = In("meanings", isShared: false);
         var notes = In("notes");
         var cards = In("cards");
+        var versions = In("versions");
         this.Notebook = new Notebook(notes, time);
         this.Cards = new CardBox(cards, time);
-        this.Damaged = notes.Damaged + cards.Damaged;
-        this.Plan = new StudyPlan(this.Cards, new AnswerLog(In("answers"), settings.Current.DeviceId), time);
+        this.Versions = new OtherVersions(versions);
+        this.Damaged = notes.Damaged + cards.Damaged + versions.Damaged;
+        var answers = new AnswerLog(In("answers"), settings.Current.DeviceId);
+        this.Plan = new StudyPlan(this.Cards, answers, time);
+        this.Devices = new DeviceList(Path.Combine(folder, "devices"), key.For("devices"));
+        this.Shared = new SharedNotes([new NoteShelf(this.Notebook), new CardShelf(this.Cards), new AnswerShelf(answers), new VersionShelf(this.Versions)]);
         this.Web = new LinkWeb(this.Notebook.All);
         this.Notebook.Changed += (_, _) => this.Web = new LinkWeb(this.Notebook.All);
         this.Cards.Changed += (_, _) => this.NoteWaiting();
+        this.Shared.Received += (_, _) => this.NoteWaiting();
+        this.Notebook.Changed += this.Announce;
+        this.Cards.Changed += this.Announce;
+        this.Versions.Changed += this.Announce;
+        answers.Changed += this.Announce;
         this.NoteWaiting();
     }
 
     public event EventHandler? WaitingChanged;
+
+    // Something changed that other devices should know too.
+    public event EventHandler? Changed;
 
     public static string WaitingFile => "waiting.json";
 
@@ -50,6 +65,12 @@ public sealed class OpenKram : IDisposable
 
     public CardBox Cards { get; }
 
+    public OtherVersions Versions { get; }
+
+    public DeviceList Devices { get; }
+
+    public SharedNotes Shared { get; }
+
     public StudyPlan Plan { get; }
 
     public LinkWeb Web { get; private set; }
@@ -57,6 +78,8 @@ public sealed class OpenKram : IDisposable
     public int Damaged { get; }
 
     public IReadOnlyList<Flashcard> Today => this.Plan.ForToday(this.settings.Current.DailyCards);
+
+    public IReadOnlyList<OtherVersion> ToDecide => [.. this.Versions.All.Where(version => this.Notebook.Find(version.NoteId) is not null).OrderBy(version => version.Id, StringComparer.Ordinal)];
 
     public void NoteWaiting()
     {
@@ -92,6 +115,7 @@ public sealed class OpenKram : IDisposable
         }
 
         this.meanings.Delete(noteId);
+        this.Versions.DeleteOf(noteId);
         this.Notebook.Delete(noteId);
     }
 
@@ -99,8 +123,11 @@ public sealed class OpenKram : IDisposable
     {
         this.Cards.Move(from, into);
         this.meanings.Delete(from);
+        this.Versions.Move(from, into);
         return this.Notebook.Join(from, into);
     }
 
     public void Dispose() => this.Key.Dispose();
+
+    private void Announce(object? sender, EventArgs e) => this.Changed?.Invoke(this, EventArgs.Empty);
 }

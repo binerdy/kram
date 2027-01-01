@@ -44,6 +44,8 @@ public sealed partial class OverviewPage : Page
         this.Cards = [.. notes.Select(note => TopicCard.From(note, web))];
     }
 
+    public override void Receive() => this.Refresh();
+
     partial void OnLevelChanged(Option<Level> value) => this.Refresh();
 
     [RelayCommand]

@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Kram.App.Devices;
 using Kram.App.Foundation;
 using Kram.App.Notes;
 using Kram.App.Overview;
@@ -20,6 +21,7 @@ public sealed partial class MainFrame : ObservableObject
             new Section(Texts.Get("notes.title"), "IconNotes", typeof(NotesPage), () => new NotesPage(workspace)),
             new Section(Texts.Get("overview.title"), "IconOverview", typeof(OverviewPage), () => new OverviewPage(workspace)),
             new Section(Texts.Get("cards.title"), "IconCards", typeof(CardsPage), () => new CardsPage(workspace)),
+            new Section(Texts.Get("devices.title"), "IconDevices", typeof(DevicesPage), () => new DevicesPage(workspace)),
             new Section(Texts.Get("settings.title"), "IconSettings", typeof(SettingsPage), () => new SettingsPage(workspace)),
         ];
         this.Navigator.PropertyChanged += (_, _) => this.Follow();

@@ -23,6 +23,12 @@
           <notes:NoteMapView />
           <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,8,0,0" />
           <StackPanel MaxWidth="720" Spacing="8">
+            <Border Classes="card" IsVisible="{Binding IsToDecide}" Margin="0,0,0,8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="{f:Text compare.here}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="primary small" Command="{Binding CompareCommand}" Content="{f:Text compare.do}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
             <TextBlock Classes="title" Text="{Binding Name}" />
             <TextBlock Classes="soft" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Classes="soft" Text="{Binding FormerNames}" IsVisible="{Binding FormerNames, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

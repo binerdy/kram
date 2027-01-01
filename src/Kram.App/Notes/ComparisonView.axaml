@@ -1,0 +1,58 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:notes="using:Kram.App.Notes"
+  x:Class="Kram.App.Notes.ComparisonView"
+  x:DataType="notes:Comparison"
+  f:Narrow.Below="600">
+  <UserControl.Styles>
+    <Style Selector="UniformGrid.sides">
+      <Setter Property="Columns" Value="2" />
+    </Style>
+    <Style Selector="notes|ComparisonView.narrow UniformGrid.sides">
+      <Setter Property="Columns" Value="1" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="notes:VersionSide">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="soft" Text="{Binding Where}" />
+        <f:MarkedText Parts="{Binding Name}" FontSize="18" FontWeight="SemiBold" />
+        <f:MarkedText Parts="{Binding Details}" FontSize="13" IsVisible="{Binding HasDetails}" />
+        <f:MarkedText Parts="{Binding Text}" LineHeight="24" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <StackPanel Spacing="14">
+    <StackPanel Spacing="6">
+      <TextBlock Classes="name" Text="{Binding Title}" />
+      <TextBlock Classes="soft" Text="{Binding Help}" />
+    </StackPanel>
+    <UniformGrid Classes="sides" ColumnSpacing="12" RowSpacing="12" IsVisible="{Binding !IsDeletion}">
+      <Border Classes="card">
+        <DockPanel>
+          <Button DockPanel.Dock="Bottom" Margin="0,14,0,0" Command="{Binding KeepMineCommand}" Content="{f:Text compare.keepMine}" HorizontalAlignment="Stretch" />
+          <ContentControl Content="{Binding Mine}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" />
+        </DockPanel>
+      </Border>
+      <Border Classes="card">
+        <DockPanel>
+          <Button DockPanel.Dock="Bottom" Margin="0,14,0,0" Command="{Binding TakeTheirsCommand}" Content="{f:Text compare.takeTheirs}" HorizontalAlignment="Stretch" />
+          <ContentControl Content="{Binding Theirs}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" />
+        </DockPanel>
+      </Border>
+    </UniformGrid>
+    <Button Classes="primary" Command="{Binding KeepBothCommand}" Content="{f:Text compare.keepBoth}" IsVisible="{Binding !IsDeletion}" HorizontalAlignment="Stretch" />
+    <TextBlock Classes="soft" Text="{f:Text compare.keepBothHelp}" IsVisible="{Binding !IsDeletion}" />
+    <Border Classes="card" IsVisible="{Binding IsDeletion}">
+      <StackPanel Spacing="14">
+        <ContentControl Content="{Binding Mine}" HorizontalContentAlignment="Stretch" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+          <Button Classes="primary" Command="{Binding KeepMineCommand}" Content="{f:Text compare.keepNote}" HorizontalAlignment="Stretch" />
+          <Button Grid.Column="1" Classes="danger" Command="{Binding TakeTheirsCommand}" Content="{f:Text delete}" HorizontalAlignment="Stretch" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

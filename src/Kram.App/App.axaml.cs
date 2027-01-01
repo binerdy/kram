@@ -35,9 +35,11 @@ public class App : Application
 
     private void Open(IPlatform platform)
     {
-        var models = new ModelFolder(platform.ModelFolder, new HttpClient(), ModelCatalog.Current, platform.OtherModelFolders);
+        var http = new HttpClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Kram");
+        var models = new ModelFolder(platform.ModelFolder, http, ModelCatalog.Current, platform.OtherModelFolders);
         var llama = new LlamaCpp(models, new LlamaRunner(), TimeProvider.System);
-        var workspace = new Workspace(platform, new Folders(() => TopLevel.GetTopLevel(this.view)?.StorageProvider), llama, TimeProvider.System);
+        var workspace = new Workspace(platform, new Folders(() => TopLevel.GetTopLevel(this.view)?.StorageProvider), llama, http, TimeProvider.System);
         this.Workspace = workspace;
         Texts.IsOnPhone = platform.IsPhone;
         Texts.Use(workspace.Settings.Current.Language);

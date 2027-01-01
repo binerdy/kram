@@ -20,6 +20,8 @@ public sealed class Notebook
 
     public IReadOnlyCollection<Note> All => this.notes.Values;
 
+    public IReadOnlyDictionary<string, IReadOnlySet<string>> Deleted => this.folder.Deleted;
+
     public Note? Find(string id) => this.notes.GetValueOrDefault(id);
 
     // A new note gets its id here, from the name it has now.
@@ -60,6 +62,15 @@ public sealed class Notebook
         this.Changed?.Invoke(this, EventArgs.Empty);
         return this.notes[into];
     }
+
+    // From another device, with the times it has there. Whoever takes over many at once announces them at the end.
+    public void TakeOver(Note note) => this.Keep(note);
+
+    public void TakeOverDeletion(string id) => this.Remove(id);
+
+    public void NoteDeletion(string id, IEnumerable<string> marks) => this.folder.NoteDeletion(id, marks);
+
+    public void Announce() => this.Changed?.Invoke(this, EventArgs.Empty);
 
     private static bool LeadsTo(Note note, string id) => note.Links.Any(link => link.To == id) || LinkMarkdown.MentionedIn(note.Text).Contains(id);
 

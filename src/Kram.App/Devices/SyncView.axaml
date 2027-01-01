@@ -1,0 +1,27 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:devices="using:Kram.App.Devices"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Devices.SyncView"
+  x:DataType="devices:SyncPage">
+  <ScrollViewer>
+    <StackPanel MaxWidth="720" Margin="20,12,20,24" Spacing="16">
+      <Button Classes="round small" Command="{Binding Workspace.Navigator.BackCommand}" ToolTip.Tip="{f:Text back}" AutomationProperties.Name="{f:Text back}"><Path Classes="icon soft" Data="{StaticResource IconBack}" /></Button>
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <Ellipse Width="10" Height="10" Fill="{DynamicResource Accent}" IsVisible="{Binding IsConnected}" VerticalAlignment="Top" Margin="0,13,0,0" />
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock Classes="title" Text="{Binding Status}" />
+          <TextBlock Classes="soft" Text="{Binding Detail}" />
+        </StackPanel>
+      </Grid>
+      <ContentControl Content="{Binding Comparison}" HorizontalContentAlignment="Stretch" />
+      <devices:CodeView MaxWidth="520" IsVisible="{Binding !HasComparison}" HorizontalAlignment="Stretch" />
+      <StackPanel Spacing="12" MaxWidth="520" HorizontalAlignment="Stretch" IsVisible="{Binding CanChooseCode}">
+        <Button Classes="primary" Command="{Binding ScanCommand}" Content="{f:Text code.scan}" IsVisible="{Binding CanScan}" HorizontalAlignment="Stretch" />
+        <Button Command="{Binding ShowCodeCommand}" Content="{f:Text code.show}" IsVisible="{Binding CanShowCode}" HorizontalAlignment="Stretch" />
+        <Button Command="{Binding EnterCodeCommand}" Content="{f:Text code.enter}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

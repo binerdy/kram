@@ -1,6 +1,7 @@
 <Application
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:devices="using:Kram.App.Devices"
   xmlns:notes="using:Kram.App.Notes"
   xmlns:opening="using:Kram.App.Opening"
   xmlns:overview="using:Kram.App.Overview"
@@ -32,6 +33,10 @@
     <DataTemplate DataType="welcome:ConnectPage"><welcome:ConnectView /></DataTemplate>
     <DataTemplate DataType="opening:ClosedPage"><opening:ClosedView /></DataTemplate>
     <DataTemplate DataType="notes:NotesPage"><notes:NotesView /></DataTemplate>
+    <DataTemplate DataType="notes:Comparison"><notes:ComparisonView /></DataTemplate>
+    <DataTemplate DataType="devices:DevicesPage"><devices:DevicesView /></DataTemplate>
+    <DataTemplate DataType="devices:LinkPage"><devices:LinkView /></DataTemplate>
+    <DataTemplate DataType="devices:SyncPage"><devices:SyncView /></DataTemplate>
     <DataTemplate DataType="overview:OverviewPage"><overview:OverviewView /></DataTemplate>
     <DataTemplate DataType="remembering:CardsPage"><remembering:CardsView /></DataTemplate>
     <DataTemplate DataType="remembering:StudyPage"><remembering:StudyView /></DataTemplate>

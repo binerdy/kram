@@ -58,6 +58,8 @@ public sealed partial class CardsPage(Workspace workspace) : Page
         this.OnPropertyChanged(nameof(this.HasNoReminder));
     }
 
+    public override void Receive() => this.Refresh();
+
     [RelayCommand]
     private void Begin() => workspace.Navigator.Go(new StudyPage(workspace, workspace.Open.Today));
 
