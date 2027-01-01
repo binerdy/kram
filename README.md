@@ -31,7 +31,13 @@ dotnet run --project src/Kram.Desktop
 ./tools/sign-release.ps1 -Tag 2027-01-01.1
 ```
 
-The first time, add `-Key` with the name of the key pair in Hinkelstein. The script writes down its fingerprint in `tools/android-certificate.txt`; commit that file. From then on it accepts no other key.
+The first time, also choose the key pair in Hinkelstein: with `-Thumbprint`, or with `-Key` and the name of its entry. For the thumbprint, copy the certificate from the entry and run:
+
+```powershell
+[Security.Cryptography.X509Certificates.X509Certificate2]::CreateFromPem((Get-Clipboard -Raw)).GetCertHashString('SHA256')
+```
+
+The script writes down its fingerprint in `tools/android-certificate.txt`; commit that file. From then on it accepts no other key.
 
 ## Read on
 

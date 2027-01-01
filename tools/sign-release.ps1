@@ -1,6 +1,6 @@
 # Signs the Android app of the draft that GitHub built, then publishes the release. Needs gh, Java and the Android build tools.
-# The key stays in the running Hinkelstein. -Key is the name of its entry and only needed the first time.
-param([Parameter(Mandatory)] [string] $Tag, [string] $Key)
+# The key stays in the running Hinkelstein. The first time, choose it with the -Thumbprint of its certificate or with -Key, the name of its entry.
+param([Parameter(Mandatory)] [string] $Tag, [string] $Key, [string] $Thumbprint)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
@@ -9,8 +9,12 @@ $repository = 'binerdy/kram'
 
 # Phones accept an update only with this certificate, and Hinkelstein knows Kram by it, so it can never change.
 $pinned = Join-Path $PSScriptRoot 'android-certificate.txt'
-$certificate = (Test-Path $pinned) ? (Get-Content $pinned -Raw).Trim() : $null
-if (-not $certificate -and -not $Key) { throw 'The first time, pass the name of the key pair in Hinkelstein with -Key.' }
+$isPinned = Test-Path $pinned
+$Thumbprint = ($Thumbprint -replace '[^0-9a-z]').ToLowerInvariant()
+if ($Thumbprint -and $Thumbprint -notmatch '^[0-9a-f]{64}$') { throw 'This is no SHA-256 thumbprint, which has 64 characters. Windows shows the shorter SHA-1 one.' }
+$certificate = $isPinned ? (Get-Content $pinned -Raw).Trim() : $Thumbprint
+if ($Thumbprint -and $Thumbprint -ne $certificate) { throw "Kram is already signed with another key, $certificate. Phones would refuse the update." }
+if (-not $certificate -and -not $Key) { throw 'The first time, choose the key pair in Hinkelstein with -Thumbprint or -Key.' }
 
 $library = "$env:LOCALAPPDATA/Hinkelstein/current/hinkelstein-pkcs11.dll"
 if (-not (Test-Path $library)) { throw "Install Hinkelstein first: $library is missing." }
@@ -41,7 +45,7 @@ finally {
 
 $signer = (java -jar "$tools/lib/apksigner.jar" verify --print-certs "$release/Kram.apk" | Select-String 'certificate SHA-256 digest: ([0-9a-f]{64})').Matches[0].Groups[1].Value
 if ($certificate -and $signer -ne $certificate) { throw 'The app is signed with another key. Phones would refuse the update.' }
-if (-not $certificate) {
+if (-not $isPinned) {
     $signer | Set-Content $pinned
     Write-Host "Commit $pinned. From now on, only this key is accepted."
 }
