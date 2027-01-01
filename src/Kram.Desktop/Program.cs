@@ -5,6 +5,7 @@ using Kram.App.Frame;
 using Kram.App.Remembering;
 using Kram.App.Settings;
 using Kram.Core.Remembering;
+using Velopack;
 
 namespace Kram.Desktop;
 
@@ -13,6 +14,13 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        var setup = VelopackApp.Build();
+        if (OperatingSystem.IsWindows())
+        {
+            setup.OnBeforeUninstallFastCallback(_ => ForgetReminder());
+        }
+
+        setup.Run();
         if (args.Contains(WindowsReminder.Argument))
         {
             Remind(args);
@@ -30,6 +38,18 @@ internal static class Program
 
     // The previewer of the editor calls this by name.
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<DesktopApp>().UsePlatformDetect().WithInterFont();
+
+    private static void ForgetReminder()
+    {
+        try
+        {
+            new WindowsReminder().TurnOffAsync().GetAwaiter().GetResult();
+        }
+        catch (IOException)
+        {
+            // It was never turned on.
+        }
+    }
 
     private static void Remind(string[] args)
     {

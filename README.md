@@ -2,9 +2,16 @@
 
 ## TL;DR
 
-A private place for everything you learn: write it down, link it, remember it. Encrypted on your own computer, with an AI that runs there too. So far for Windows.
+A private place for everything you learn: write it down, link it, remember it. Encrypted on your own computer, with an AI that runs there too. For Windows and Android.
 
-## Start
+## Install
+
+Take the file for your device from the [releases](https://github.com/binerdy/kram/releases): `Kram-win-Setup.exe` for Windows, `Kram.apk` for Android 14 or newer. Windows warns on the first start, because the installer has no paid certificate.
+
+- The computer and the phone do not exchange notes yet. Each has its own notes and its own recovery code.
+- The AI runs only on the computer.
+
+## Start from the source
 
 Needs the .NET 11 SDK.
 
@@ -14,6 +21,17 @@ dotnet run --project src/Kram.Desktop
 
 - The AI for suggestions and flashcards is set up in **Settings**. It downloads [llama.cpp](https://github.com/ggml-org/llama.cpp) and two models. Everything else works without it.
 - [Hinkelstein](https://github.com/binerdy/hinkelstein) is needed to open Kram with a YubiKey. The recovery code always works, and with the YubiKey you can make a new one in **Settings**.
+
+## Release
+
+1. Run the workflow **Release** on GitHub. It builds a draft.
+2. Sign the Android app with the key in Hinkelstein and publish:
+
+```powershell
+./tools/sign-release.ps1 -Tag 2027-01-01.1
+```
+
+The first time, add `-Key` with the name of the key pair in Hinkelstein. The script writes down its fingerprint in `tools/android-certificate.txt`; commit that file. From then on it accepts no other key.
 
 ## Read on
 

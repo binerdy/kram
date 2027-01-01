@@ -1,0 +1,96 @@
+name: Release
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      package: ${{ steps.version.outputs.package }}
+    steps:
+      # Velopack only accepts semantic versions, so the package carries the same date and build id as numbers.
+      - id: version
+        run: |
+          echo "tag=$(date -u +%Y-%m-%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "package=$(date -u +%Y.%-m%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: |
+          dotnet build Kram.slnx -c Release
+          dotnet test --solution Kram.slnx -c Release --no-build
+
+      - name: Pack
+        run: |
+          dotnet publish src/Kram.Desktop/Kram.Desktop.csproj -c Release -r win-x64 --self-contained -p:Version=${{ needs.version.outputs.package }} -p:InformationalVersion=${{ needs.version.outputs.tag }} -o publish
+          dotnet tool install -g vpk --version 1.2.161
+          vpk pack --packId Kram --packTitle Kram --packAuthors binerdy --packVersion ${{ needs.version.outputs.package }} --packDir publish --mainExe Kram.exe --icon src/Kram.Desktop/Assets/Kram.ico --runtime win-x64 --delta None --outputDir packed
+          mkdir releases
+          cp packed/Kram-win-Setup.exe, packed/Kram-win-Portable.zip releases
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows
+          path: releases
+          if-no-files-found: error
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet workload install android
+
+      # GitHub never sees the Android key; tools/sign-release.ps1 signs the app on the developer's computer.
+      - name: Build without signature
+        run: |
+          dotnet publish src/Kram.Android/Kram.Android.csproj -c Release -p:AndroidKeyStore=false -p:InformationalVersion=${{ needs.version.outputs.tag }} -p:ApplicationDisplayVersion=${{ needs.version.outputs.tag }} -p:ApplicationVersion=${{ github.run_number }}
+          mkdir releases
+          cp .artifacts/bin/Kram.Android/release/io.github.binerdy.kram.apk releases/Kram-unsigned.apk
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android
+          path: releases
+          if-no-files-found: error
+
+  # Only a draft: nobody gets it before the Android app is signed.
+  draft:
+    needs: [version, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: releases
+          merge-multiple: true
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ needs.version.outputs.tag }}" releases/* --draft
+          --repo "${{ github.repository }}" --target "${{ github.sha }}"
+          --title "${{ needs.version.outputs.tag }}" --generate-notes
