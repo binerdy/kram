@@ -38,6 +38,11 @@ Tried on an emulator with Hinkelstein 2027-01-01.13 and a simulated YubiKey, not
 - The daily reminder comes on time while Kram is closed.
 - After Android ended Kram, it needs the YubiKey or the recovery code again.
 
+### Passkeys on the phone (2027-01-01)
+
+- Android may ask Google instead of Hinkelstein. Google refuses, because Kram has no website: "RP ID cannot be validated". Kram therefore asks for Hinkelstein by name, and offers the right page of Android's settings if Hinkelstein is not turned on there.
+- Android waits only 3 seconds for an answer. Hinkelstein can take longer to start, so Kram wakes it first.
+
 ## Watch out
 
 - **Hinkelstein 2027-01-01.13 or newer** is needed. Older versions cannot give Kram a key.

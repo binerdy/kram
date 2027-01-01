@@ -8,6 +8,7 @@ A private place for everything you learn: write it down, link it, remember it. E
 
 Take the file for your device from the [releases](https://github.com/binerdy/kram/releases): `Kram-win-Setup.exe` for Windows, `Kram.apk` for Android 14 or newer. Windows warns on the first start, because the installer has no paid certificate.
 
+- On the phone, turn on Hinkelstein for passwords and passkeys in the settings of Android. Then the YubiKey opens Kram there too.
 - The computer and the phone do not exchange notes yet. Each has its own notes and its own recovery code.
 - The AI runs only on the computer.
 

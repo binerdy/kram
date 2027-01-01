@@ -24,6 +24,11 @@ public sealed class MainActivity : AvaloniaMainActivity
         this.permission?.TrySetResult(grantResults is [Permission.Granted, ..]);
     }
 
+    // Avalonia takes the back key for Escape, so one press would close a question and then leave Kram too.
+    public override bool DispatchKeyEvent(KeyEvent? e) => e?.KeyCode == Keycode.Back
+        ? e.Dispatch(this, this.Window!.DecorView.KeyDispatcherState, this)
+        : base.DispatchKeyEvent(e);
+
     public Task<bool> AskForAsync(string wanted)
     {
         if (this.CheckSelfPermission(wanted) == Permission.Granted)

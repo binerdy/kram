@@ -19,6 +19,11 @@ public interface IPlatform
 
     IWayToHinkelstein WayToHinkelstein { get; }
 
+    // Only phones let several apps answer for passkeys, so there the person has to choose Hinkelstein once.
+    void ChooseHinkelstein()
+    {
+    }
+
     // Opens the folder where people look at their files.
     void ShowFolder(string path);
 }

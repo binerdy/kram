@@ -21,6 +21,14 @@ internal sealed class AndroidPlatform(KramApplication application) : IPlatform
     // Android would otherwise copy the files into the cloud.
     public static string FolderOf(Context context) => context.NoBackupFilesDir!.AbsolutePath;
 
+    public void ChooseHinkelstein()
+    {
+        if (application.Screen is { } screen)
+        {
+            CredentialManagerWay.Choose(screen);
+        }
+    }
+
     public void ShowFolder(string path)
     {
         // No other app can look into the folder of Kram.
