@@ -6,14 +6,29 @@
   xmlns:notes="using:Kram.App.Notes"
   xmlns:tidying="using:Kram.Core.Tidying"
   x:Class="Kram.App.Notes.NoteEditorView"
-  x:DataType="notes:NoteEditor">
-  <Grid ColumnDefinitions="*,250">
-    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" Margin="24,12,24,20">
+  x:DataType="notes:NoteEditor"
+  f:Narrow.Below="640">
+  <UserControl.Styles>
+    <Style Selector="Border.beside">
+      <Setter Property="Width" Value="250" />
+    </Style>
+    <Style Selector="notes|NoteEditorView.narrow Border.beside">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.writing">
+      <Setter Property="Margin" Value="24,12,24,20" />
+    </Style>
+    <Style Selector="notes|NoteEditorView.narrow Grid.writing">
+      <Setter Property="Margin" Value="12" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" Classes="writing">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
         <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="{f:Text note.name}" FontSize="22" FontWeight="SemiBold" AutomationProperties.Name="{f:Text note.name}" />
         <Button Grid.Column="1" Classes="primary" Command="{Binding FinishCommand}" Content="{f:Text done}" HotKey="Ctrl+Enter" ToolTip.Tip="Ctrl+Enter" />
       </Grid>
-      <Grid Grid.Row="1" ColumnDefinitions="*,2*,*" ColumnSpacing="8" IsVisible="{Binding IsSource}">
+      <Grid Grid.Row="1" ColumnDefinitions="4*,5*,3*" ColumnSpacing="8" IsVisible="{Binding IsSource}">
         <TextBox Text="{Binding Medium}" PlaceholderText="{f:Text source.medium}" AutomationProperties.Name="{f:Text source.medium}" />
         <TextBox Grid.Column="1" Text="{Binding Author}" PlaceholderText="{f:Text source.author}" AutomationProperties.Name="{f:Text source.author}" />
         <TextBox Grid.Column="2" Text="{Binding Year}" PlaceholderText="{f:Text source.year}" AutomationProperties.Name="{f:Text source.year}" />
@@ -30,7 +45,7 @@
         </Border>
       </Panel>
     </Grid>
-    <Border Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+    <Border Classes="beside" Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
       <ScrollViewer>
         <StackPanel Margin="16,14" Spacing="8">
           <TextBlock Classes="heading" Text="{f:Text close.title}" Margin="0,4,0,0" />

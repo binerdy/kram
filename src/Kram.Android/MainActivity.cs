@@ -1,0 +1,66 @@
+﻿using Android.Content.PM;
+using Android.Views;
+using Avalonia.Android;
+using Kram.App.Frame;
+
+namespace Kram.Android;
+
+[Activity(
+    Name = "io.github.binerdy.kram.MainActivity",
+    Exported = true,
+    MainLauncher = true,
+    LaunchMode = LaunchMode.SingleTask,
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density,
+    WindowSoftInputMode = SoftInput.AdjustResize)]
+public sealed class MainActivity : AvaloniaMainActivity
+{
+    private TaskCompletionSource<bool>? permission;
+
+    private static Workspace? Workspace => (Avalonia.Application.Current as App.App)?.Workspace;
+
+    public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+    {
+        base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        this.permission?.TrySetResult(grantResults is [Permission.Granted, ..]);
+    }
+
+    public Task<bool> AskForAsync(string wanted)
+    {
+        if (this.CheckSelfPermission(wanted) == Permission.Granted)
+        {
+            return Task.FromResult(true);
+        }
+
+        this.permission?.TrySetResult(false);
+        this.permission = new TaskCompletionSource<bool>();
+        this.RequestPermissions([wanted], requestCode: 0);
+        return this.permission.Task;
+    }
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+
+        // Android keeps a picture of every recent app on the disk, and notes must not be readable there.
+        this.SetRecentsScreenshotEnabled(false);
+        ((KramApplication)this.Application!).Screen = this;
+        this.BackRequested += (_, back) => back.Handled = Workspace?.GoBack() ?? false;
+    }
+
+    protected override void OnPause()
+    {
+        Workspace?.Navigator.Current?.Save();
+        base.OnPause();
+    }
+
+    protected override void OnDestroy()
+    {
+        var application = (KramApplication)this.Application!;
+        if (application.Screen == this)
+        {
+            application.Screen = null;
+        }
+
+        base.OnDestroy();
+    }
+}

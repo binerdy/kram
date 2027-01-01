@@ -5,6 +5,7 @@
   xmlns:frame="using:Kram.App.Frame"
   x:Class="Kram.App.Frame.Overlays"
   x:DataType="frame:MainFrame">
+  <frame:SafeArea>
   <Panel>
     <Border Background="{DynamicResource Shade}" IsVisible="{Binding Activity.IsBusy}">
       <Border Classes="card" VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Padding="24">
@@ -31,4 +32,5 @@
       </Grid>
     </Border>
   </Panel>
+  </frame:SafeArea>
 </UserControl>

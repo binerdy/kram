@@ -13,11 +13,11 @@ public sealed class Workspace : IDisposable
 {
     private OpenKram? open;
 
-    public Workspace(IPlatform platform, Folders folders, LlamaCpp llama, Hinkelstein hinkelstein, TimeProvider time)
+    public Workspace(IPlatform platform, Folders folders, LlamaCpp llama, TimeProvider time)
     {
         this.Platform = platform;
         this.Folders = folders;
-        this.Hinkelstein = hinkelstein;
+        this.Hinkelstein = new Hinkelstein(platform.WayToHinkelstein);
         this.Time = time;
         this.Settings = new SettingsFile(platform.DataFolder);
         this.Models = new ModelDesk(llama, this.Activity);
@@ -79,6 +79,31 @@ public sealed class Workspace : IDisposable
         var page = new NotesPage(this);
         this.Navigator.Start(page);
         page.Show(id);
+    }
+
+    // For the back button of a phone. False if Kram itself should step into the background.
+    public bool GoBack()
+    {
+        if (this.Dialogs.Current is { } question)
+        {
+            question.No();
+            return true;
+        }
+
+        if (this.Activity.IsBusy)
+        {
+            this.Activity.Cancel();
+            return true;
+        }
+
+        if (this.Navigator.Current?.GoBack() == true)
+        {
+            return true;
+        }
+
+        var canGoBack = this.Navigator.CanGoBack;
+        this.Navigator.Back();
+        return canGoBack;
     }
 
     public void Dispose()

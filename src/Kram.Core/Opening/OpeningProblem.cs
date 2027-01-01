@@ -3,6 +3,7 @@
 public enum OpeningProblem
 {
     HinkelsteinIsNotRunning,
+    HinkelsteinIsNotChosen,
     HinkelsteinHasNoVault,
     HinkelsteinIsTooOld,
     Refused,

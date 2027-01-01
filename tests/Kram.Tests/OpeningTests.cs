@@ -79,7 +79,7 @@ public sealed class OpeningTests : IDisposable
         var pipe = $"kram-test-{Guid.NewGuid():N}";
         var asked = FakeHinkelstein.AnswerOnceAsync(pipe, """{"problem":"None","values":["{\"id\":\"cGFzcw\",\"clientExtensionResults\":{\"prf\":{\"results\":{\"first\":\"c2VjcmV0\"}}}}"],"detail":""}""");
 
-        var secret = await new Hinkelstein(pipe).AskForSecretAsync("cGFzcw", CancellationToken.None);
+        var secret = await new Hinkelstein(new HinkelsteinPipe(pipe)).AskForSecretAsync("cGFzcw", CancellationToken.None);
 
         Assert.Equal("cGFzcw", secret.Passkey);
         Assert.Equal("secret"u8, secret.Secret.Span);
@@ -100,7 +100,7 @@ public sealed class OpeningTests : IDisposable
         var pipe = $"kram-test-{Guid.NewGuid():N}";
         _ = FakeHinkelstein.AnswerOnceAsync(pipe, reply);
 
-        var exception = await Assert.ThrowsAsync<OpeningException>(() => new Hinkelstein(pipe).CreatePasskeyAsync(CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<OpeningException>(() => new Hinkelstein(new HinkelsteinPipe(pipe)).CreatePasskeyAsync(CancellationToken.None));
 
         Assert.Equal(problem, exception.Problem);
     }
@@ -108,7 +108,7 @@ public sealed class OpeningTests : IDisposable
     [Fact]
     public async Task Without_hinkelstein_nobody_waits_long()
     {
-        var exception = await Assert.ThrowsAsync<OpeningException>(() => new Hinkelstein($"kram-test-{Guid.NewGuid():N}").CreatePasskeyAsync(CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<OpeningException>(() => new Hinkelstein(new HinkelsteinPipe($"kram-test-{Guid.NewGuid():N}")).CreatePasskeyAsync(CancellationToken.None));
 
         Assert.Equal(OpeningProblem.HinkelsteinIsNotRunning, exception.Problem);
     }

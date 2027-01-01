@@ -67,6 +67,8 @@ public sealed partial class NoteReader : ObservableObject
 
     public bool CanUseModel => this.Workspace.Models.CanWrite;
 
+    public bool CanSetUpModel => !this.CanUseModel && !this.Workspace.Platform.IsPhone;
+
     internal Task LookForCloseNotesTask { get; private set; }
 
     public void LinkTo(Note other, LinkKind kind, string reason)

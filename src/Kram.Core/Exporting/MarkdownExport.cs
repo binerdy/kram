@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.IO.Compression;
+using System.Text;
 using Kram.Core.Notes;
 using Kram.Core.Remembering;
 
@@ -9,25 +10,36 @@ public static class MarkdownExport
 {
     private const string Cards = "flashcards";
 
-    public static async Task WriteAsync(string folder, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, CancellationToken cancellation)
+    public static async Task WriteFolderAsync(string folder, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, CancellationToken cancellation)
     {
-        Directory.CreateDirectory(folder);
-        foreach (var note in notes)
+        foreach (var (name, text) in Print(notes, cards))
         {
-            await WriteAsync(folder, note.Id, NoteMarkdown.Print(note), cancellation).ConfigureAwait(false);
+            var path = Path.Combine(folder, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, text, Encoding.UTF8, cancellation).ConfigureAwait(false);
         }
+    }
 
-        if (cards.Count > 0)
+    // One file, for systems where an app may not fill a folder.
+    public static async Task WriteZipAsync(Stream target, IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, CancellationToken cancellation)
+    {
+        var zip = new ZipArchive(target, ZipArchiveMode.Create, leaveOpen: true);
+        await using (zip.ConfigureAwait(false))
         {
-            var cardFolder = Path.Combine(folder, Cards);
-            Directory.CreateDirectory(cardFolder);
-            foreach (var card in cards)
+            foreach (var (name, text) in Print(notes, cards))
             {
-                await WriteAsync(cardFolder, card.Id, CardBox.Print(card), cancellation).ConfigureAwait(false);
+                var file = await zip.CreateEntry(name).OpenAsync(cancellation).ConfigureAwait(false);
+                await using (file.ConfigureAwait(false))
+                {
+                    await file.WriteAsync(Encoding.UTF8.GetBytes(text), cancellation).ConfigureAwait(false);
+                }
             }
         }
     }
 
-    private static Task WriteAsync(string folder, string name, string text, CancellationToken cancellation) =>
-        File.WriteAllTextAsync(Path.Combine(folder, $"{name}.md"), text, Encoding.UTF8, cancellation);
+    private static IEnumerable<(string Name, string Text)> Print(IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards) =>
+    [
+        .. notes.Select(note => ($"{note.Id}.md", NoteMarkdown.Print(note))),
+        .. cards.Select(card => ($"{Cards}/{card.Id}.md", CardBox.Print(card))),
+    ];
 }

@@ -1,57 +1,85 @@
 ﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Settings;
 using Kram.Core.Models;
-using Kram.Core.Opening;
 
 namespace Kram.App;
 
 public class App : Application
 {
+    // Phones may throw a view away and ask for a new one, so the app keeps track of the latest.
+    private ContentControl? view;
+
     // Set by the program of each platform before the app starts.
     public static Func<IPlatform>? CreatePlatform { get; set; }
+
+    public Workspace? Workspace { get; private set; }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (CreatePlatform is not null && this.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        if (CreatePlatform is not null)
         {
-            this.Open(CreatePlatform(), desktop);
+            this.Open(CreatePlatform());
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void Open(IPlatform platform, IClassicDesktopStyleApplicationLifetime desktop)
+    private void Open(IPlatform platform)
     {
-        var window = new MainWindow();
         var models = new ModelFolder(platform.ModelFolder, new HttpClient(), ModelCatalog.Current, platform.OtherModelFolders);
         var llama = new LlamaCpp(models, new LlamaRunner(), TimeProvider.System);
-        var workspace = new Workspace(platform, new Folders(() => window.StorageProvider), llama, new Hinkelstein(), TimeProvider.System);
+        var workspace = new Workspace(platform, new Folders(() => TopLevel.GetTopLevel(this.view)?.StorageProvider), llama, TimeProvider.System);
+        this.Workspace = workspace;
+        Texts.IsOnPhone = platform.IsPhone;
         Texts.Use(workspace.Settings.Current.Language);
         this.UseTheme(workspace.Settings.Current.Theme);
         workspace.Start();
-        window.Content = new MainView { DataContext = new MainFrame(workspace) };
-        window.Closing += (_, _) => workspace.Navigator.Current?.Leave();
-        desktop.Exit += (_, _) => workspace.Dispose();
-        desktop.MainWindow = window;
 
-        workspace.Settings.Changed += (_, _) =>
+        switch (this.ApplicationLifetime)
         {
-            this.UseTheme(workspace.Settings.Current.Theme);
-            var before = Texts.Culture;
-            Texts.Use(workspace.Settings.Current.Language);
-            if (!Equals(before, Texts.Culture))
-            {
-                workspace.Navigator.Start(new SettingsPage(workspace));
-                window.Content = new MainView { DataContext = new MainFrame(workspace) };
-            }
-        };
+            case IClassicDesktopStyleApplicationLifetime desktop:
+                var window = new MainWindow { Content = this.ShowIn(workspace) };
+                window.Closing += (_, _) => workspace.Navigator.Current?.Leave();
+                desktop.Exit += (_, _) => workspace.Dispose();
+                desktop.MainWindow = window;
+                break;
+            case IActivityApplicationLifetime phone:
+                phone.MainViewFactory = () => this.ShowIn(workspace);
+                break;
+        }
+
+        workspace.Settings.Changed += (_, _) => this.ApplySettings(workspace);
+    }
+
+    private ContentControl ShowIn(Workspace workspace)
+    {
+        this.view = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
+        TopLevel.SetAutoSafeAreaPadding(this.view, false);
+        this.Draw(workspace);
+        return this.view;
+    }
+
+    private void Draw(Workspace workspace) => this.view?.Content = new MainView { DataContext = new MainFrame(workspace) };
+
+    private void ApplySettings(Workspace workspace)
+    {
+        this.UseTheme(workspace.Settings.Current.Theme);
+        var before = Texts.Culture;
+        Texts.Use(workspace.Settings.Current.Language);
+        if (!Equals(before, Texts.Culture))
+        {
+            workspace.Navigator.Start(new SettingsPage(workspace));
+            this.Draw(workspace);
+        }
     }
 
     private void UseTheme(AppTheme theme) => this.RequestedThemeVariant = theme switch

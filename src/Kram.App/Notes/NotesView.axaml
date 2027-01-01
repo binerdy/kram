@@ -5,8 +5,17 @@
   xmlns:notes="using:Kram.App.Notes"
   x:Class="Kram.App.Notes.NotesView"
   x:DataType="notes:NotesPage">
+  <UserControl.Styles>
+    <Style Selector="Panel.pane">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="notes|NotesView.narrow :is(Control).list, notes|NotesView.narrow Panel.pane">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+  </UserControl.Styles>
   <Grid ColumnDefinitions="270,*">
-    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="12,16,12,0">
+    <Border Classes="list" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="12,16,12,0" IsVisible="{Binding ShowsList}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
           <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="{f:Text notes.search}" AutomationProperties.Name="{f:Text notes.search}" />
@@ -30,7 +39,7 @@
         </Panel>
       </DockPanel>
     </Border>
-    <Panel Grid.Column="1">
+    <Panel Classes="pane" IsVisible="{Binding ShowsPane}">
       <StackPanel IsVisible="{Binding HasNothingOpen}" MaxWidth="380" Spacing="12" VerticalAlignment="Center">
         <Path Classes="icon soft" Data="{StaticResource IconKram}" Width="48" Height="48" Stretch="Uniform" />
         <TextBlock Classes="soft" Text="{f:Text notes.pick}" TextAlignment="Center" />

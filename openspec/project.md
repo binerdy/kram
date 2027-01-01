@@ -39,12 +39,12 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 
 - `Kram.Core`: everything without a user interface
 - `Kram.App`: pages and texts, the same on every platform
-- `Kram.Desktop`: only what a desktop can do. `Kram.Android` follows.
+- `Kram.Desktop`, `Kram.Android`: only what one kind of device can do
 - A folder is named after a feature, never after a kind of class. No `Services`, `Helpers`, `ViewModels`.
 
 ## Data
 
-Everything lies in `%LOCALAPPDATA%\KramData`. Set `KRAM_DATA` to another folder to try things without touching real notes.
+Everything lies in `%LOCALAPPDATA%\KramData`, on a phone in the folder of the app that Android never backs up. Set `KRAM_DATA` to another folder to try things without touching real notes.
 
 - `door.json`: the key of all notes, locked once for each way to open Kram
 - `notes`, `cards`, `answers`, `meanings`: encrypted, with disguised file names
@@ -61,4 +61,5 @@ Everything lies in `%LOCALAPPDATA%\KramData`. Set `KRAM_DATA` to another folder 
 ## Commands
 
 - `tools/check.sh`: builds everything and runs the tests. Pictures of every page land in `.artifacts/screenshots`.
+- `tools/build.sh src/Kram.Android/Kram.Android.csproj`: builds the Android app
 - `dotnet run --project src/Kram.Desktop`: starts Kram

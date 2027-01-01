@@ -6,15 +6,24 @@ using System.Text.Json.Nodes;
 namespace Kram.Core.Opening;
 
 // The connection that hink and the browser use as well: a length, then JSON, in both directions.
-internal static class HinkelsteinPipe
+public sealed class HinkelsteinPipe(string name = HinkelsteinPipe.DefaultName) : IWayToHinkelstein
 {
     public const string DefaultName = "hinkelstein-shell";
 
+    private const string Purpose = "Kram";
     private const int ConnectTimeout = 2000;
     private const int LongestAnswer = 1024 * 1024;
 
-    public static async Task<string> AskAsync(JsonObject request, string name, CancellationToken cancellation)
+    public async Task<string> AskAsync(bool isNew, string options, CancellationToken cancellation)
     {
+        var request = new JsonObject
+        {
+            ["$type"] = "passkey",
+            ["purpose"] = Purpose,
+            ["page"] = $"https://{Hinkelstein.Site}",
+            ["isNew"] = isNew,
+            ["options"] = options,
+        };
         var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         await using (pipe.ConfigureAwait(false))
         {

@@ -134,7 +134,7 @@ All notes can be exported at any time as a folder of ordinary Markdown files. Th
 
 ## First version
 
-The full circle of write, link and remember. Points 1 to 4 are built for Windows; the phone comes next, and with it connecting devices and settling conflicts.
+The full circle of write, link and remember. All five points are built, for Windows and Android. Still missing: connecting devices, settling conflicts, and opening with a fingerprint on the phone.
 
 1. Notes on the desktop: write, edit, delete, find, including summaries of books and films
 2. Links with a meaning, and the view with one note in the middle

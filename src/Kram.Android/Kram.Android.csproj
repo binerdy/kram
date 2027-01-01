@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- Older versions do not let an app ask for the secret of a passkey. -->
+    <SupportedOSPlatformVersion>34</SupportedOSPlatformVersion>
+    <ApplicationId>io.github.binerdy.kram</ApplicationId>
+    <ApplicationTitle>Kram</ApplicationTitle>
+    <AndroidManifest>AndroidManifest.xml</AndroidManifest>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- The default compiles only what a blank app needs; everything else would be compiled anew at every start. -->
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' and Exists('C:\Program Files (x86)\Android\android-sdk')">C:\Program Files (x86)\Android\android-sdk</AndroidSdkDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.AndroidX.Credentials" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kram.App\Kram.App.csproj" />
+  </ItemGroup>
+
+</Project>

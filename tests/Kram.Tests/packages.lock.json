@@ -313,7 +313,8 @@
         "type": "Project",
         "dependencies": {
           "Avalonia.Desktop": "[12.2.2, )",
-          "Kram.App": "[0.0.0-dev, )"
+          "Kram.App": "[0.0.0-dev, )",
+          "Velopack": "[1.2.161, )"
         }
       },
       "kram.app": {
@@ -377,6 +378,12 @@
         "requested": "[8.4.2, )",
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
+      },
+      "Velopack": {
+        "type": "CentralTransitive",
+        "requested": "[1.2.161, )",
+        "resolved": "1.2.161",
+        "contentHash": "OpHNacIumnkhaaX3ZlQ/TCR4YPOJvud2/PAOoWb6o+mIrLwIVA275I5wAgt4q/1O2VrJeDwR1qFQyqzG4lUArg=="
       }
     }
   }

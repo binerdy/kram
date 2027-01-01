@@ -5,7 +5,8 @@
   xmlns:links="using:Kram.Core.Links"
   xmlns:notes="using:Kram.App.Notes"
   x:Class="Kram.App.Notes.NoteMapView"
-  x:DataType="notes:NoteReader">
+  x:DataType="notes:NoteReader"
+  f:Narrow.Below="560">
   <UserControl.Styles>
     <Style Selector="Rectangle">
       <Setter Property="Fill" Value="{DynamicResource Line}" />
@@ -18,6 +19,32 @@
       <Setter Property="Width" Value="16" />
       <Setter Property="Height" Value="2" />
       <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ItemsControl.left">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ItemsControl.right">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Grid.Column" Value="4" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="notes|NoteMapView.narrow ItemsControl.left, notes|NoteMapView.narrow ItemsControl.right">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="5" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+    <Style Selector="notes|NoteMapView.narrow ItemsControl.left">
+      <Setter Property="Grid.Row" Value="5" />
+    </Style>
+    <Style Selector="notes|NoteMapView.narrow ItemsControl.right">
+      <Setter Property="Grid.Row" Value="6" />
+    </Style>
+    <Style Selector="notes|NoteMapView.narrow Rectangle.across">
+      <Setter Property="Width" Value="0" />
     </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
@@ -46,11 +73,11 @@
       </StackPanel>
     </DataTemplate>
   </UserControl.DataTemplates>
-  <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+  <Grid ColumnDefinitions="*,16,Auto,16,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
     <ItemsControl ItemsSource="{Binding Map.Above}" Grid.ColumnSpan="5" HorizontalAlignment="Center" />
     <Rectangle Classes="up" Grid.Row="1" Grid.Column="2" IsVisible="{Binding Map.HasAbove}" />
 
-    <ItemsControl ItemsSource="{Binding Map.Left}" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+    <ItemsControl Classes="left" ItemsSource="{Binding Map.Left}" />
     <Rectangle Classes="across" Grid.Row="2" Grid.Column="1" IsVisible="{Binding Map.HasLeft}" />
     <Grid Grid.Row="2" Grid.Column="2" RowDefinitions="*,*">
       <Rectangle Width="2" IsVisible="{Binding Map.HasAbove}" />
@@ -60,7 +87,7 @@
       <TextBlock Text="{Binding Map.Name}" Foreground="{DynamicResource OnAccent}" FontWeight="SemiBold" TextAlignment="Center" />
     </Border>
     <Rectangle Classes="across" Grid.Row="2" Grid.Column="3" IsVisible="{Binding Map.HasRight}" />
-    <ItemsControl ItemsSource="{Binding Map.Right}" Grid.Row="2" Grid.Column="4" HorizontalAlignment="Left" VerticalAlignment="Center" />
+    <ItemsControl Classes="right" ItemsSource="{Binding Map.Right}" />
 
     <Rectangle Classes="up" Grid.Row="3" Grid.Column="2" IsVisible="{Binding Map.HasBelow}" />
     <ItemsControl ItemsSource="{Binding Map.Below}" Grid.Row="4" Grid.ColumnSpan="5" HorizontalAlignment="Center" />

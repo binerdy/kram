@@ -1,9 +1,14 @@
 ﻿using Kram.App.Foundation;
+using Kram.Core.Opening;
 
 namespace Kram.Tests.Support;
 
-internal sealed class TestPlatform(string folder) : IPlatform, IReminder
+internal sealed class TestPlatform(string folder, string pipe, bool isPhone = false) : IPlatform, IReminder
 {
+    public bool IsPhone => isPhone;
+
+    public IWayToHinkelstein WayToHinkelstein { get; } = new HinkelsteinPipe(pipe);
+
     public string DataFolder => folder;
 
     public string ModelFolder => Path.Combine(folder, "models");

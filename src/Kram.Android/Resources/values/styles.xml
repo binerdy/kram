@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="ground">#FFFFFF</color>
+  <color name="icon_ground">#121117</color>
+  <style name="Kram" parent="@style/Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">@color/ground</item>
+  </style>
+</resources>

@@ -18,4 +18,18 @@ public class Folders(Func<IStorageProvider?> storage)
             return folder.TryGetLocalPath();
         }
     }
+
+    // Null if the person changed their mind.
+    public virtual async Task<Stream?> CreateFileAsync(string title, string name)
+    {
+        if (storage() is not { } provider || await provider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = title, SuggestedFileName = name }) is not { } file)
+        {
+            return null;
+        }
+
+        using (file)
+        {
+            return await file.OpenWriteAsync();
+        }
+    }
 }

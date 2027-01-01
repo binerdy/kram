@@ -77,7 +77,11 @@ public sealed partial class SettingsPage : Page
 
     public string TouchStatus => Texts.Get(this.OpensWithTouch ? "settings.touchOn" : "settings.touchOff");
 
+    public bool IsPhone => this.workspace.Platform.IsPhone;
+
     public string DataFolder => this.workspace.Platform.DataFolder;
+
+    private string ExportName => $"Kram {this.workspace.Open.Plan.Today:yyyy-MM-dd}";
 
     public override void Refresh()
     {
@@ -153,17 +157,46 @@ public sealed partial class SettingsPage : Page
     private async Task ExportAsync()
     {
         var warning = new Question { Title = Texts.Get("export.title"), Message = Texts.Get("export.warning"), Accept = Texts.Get("export.choose") };
-        if (!await this.workspace.Dialogs.AskAsync(warning, CancellationToken.None) || await this.workspace.Folders.ChooseAsync(Texts.Get("export.title")) is not { } folder)
+        if (await this.workspace.Dialogs.AskAsync(warning, CancellationToken.None))
+        {
+            await (this.IsPhone ? this.ExportFileAsync() : this.ExportFolderAsync());
+        }
+    }
+
+    private async Task ExportFolderAsync()
+    {
+        if (await this.workspace.Folders.ChooseAsync(Texts.Get("export.title")) is not { } folder)
         {
             return;
         }
 
-        var target = Path.Combine(folder, $"Kram {this.workspace.Open.Plan.Today:yyyy-MM-dd}");
-        if (await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteAsync(target, this.workspace.Open.Notebook.All, this.workspace.Open.Cards.All, cancellation)))
+        var target = Path.Combine(folder, this.ExportName);
+        var open = this.workspace.Open;
+        if (await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteFolderAsync(target, open.Notebook.All, open.Cards.All, cancellation)))
         {
             this.workspace.Activity.Tell(Texts.Format("export.done", target));
             this.workspace.Platform.ShowFolder(target);
         }
+    }
+
+    private async Task ExportFileAsync()
+    {
+        var name = $"{this.ExportName}.zip";
+        if (await this.workspace.Folders.CreateFileAsync(Texts.Get("export.title"), name) is not { } file)
+        {
+            return;
+        }
+
+        await using (file)
+        {
+            var open = this.workspace.Open;
+            if (!await this.workspace.Activity.RunAsync("export.busy", cancellation => MarkdownExport.WriteZipAsync(file, open.Notebook.All, open.Cards.All, cancellation)))
+            {
+                return;
+            }
+        }
+
+        this.workspace.Activity.Tell(Texts.Format("export.done", name));
     }
 
     private async Task RemindAsync(TimeOnly? time)

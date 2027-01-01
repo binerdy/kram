@@ -9,6 +9,7 @@ public static class Texts
     public const string Fallback = "en";
 
     private const string One = ".one";
+    private const string Phone = ".phone";
 
     private static Dictionary<string, string> current = Load(Fallback);
 
@@ -20,6 +21,9 @@ public static class Texts
 
     public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo(Fallback);
 
+    // Some sentences only make sense on a computer and have another wording for phones.
+    public static bool IsOnPhone { get; set; }
+
     public static void Use(string? language)
     {
         var wanted = language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -28,7 +32,7 @@ public static class Texts
         Culture = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == chosen ? CultureInfo.CurrentCulture : CultureInfo.GetCultureInfo(chosen);
     }
 
-    public static string Get(string key) => current.GetValueOrDefault(key, key);
+    public static string Get(string key) => IsOnPhone && current.TryGetValue(key + Phone, out var text) ? text : current.GetValueOrDefault(key, key);
 
     public static string Format(string key, params object?[] values) => string.Format(Culture, Get(values is [1] && current.ContainsKey(key + One) ? key + One : key), values);
 

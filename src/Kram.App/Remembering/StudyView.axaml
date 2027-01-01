@@ -7,7 +7,16 @@
   xmlns:md="using:Kram.App.Foundation.Markdown"
   x:Class="Kram.App.Remembering.StudyView"
   x:DataType="cards:StudyPage"
-  Focusable="True">
+  Focusable="True"
+  f:Narrow.Below="560">
+  <UserControl.Styles>
+    <Style Selector="UniformGrid.answers">
+      <Setter Property="Columns" Value="4" />
+    </Style>
+    <Style Selector="cards|StudyView.narrow UniformGrid.answers">
+      <Setter Property="Columns" Value="2" />
+    </Style>
+  </UserControl.Styles>
   <Grid RowDefinitions="Auto,*" Margin="24,16" MaxWidth="720">
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
       <Button Classes="small" Command="{Binding StopCommand}" Content="{f:Text study.stop}" />
@@ -33,7 +42,7 @@
       </ScrollViewer>
       <Panel Grid.Row="1">
         <Button Classes="primary" Command="{Binding TurnCommand}" Content="{f:Text study.turn}" HorizontalAlignment="Center" IsVisible="{Binding CanTurn}" />
-        <UniformGrid Rows="1" ColumnSpacing="8" IsVisible="{Binding CanAnswer}">
+        <UniformGrid Classes="answers" ColumnSpacing="8" RowSpacing="8" IsVisible="{Binding CanAnswer}">
           <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.NotKnown}" Content="{f:Text answer.NotKnown}" HorizontalAlignment="Stretch" ToolTip.Tip="1" />
           <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.Hard}" Content="{f:Text answer.Hard}" HorizontalAlignment="Stretch" ToolTip.Tip="2" />
           <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.Good}" Content="{f:Text answer.Good}" HorizontalAlignment="Stretch" ToolTip.Tip="3" />

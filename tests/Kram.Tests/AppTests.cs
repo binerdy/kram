@@ -1,4 +1,5 @@
-﻿using Avalonia;
+﻿using System.IO.Compression;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -141,6 +142,115 @@ public sealed class AppTests : IDisposable
         Assert.IsType<ClosedPage>(closed.Navigator.Current).AskForCodeCommand.Execute(null);
         Save(again, $"{language}-19-closed-code");
         again.Close();
+    });
+
+    [Theory]
+    [InlineData("en", true)]
+    [InlineData("de", false)]
+    public Task Every_page_fits_a_phone(string language, bool isDark) => Run(async () =>
+    {
+        Texts.Use(language);
+        Application.Current!.RequestedThemeVariant = isDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        using var workspace = this.CreateWorkspace(isPhone: true);
+        workspace.Start();
+        var window = Show(workspace, 390, 780);
+        void Picture(string name) => Save(window, $"phone-{language}-{name}");
+
+        Picture("01-welcome");
+        ((WelcomePage)workspace.Navigator.Current!).BeginCommand.Execute(null);
+        var recovery = (RecoveryCodePage)workspace.Navigator.Current;
+        Picture("02-recovery");
+        recovery.LastCharacters = recovery.Code[^4..];
+        recovery.FinishCommand.Execute(null);
+        Picture("03-connect");
+        ((ConnectPage)workspace.Navigator.Current).LaterCommand.Execute(null);
+
+        var herring = Fill(workspace.Open.Notebook);
+        workspace.ShowNotes();
+        Picture("04-notes");
+        var page = (NotesPage)workspace.Navigator.Current;
+        Assert.True(page.ShowsList);
+        Assert.False(page.ShowsPane);
+        page.Show(herring.Id);
+        await ReaderIn(workspace).LookForCloseNotesTask;
+        Picture("05-note");
+        Assert.False(page.ShowsList);
+        ReaderIn(workspace).Cards.WriteCommand.Execute(null);
+        ReaderIn(workspace).Cards.Drafts[0].Question = "What does a red herring do?";
+        ReaderIn(workspace).Cards.Drafts[0].Solution = "It distracts from the question.";
+        ReaderIn(workspace).Cards.KeepCommand.Execute(ReaderIn(workspace).Cards.Drafts[0]);
+        ReaderIn(workspace).StartLinkingCommand.Execute(null);
+        Picture("06-link");
+        page.Edit(herring);
+        Picture("07-write");
+        page.NewSourceCommand.Execute(null);
+        Picture("08-write-source");
+
+        workspace.Navigator.Start(new OverviewPage(workspace));
+        Picture("09-overview");
+        workspace.Navigator.Start(new CardsPage(workspace));
+        Picture("10-cards");
+        ((CardsPage)workspace.Navigator.Current).BeginCommand.Execute(null);
+        ((StudyPage)workspace.Navigator.Current).TurnCommand.Execute(null);
+        Picture("11-study");
+        workspace.Navigator.Start(new SettingsPage(workspace));
+        Connect(workspace);
+        Picture("12-settings");
+        window.Close();
+
+        using var closed = this.CreateWorkspace(isPhone: true);
+        closed.Start();
+        window = Show(closed, 390, 780);
+        ((ClosedPage)closed.Navigator.Current!).AskForCodeCommand.Execute(null);
+        Picture("13-closed");
+        window.Close();
+    });
+
+    [Fact]
+    public Task The_back_button_of_a_phone_goes_step_by_step() => Run(async () =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace(isPhone: true);
+        Begin(workspace);
+        var herring = Fill(workspace.Open.Notebook);
+        var argument = workspace.Open.Notebook.All.Single(note => note.Name == "Argument");
+        var page = Assert.IsType<NotesPage>(workspace.Navigator.Current);
+        page.IsNarrow = true;
+        page.Show(herring.Id);
+        page.Show(argument.Id);
+        page.Edit(argument);
+        ((NoteEditor)page.Pane!).Text = "Reasons for a claim.";
+
+        Assert.True(workspace.GoBack());
+        Assert.Equal("Reasons for a claim.", ReaderIn(workspace).Note.Text);
+        var deleting = ReaderIn(workspace).DeleteCommand.ExecuteAsync(null);
+        Assert.True(workspace.GoBack());
+        await deleting;
+        Assert.NotNull(workspace.Open.Notebook.Find(argument.Id));
+        Assert.True(workspace.GoBack());
+        Assert.Equal(herring.Id, ReaderIn(workspace).Note.Id);
+        Assert.True(workspace.GoBack());
+        Assert.True(page.ShowsList);
+        Assert.False(workspace.GoBack());
+    });
+
+    [Fact]
+    public Task A_phone_exports_everything_as_one_file() => Run(async () =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace(isPhone: true);
+        Begin(workspace);
+        var herring = Fill(workspace.Open.Notebook);
+        workspace.Open.Cards.Add(herring.Id, new CardDraft("q", "a"));
+
+        var exporting = new SettingsPage(workspace).ExportCommand.ExecuteAsync(null);
+        workspace.Dialogs.Current!.Yes();
+        await exporting;
+
+        await using var zip = await ZipFile.OpenReadAsync(Assert.Single(Directory.GetFiles(Path.Combine(this.folder, "chosen"), "*.zip")), TestContext.Current.CancellationToken);
+        Assert.Equal(workspace.Open.Notebook.All.Count, zip.Entries.Count(entry => !entry.FullName.Contains('/', StringComparison.Ordinal)));
+        Assert.Single(zip.Entries, entry => entry.FullName.StartsWith("flashcards/", StringComparison.Ordinal));
+        Assert.NotNull(zip.GetEntry($"{herring.Id}.md"));
     });
 
     [Fact]
@@ -380,7 +490,11 @@ public sealed class AppTests : IDisposable
         }
     }
 
-    private Workspace CreateWorkspace() => new(new TestPlatform(this.folder), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.llama.Open(Path.Combine(this.folder, "models"), this.clock), new Hinkelstein(Pipe), this.clock);
+    private Workspace CreateWorkspace(bool isPhone = false)
+    {
+        Texts.IsOnPhone = isPhone;
+        return new(new TestPlatform(this.folder, Pipe, isPhone), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.llama.Open(Path.Combine(this.folder, "models"), this.clock), this.clock);
+    }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1144", Justification = "Called through reflection.")]
     private static class TestApp

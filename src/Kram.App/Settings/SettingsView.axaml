@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:f="using:Kram.App.Foundation"
@@ -11,11 +11,11 @@
 
       <TextBlock Classes="heading" Text="{f:Text settings.opening}" />
       <Border Classes="card">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <TextBlock Text="{Binding TouchStatus}" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Command="{Binding ConnectCommand}" Content="{f:Text connect.now}" IsVisible="{Binding !OpensWithTouch}" />
-          <Button Grid.Column="1" Command="{Binding RenewCodeCommand}" Content="{f:Text recovery.renew}" IsVisible="{Binding OpensWithTouch}" />
-        </Grid>
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding TouchStatus}" />
+          <Button Command="{Binding ConnectCommand}" Content="{f:Text connect.now}" IsVisible="{Binding !OpensWithTouch}" />
+          <Button Command="{Binding RenewCodeCommand}" Content="{f:Text recovery.renew}" IsVisible="{Binding OpensWithTouch}" />
+        </StackPanel>
       </Border>
 
       <TextBlock Classes="heading" Text="{f:Text cards.title}" />
@@ -32,8 +32,8 @@
         </Grid>
       </Border>
 
-      <TextBlock Classes="heading" Text="{f:Text settings.models}" />
-      <Border Classes="card">
+      <TextBlock Classes="heading" Text="{f:Text settings.models}" IsVisible="{Binding !IsPhone}" />
+      <Border Classes="card" IsVisible="{Binding !IsPhone}">
         <StackPanel Spacing="10">
           <TextBlock Text="{Binding ModelStatus}" />
           <StackPanel Classes="form" Spacing="8" IsVisible="{Binding !Models.IsSettingUp}">
@@ -76,9 +76,9 @@
       <Border Classes="card">
         <StackPanel Spacing="10">
           <TextBlock Text="{f:Text settings.filesHelp}" />
-          <SelectableTextBlock Classes="mono" FontSize="13" Text="{Binding DataFolder}" />
+          <SelectableTextBlock Classes="mono" FontSize="13" Text="{Binding DataFolder}" IsVisible="{Binding !IsPhone}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Command="{Binding ShowDataFolderCommand}" Content="{f:Text settings.showFolder}" />
+            <Button Command="{Binding ShowDataFolderCommand}" Content="{f:Text settings.showFolder}" IsVisible="{Binding !IsPhone}" />
             <Button Command="{Binding ExportCommand}" Content="{f:Text export.title}" />
           </StackPanel>
         </StackPanel>

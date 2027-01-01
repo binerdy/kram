@@ -11,8 +11,14 @@ public abstract class Page : ObservableObject
     {
     }
 
-    // Called when another page takes over or Kram closes. Unsaved work is saved here.
-    public virtual void Leave()
+    // Called when another page takes over or Kram closes.
+    public virtual void Leave() => this.Save();
+
+    // Also called when Kram goes into the background: a phone may end it there without asking.
+    public virtual void Save()
     {
     }
+
+    // False if there is nothing left to go back to on this page.
+    public virtual bool GoBack() => false;
 }

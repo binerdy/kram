@@ -29,16 +29,24 @@ Tried with Hinkelstein's own code from commit `a2e4229` and a simulated YubiKey,
 - After a touch, Kram can make a new recovery code. The old one then opens nothing, the YubiKey still does.
 - If Hinkelstein is closed, too old, or no longer has the passkey, Kram says so. The recovery code works in every case.
 
+### Kram for Android (2027-01-01)
+
+Tried on an emulator with Hinkelstein 2027-01-01.13 and a simulated YubiKey, not yet on a real phone.
+
+- Connecting, opening after a complete end, a new recovery code: all through Hinkelstein.
+- What you are writing is saved when you leave Kram, also if Android ends it afterwards.
+- The daily reminder comes on time while Kram is closed.
+- After Android ended Kram, it needs the YubiKey or the recovery code again.
+
 ## Watch out
 
-- **Hinkelstein needs a release with PRF.** Version 2026-12-31.12 does not have it. The change is commit `a2e4229`, not pushed on 2026-12-31.
+- **Hinkelstein 2027-01-01.13 or newer** is needed. Older versions cannot give Kram a key.
 - **Android 14 or newer** is needed.
 - **Hinkelstein knows Kram by its signing certificate.** If Kram gets signed with another key, it no longer gets its key. So choose the final signing key before real notes are in it. A debug build counts as another app.
 - **Deleting the passkey in Hinkelstein locks the notes for good**, so Kram needs its own recovery code from the start.
-- **Do not connect with Hinkelstein 2026-12-31.12.** Kram says it is too old, but a useless passkey for Kram stays behind in Hinkelstein.
-- **The phone needs a passkey of its own.** Hinkelstein gives an Android app only the keys of passkeys that this app created. `door.json` has room for one passkey so far, so it needs room for one per kind of device.
+- **The phone needs a passkey of its own.** Hinkelstein gives an Android app only the keys of passkeys that this app created. `door.json` has room for one passkey so far, so it needs room for one per kind of device once devices share notes.
 
 ## Still open
 
-- Desktop: with the real YubiKey, once Hinkelstein has a release with PRF.
+- Desktop and Android: with the real YubiKey.
 - iPhone: once Hinkelstein runs there.

@@ -3,7 +3,8 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:frame="using:Kram.App.Frame"
   x:Class="Kram.App.Frame.MainView"
-  x:DataType="frame:MainFrame">
+  x:DataType="frame:MainFrame"
+  TopLevel.AutoSafeAreaPadding="False">
   <UserControl.Styles>
     <Style Selector="Border.sections">
       <Setter Property="Width" Value="196" />
@@ -14,30 +15,60 @@
     <Style Selector="frame|MainView.narrow Border.sections TextBlock">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <Style Selector="frame|MainView.phone Panel.side, frame|MainView Panel.bottom">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="frame|MainView.phone Panel.bottom">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="frame|MainView.phone frame|SafeArea.typing Panel.bottom">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
   </UserControl.Styles>
   <Panel Background="{DynamicResource Ground}">
-    <Grid ColumnDefinitions="Auto,*">
-      <Border Classes="sections" Padding="10,20" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowsSections}">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="12,0,0,20">
-            <Path Classes="icon accent" Data="{StaticResource IconKram}" />
-            <TextBlock Text="Kram" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-          </StackPanel>
-          <TextBlock DockPanel.Dock="Bottom" Classes="soft" Text="{Binding Waiting}" Margin="14,0" />
-          <ListBox Classes="sections" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="frame:Section">
-                <StackPanel Orientation="Horizontal" Spacing="12" Background="Transparent" ToolTip.Tip="{Binding Name}">
-                  <Path Classes="icon soft" Data="{Binding Icon, Converter={x:Static frame:IconConverter.Instance}}" />
-                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                </StackPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
-      </Border>
-      <ContentControl Grid.Column="1" Content="{Binding Navigator.Current}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-    </Grid>
+    <frame:SafeArea>
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
+        <Panel Classes="side">
+          <Border Classes="sections" Padding="10,20" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowsSections}">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="12,0,0,20">
+                <Path Classes="icon accent" Data="{StaticResource IconKram}" />
+                <TextBlock Text="Kram" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="soft" Text="{Binding Waiting}" Margin="14,0" />
+              <ListBox Classes="sections" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="frame:Section">
+                    <StackPanel Orientation="Horizontal" Spacing="12" Background="Transparent" ToolTip.Tip="{Binding Name}">
+                      <Path Classes="icon soft" Data="{Binding Icon, Converter={x:Static frame:IconConverter.Instance}}" />
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+        </Panel>
+        <ContentControl Grid.Column="1" Content="{Binding Navigator.Current}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <Panel Classes="bottom" Grid.Row="1" Grid.ColumnSpan="2">
+          <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="4" IsVisible="{Binding ShowsSections}">
+            <ListBox Classes="sections" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="frame:Section">
+                  <StackPanel Spacing="2" Margin="-8,0" HorizontalAlignment="Center" Background="Transparent">
+                    <Path Classes="icon soft" Data="{Binding Icon, Converter={x:Static frame:IconConverter.Instance}}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" FontSize="11" TextWrapping="NoWrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </Panel>
+      </Grid>
+    </frame:SafeArea>
     <frame:Overlays />
   </Panel>
 </UserControl>

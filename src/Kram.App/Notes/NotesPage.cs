@@ -27,23 +27,39 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     public partial NoteItem? Selected { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNothingOpen))]
+    [NotifyPropertyChangedFor(nameof(HasNothingOpen), nameof(ShowsList), nameof(ShowsPane), nameof(CanGoBack))]
     public partial ObservableObject? Pane { get; private set; }
+
+    // Too little room for the list and a note next to each other, so only one of them is shown.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsList), nameof(ShowsPane), nameof(CanGoBack))]
+    public partial bool IsNarrow { get; set; }
+
+    public bool ShowsList => !this.IsNarrow || this.Pane is null;
+
+    public bool ShowsPane => !this.IsNarrow || this.Pane is not null;
 
     public bool HasNothingOpen => this.Pane is null;
 
     public bool IsEmpty => this.Items.Count == 0;
 
-    public bool CanGoBack => this.visited.Count > 0;
+    public bool CanGoBack => this.visited.Count > 0 || (this.IsNarrow && this.Pane is not null);
 
     public override void Refresh() => this.List();
 
-    public override void Leave() => this.SaveEditor();
+    public override void Save() => (this.Pane as NoteEditor)?.Save();
+
+    public override bool GoBack()
+    {
+        var canGoBack = this.CanGoBack;
+        this.Back();
+        return canGoBack;
+    }
 
     // Puts a note in the middle.
     public void Show(string id)
     {
-        this.SaveEditor();
+        this.Save();
         if (this.Pane is NoteReader reader && reader.Note.Id != id)
         {
             this.visited.Push(reader.Note.Id);
@@ -54,12 +70,13 @@ public sealed partial class NotesPage(Workspace workspace) : Page
 
     public void Edit(Note note)
     {
-        this.SaveEditor();
+        this.Save();
         this.Pane = new NoteEditor(this, note);
     }
 
     public void ShowNothing()
     {
+        this.visited.Clear();
         this.Pane = null;
         this.List();
     }
@@ -73,7 +90,13 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     [RelayCommand]
     private void Back()
     {
-        this.SaveEditor();
+        this.Save();
+        if (this.Pane is NoteEditor { Id.Length: > 0 } editor)
+        {
+            this.Read(editor.Id);
+            return;
+        }
+
         while (this.visited.TryPop(out var id))
         {
             if (workspace.Open.Notebook.Find(id) is not null)
@@ -81,6 +104,11 @@ public sealed partial class NotesPage(Workspace workspace) : Page
                 this.Read(id);
                 return;
             }
+        }
+
+        if (this.IsNarrow)
+        {
+            this.ShowNothing();
         }
 
         this.OnPropertyChanged(nameof(this.CanGoBack));
@@ -95,8 +123,6 @@ public sealed partial class NotesPage(Workspace workspace) : Page
             this.Show(value.Id);
         }
     }
-
-    private void SaveEditor() => (this.Pane as NoteEditor)?.Save();
 
     private void Read(string id)
     {
