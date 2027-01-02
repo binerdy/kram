@@ -7,6 +7,7 @@ using Kram.App.Foundation.Markdown;
 using Kram.App.Frame;
 using Kram.App.Remembering;
 using Kram.App.Settings;
+using Kram.Core.Chess;
 using Kram.Core.Links;
 using Kram.Core.Notes;
 using Kram.Core.Tidying;
@@ -283,7 +284,7 @@ public sealed partial class NoteReader : ObservableObject
     private void Draw()
     {
         this.Map = NoteMap.Draw(this.Name, this.Workspace.Open.Web.Around(this.Note.Id));
-        var hasGames = this.NotesToPractise().Any(note => ChessNotes.GamesIn(note.Text).Count > 0);
+        var hasGames = this.Games.Count > 0 || this.NotesBeneath().Any(note => ChessNotes.GamesIn(note.Text).Count > 0);
         if (hasGames != (this.Practice is not null))
         {
             this.Practice = hasGames ? this.OfferPractice() : null;
@@ -292,7 +293,7 @@ public sealed partial class NoteReader : ObservableObject
 
     private PracticeOffer OfferPractice()
     {
-        var offer = new PracticeOffer(this.Workspace, () => this.NotesToPractise().SelectMany(ChessNotes.ReadGames));
+        var offer = new PracticeOffer(this.Workspace, this.ReadGames);
         offer.PropertyChanged += (_, _) => this.TurnBoards(offer.IsBlack);
         this.TurnBoards(offer.IsBlack);
         return offer;
@@ -306,8 +307,12 @@ public sealed partial class NoteReader : ObservableObject
         }
     }
 
-    private IEnumerable<Note> NotesToPractise() =>
-        this.Workspace.Open.Web.Beneath(this.Note.Id).Prepend(this.Note.Id).Distinct().Select(this.Workspace.Open.Notebook.Find).OfType<Note>();
+    // The games of this note are open already, and reading a large one again takes a while.
+    private IEnumerable<NoteGame> ReadGames() =>
+        this.Games.Select(viewer => viewer.Game).OfType<ChessGame>().Select(game => new NoteGame(this.Note.Id, game)).Concat(this.NotesBeneath().SelectMany(ChessNotes.ReadGames));
+
+    private IEnumerable<Note> NotesBeneath() =>
+        this.Workspace.Open.Web.Beneath(this.Note.Id).Where(id => id != this.Note.Id).Select(this.Workspace.Open.Notebook.Find).OfType<Note>();
 
     private async Task LookForCloseNotesAsync()
     {

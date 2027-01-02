@@ -11,10 +11,11 @@ namespace Kram.App.Chess;
 public sealed partial class GameViewer : ObservableObject
 {
     private const string NoteSign = "• ";
+    private const int MostAtOnce = 400;
 
     private readonly Action<string, string> save;
     private readonly List<GamePoint> points = [];
-    private ChessGame? game;
+    private readonly bool isLarge;
 
     // Save replaces the game in the note by one that says more.
     public GameViewer(string pgn, Action<string, string> save)
@@ -23,8 +24,9 @@ public sealed partial class GameViewer : ObservableObject
         this.Text = pgn;
         try
         {
-            this.game = Pgn.Read(pgn);
-            this.At = this.game.Start;
+            this.Game = Pgn.Read(pgn);
+            this.isLarge = this.Game.Points.Skip(MostAtOnce).Any();
+            this.At = this.Game.Start;
         }
         catch (ChessException problem)
         {
@@ -36,7 +38,10 @@ public sealed partial class GameViewer : ObservableObject
 
     public string Problem { get; } = string.Empty;
 
-    public bool CanRead => this.game is not null;
+    // Null if it cannot be read.
+    public ChessGame? Game { get; private set; }
+
+    public bool CanRead => this.Game is not null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Position), nameof(LastMove), nameof(Label), nameof(Comment), nameof(HasComment), nameof(Moves))]
@@ -63,7 +68,7 @@ public sealed partial class GameViewer : ObservableObject
     [ObservableProperty]
     public partial string Draft { get; set; } = string.Empty;
 
-    public IReadOnlyList<Block> Moves => this.game is null ? [] : [new Block(BlockKind.Paragraph, this.WriteMoves())];
+    public IReadOnlyList<Block> Moves => this.Game is null ? [] : [new Block(BlockKind.Paragraph, this.WriteMoves())];
 
     private bool CanGoBack => this.At?.Before is not null;
 
@@ -81,7 +86,7 @@ public sealed partial class GameViewer : ObservableObject
     public void GoTo(GameViewer other)
     {
         this.IsFlipped = other.IsFlipped;
-        this.At = this.game?.Start.Follow(other.At?.Path() ?? []);
+        this.At = this.Game?.Start.Follow(other.At?.Path() ?? []);
     }
 
     // Also called when the person goes on without saying that the note is done.
@@ -101,8 +106,8 @@ public sealed partial class GameViewer : ObservableObject
 
         var (before, path) = (this.Text, this.At!.Path());
         this.Text = Pgn.Annotate(before, this.At, this.Draft);
-        this.game = Pgn.Read(this.Text);
-        this.At = this.game.Start.Follow(path);
+        this.Game = Pgn.Read(this.Text);
+        this.At = this.Game.Start.Follow(path);
         this.save(before, this.Text);
     }
 
@@ -134,26 +139,51 @@ public sealed partial class GameViewer : ObservableObject
     {
         this.points.Clear();
         var pieces = new List<Foundation.Markdown.Piece>();
-        this.WriteLine(this.game!.Start, pieces);
+        this.WriteLine(this.Game!.Start, pieces);
         return pieces;
     }
 
-    // A variation replaces the move in front of it, so it stands right behind that move.
+    // A variation replaces the move in front of it, so it stands right behind that move. Of a large game, only the line the person is in is written out.
     private void WriteLine(GamePoint from, List<Foundation.Markdown.Piece> pieces)
     {
         var needsNumber = true;
-        for (var at = from; at.Next.Count > 0; at = at.Next[0])
+        var way = this.isLarge ? this.WayHere() : [];
+        for (var at = from; at.Next.Count > 0;)
         {
-            this.WriteMove(at.Next[0], needsNumber, pieces);
+            var next = at.Next.FirstOrDefault(way.Contains) ?? at.Next[0];
+            this.WriteMove(next, needsNumber, pieces);
             needsNumber = at.Next.Count > 1;
-            foreach (var other in at.Next.Skip(1))
+            foreach (var other in at.Next.Where(other => other != next))
             {
                 pieces.Add(new("("));
                 this.WriteMove(other, needsNumber: true, pieces);
-                this.WriteLine(other, pieces);
-                pieces[^1] = new(") ");
+                this.WriteRest(other, pieces);
             }
+
+            at = next;
         }
+    }
+
+    private HashSet<GamePoint> WayHere()
+    {
+        var way = new HashSet<GamePoint>();
+        for (var at = this.At; at is not null; at = at.Before)
+        {
+            way.Add(at);
+        }
+
+        return way;
+    }
+
+    private void WriteRest(GamePoint variation, List<Foundation.Markdown.Piece> pieces)
+    {
+        if (!this.isLarge)
+        {
+            this.WriteLine(variation, pieces);
+        }
+
+        var more = this.isLarge && variation.Next.Count > 0 ? " …" : string.Empty;
+        pieces[^1] = new($"{pieces[^1].Text.TrimEnd()}{more}) ");
     }
 
     private void WriteMove(GamePoint point, bool needsNumber, List<Foundation.Markdown.Piece> pieces)

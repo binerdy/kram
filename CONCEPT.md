@@ -50,7 +50,7 @@ A link is written down once, in the note where you made it. Kram shows it from t
 
 A chess game is part of a note. You get it from a PGN file, which almost every chess program and website can save.
 
-- **Look:** step through the game and all its variations on a board.
+- **Look:** step through the game and all its variations on a board. Of a very large game, Kram writes out only the line you are in, and a tap on a branch leads into it.
 - **Write:** add a note to any position. It is saved inside the game, so other chess programs show it too.
 - **Practise:** choose a side and answer by moving the piece.
   - *Whole line*: Kram plays the other side and picks one of the known replies each time. You have to recognise the variation and play it to the end.

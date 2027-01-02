@@ -160,6 +160,20 @@ public sealed class ChessPageTests : IDisposable
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task Of_a_large_game_only_the_line_one_is_in_is_written_out() => Run(() =>
+    {
+        var long1 = string.Concat(Enumerable.Range(0, 60).Select(round => $"{(4 * round) + 2}. Nc3 Nc6 {(4 * round) + 3}. Nb1 Nb8 {(4 * round) + 4}. Nf3 Nf6 {(4 * round) + 5}. Ng1 Ng8 "));
+        var viewer = new GameViewer($"1. e4 e5 (1... c5 2. Nf3 (2. c3 d5) 2... d6) (1... a6) {long1}", (_, _) => { });
+        string Written() => string.Concat(viewer.Moves[0].Pieces.Select(piece => piece.Text));
+
+        Assert.StartsWith("1. e4 e5 (1... c5 …) (1... a6) 2. Nc3 Nc6", Written(), StringComparison.Ordinal);
+        viewer.Jump("2");
+        Assert.Equal("1... c5", viewer.Label);
+        Assert.Equal("1. e4 c5 (1... e5 …) (1... a6) 2. Nf3 (2. c3 …) 2... d6 ", Written());
+        return Task.CompletedTask;
+    });
+
     private static void PlayToTheEnd(Workspace workspace, QuizPage page)
     {
         var theory = new Core.Chess.Theory([.. workspace.Open.Notebook.All.SelectMany(ChessNotes.ReadGames).Select(game => game.Game)], isWhite: true);
