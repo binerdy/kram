@@ -7,15 +7,17 @@
   x:DataType="frame:MainFrame">
   <frame:SafeArea>
   <Panel>
-    <Border Background="{DynamicResource Shade}" IsVisible="{Binding Activity.IsBusy}">
-      <Border Classes="card" VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Padding="24">
-        <StackPanel Spacing="18">
-          <TextBlock Text="{Binding Activity.Busy}" TextAlignment="Center" />
-          <ProgressBar IsIndeterminate="True" />
-          <Button Command="{Binding Activity.CancelCommand}" Content="{f:Text cancel}" HorizontalAlignment="Stretch" />
-        </StackPanel>
+    <Panel IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNull}}">
+      <Border Background="{DynamicResource Shade}" IsVisible="{Binding Activity.IsBusy}">
+        <Border Classes="card" VerticalAlignment="Center" HorizontalAlignment="Center" Width="320" Padding="24">
+          <StackPanel Spacing="18">
+            <TextBlock Text="{Binding Activity.Busy}" TextAlignment="Center" />
+            <ProgressBar IsIndeterminate="True" />
+            <Button Command="{Binding Activity.CancelCommand}" Content="{f:Text cancel}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Border>
       </Border>
-    </Border>
+    </Panel>
 
     <Border Background="{DynamicResource Shade}" IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
       <ContentControl Content="{Binding Dialogs.Current}" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Margin="16">

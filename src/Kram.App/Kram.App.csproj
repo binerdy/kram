@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="release-signers.txt" LogicalName="release-signers.txt" />
     <EmbeddedResource Include="Texts\*.json" LogicalName="Texts.%(Filename)%(Extension)" />
   </ItemGroup>
 

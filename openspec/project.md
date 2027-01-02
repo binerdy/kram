@@ -16,7 +16,8 @@ Same technology and same rules as Hinkelstein. Code is written for people to rea
 - Markdown is read by a small reader of our own, because notes need only a small part of it
 - DiffPlex compares two versions of a note. Putting them together is our own code, because its three-way merge loses changes that overlap.
 - The phone reads codes with CameraX and ZXing.Net, the computer draws them with QRCoder
-- No special work for quantum computers
+- No special work for quantum computers, except for the signature of updates, which comes from Hinkelstein
+- Velopack installs and updates Kram on Windows
 - llama.cpp runs the AI models, as in Waygate. **Settings** sets it up with one click: Gemma 4 writes and suggests, bge-m3 finds similar notes by meaning. Without them, Kram compares words.
   - Version and files are fixed in `ModelCatalog`, with a fingerprint for each. A newer one comes with a new Kram.
   - Files that Waygate or Ollama already has are shared, not downloaded again.
@@ -31,7 +32,7 @@ From Hinkelstein: `.editorconfig`, `BannedSymbols.txt`, `stylecop.json`, `extern
 The higher, the more specific. The lower, the more general. A layer uses only what is below it.
 
 ```text
-  Remembering   Tidying   Exporting   Syncing     what a person does
+  Remembering  Tidying  Exporting  Syncing  Updates   what a person does
   -------------------------------------------
        Notes   Links   Models   Opening           what Kram is made of
   -------------------------------------------
@@ -50,6 +51,13 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 - A deletion is remembered for good, together with fingerprints of the deleted text. So a device that was away for long cannot bring it back, and a text nobody has seen is never deleted.
 - `SyncTests` lets three devices change, delete and sync in random order until all have the same.
 
+## Updates
+
+- `release.json` on GitHub lists every file of a release with its size and fingerprint. Two signatures cover it: one from a key inside the YubiKey, one that also holds against quantum computers. Kram trusts only the keys in `release-signers.txt`, never GitHub or the network.
+- The signatures name their purpose, `kram-release`. So a release of Hinkelstein, signed with the same YubiKey, is refused here.
+- Only files on the signed list reach Velopack or Android. Android also checks its own signature.
+- A program built from the source has no version and never updates itself.
+
 ## Data
 
 Everything lies in `%LOCALAPPDATA%\KramData`, on a phone in the folder of the app that Android never backs up. Set `KRAM_DATA` to another folder to try things without touching real notes.
@@ -57,6 +65,7 @@ Everything lies in `%LOCALAPPDATA%\KramData`, on a phone in the folder of the ap
 - `door.json`: the key of all notes, locked once for each way to open Kram
 - `notes`, `cards`, `answers`, `versions`, `meanings`: encrypted, with disguised file names. All but `meanings` are shared with linked devices.
 - `devices`: the linked devices, their keys and what was last in common with each, encrypted as well
+- `updates`: the last update that was downloaded
 - `tools`: cloudflared, if the person agreed to install it
 - `%LOCALAPPDATA%\KramModels` (or `KRAM_MODELS`): llama.cpp and the models, apart from the notes so that a backup stays small
 - `waiting.json`: how many cards fall due on which day. The only thing about the notes that is readable, because the reminder needs it while Kram is closed.

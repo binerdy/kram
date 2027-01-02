@@ -5,6 +5,7 @@ using Kram.App.Notes;
 using Kram.App.Overview;
 using Kram.App.Remembering;
 using Kram.App.Settings;
+using Kram.App.Updating;
 
 namespace Kram.App.Frame;
 
@@ -35,6 +36,8 @@ public sealed partial class MainFrame : ObservableObject
     public Dialogs Dialogs => this.workspace.Dialogs;
 
     public Activity Activity => this.workspace.Activity;
+
+    public UpdateDesk Updates => this.workspace.Updates;
 
     public IReadOnlyList<Section> Sections { get; }
 

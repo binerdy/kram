@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Settings;
@@ -13,6 +14,8 @@ namespace Kram.App;
 
 public class App : Application
 {
+    private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromMinutes(10);
+
     // Phones may throw a view away and ask for a new one, so the app keeps track of the latest.
     private ContentControl? view;
 
@@ -31,6 +34,18 @@ public class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void LookForUpdates(Workspace workspace)
+    {
+        _ = workspace.Updates.LookIfDueAsync();
+        DispatcherTimer.Run(
+            () =>
+            {
+                _ = workspace.Updates.LookIfDueAsync();
+                return true;
+            },
+            UpdateCheckInterval);
     }
 
     private void Open(IPlatform platform)
@@ -60,6 +75,7 @@ public class App : Application
         }
 
         workspace.Settings.Changed += (_, _) => this.ApplySettings(workspace);
+        LookForUpdates(workspace);
     }
 
     private ContentControl ShowIn(Workspace workspace)

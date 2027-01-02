@@ -110,6 +110,16 @@ dotnet_diagnostic.CA1724.severity = none
 dotnet_diagnostic.CA1815.severity = none
 dotnet_diagnostic.S6640.severity = none
 
+[src/Kram.Android/**.cs]
+# Android creates some of these classes itself.
+dotnet_diagnostic.CA1812.severity = none
+
+[tools/**.cs]
+# The structs mirror a C header of Windows.
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1815.severity = none
+dotnet_diagnostic.S6640.severity = none
+
 [tests/**.cs]
 # Test names are sentences, and the test owns what it creates.
 dotnet_diagnostic.CA1707.severity = none

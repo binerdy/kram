@@ -23,6 +23,8 @@ internal sealed class AndroidPlatform(KramApplication application) : IPlatform
 
     public IWayToHinkelstein WayToHinkelstein { get; } = new CredentialManagerWay(application);
 
+    public IUpdater Updater { get; } = new AndroidUpdater(application);
+
     // Android would otherwise copy the files into the cloud.
     public static string FolderOf(Context context) => context.NoBackupFilesDir!.AbsolutePath;
 

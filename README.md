@@ -10,6 +10,7 @@ Take the file for your device from the [releases](https://github.com/binerdy/kra
 
 - On the phone, turn on Hinkelstein for passwords and passkeys in the settings of Android. Then the YubiKey opens Kram there too.
 - Every device has its own recovery code.
+- Once a day Kram looks on GitHub for a new version. It downloads and installs one only when you say so, and only if it is signed with the developer's YubiKey. You can turn the daily look off in **Settings**. Android asks once whether Kram may install apps.
 - The AI runs only on the computer.
 
 ## Sync
@@ -35,11 +36,16 @@ dotnet run --project src/Kram.Desktop
 ## Release
 
 1. Run the workflow **Release** on GitHub. It builds a draft.
-2. Sign the Android app with the key in Hinkelstein and publish:
+2. Start Hinkelstein, plug in the YubiKey, sign and publish:
 
 ```powershell
 ./tools/sign-release.ps1 -Tag 2027-01-01.1
 ```
+
+This signs twice:
+
+- The Android app, with the key pair in Hinkelstein.
+- The list of all files, with the release keys in `~/.hinkelstein-release/main`. Kram installs only what is on a list signed with both: one key inside the YubiKey and one that also holds against quantum computers. They are the keys of Hinkelstein, but a release of one app never passes as one of the other. Windows asks for PIN and touch twice.
 
 The first time, also choose the key pair in Hinkelstein: with `-Thumbprint`, or with `-Key` and the name of its entry. For the thumbprint, copy the certificate from the entry and run:
 
@@ -47,7 +53,7 @@ The first time, also choose the key pair in Hinkelstein: with `-Thumbprint`, or 
 [Security.Cryptography.X509Certificates.X509Certificate2]::CreateFromPem((Get-Clipboard -Raw)).GetCertHashString('SHA256')
 ```
 
-The script writes down its fingerprint in `tools/android-certificate.txt`; commit that file. From then on it accepts no other key.
+The script writes down the fingerprint of the Android key in `tools/android-certificate.txt`; commit that file. From then on it accepts no other key.
 
 ## Read on
 

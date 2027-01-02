@@ -42,13 +42,11 @@ jobs:
           dotnet publish src/Kram.Desktop/Kram.Desktop.csproj -c Release -r win-x64 --self-contained -p:Version=${{ needs.version.outputs.package }} -p:InformationalVersion=${{ needs.version.outputs.tag }} -o publish
           dotnet tool install -g vpk --version 1.2.161
           vpk pack --packId Kram --packTitle Kram --packAuthors binerdy --packVersion ${{ needs.version.outputs.package }} --packDir publish --mainExe Kram.exe --icon src/Kram.Desktop/Assets/Kram.ico --runtime win-x64 --delta None --outputDir packed
-          mkdir releases
-          cp packed/Kram-win-Setup.exe, packed/Kram-win-Portable.zip releases
 
       - uses: actions/upload-artifact@v6
         with:
           name: windows
-          path: releases
+          path: packed
           if-no-files-found: error
 
   android:

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Kram.Core.Models;
 using Kram.Core.Opening;
 using Kram.Core.Syncing;
+using Kram.Core.Updates;
 
 namespace Kram.App.Foundation;
 
@@ -80,6 +81,7 @@ public sealed partial class Activity : ObservableObject
         ModelException { Problem: ModelProblem.Failed } => Texts.Format("problem.model", exception.Message),
         ModelException problem => Texts.Get($"models.{problem.Problem}"),
         SyncException problem => Texts.Get($"sync.{problem.Problem}"),
+        UpdateException => Texts.Get("problem.update"),
         HttpRequestException => Texts.Get("problem.internet"),
         IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException => Texts.Format("problem.other", exception.Message),
         _ => null,

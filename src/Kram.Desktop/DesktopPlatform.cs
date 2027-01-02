@@ -21,6 +21,8 @@ internal sealed class DesktopPlatform : IPlatform
 
     public IWayToHinkelstein WayToHinkelstein { get; } = new HinkelsteinPipe();
 
+    public IUpdater Updater { get; } = new DesktopUpdater();
+
     public bool IsFrom(string publisher, string program) => OperatingSystem.IsWindows() && ProgramSignature.IsFrom(publisher, program);
 
     public void ShowFolder(string path)

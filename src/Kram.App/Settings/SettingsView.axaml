@@ -79,6 +79,17 @@
           </StackPanel>
         </StackPanel>
       </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text settings.version}" />
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Text="{Binding Version}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Command="{Binding Updates.InstallCommand}" Content="{f:Text update.check}" IsVisible="{Binding CanUpdate}" />
+          </Grid>
+          <ToggleSwitch IsChecked="{Binding LooksForUpdates}" Content="{f:Text settings.updates}" OnContent="" OffContent="" IsVisible="{Binding CanUpdate}" />
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

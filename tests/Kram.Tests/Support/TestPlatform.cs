@@ -26,6 +26,10 @@ internal sealed class TestPlatform(string folder, string pipe, bool isPhone = fa
 
     public IReminder Reminder => this;
 
+    public FakeUpdater Updates { get; } = new();
+
+    public IUpdater Updater => this.Updates;
+
     public TimeOnly? RemindsAt { get; private set; }
 
     public Task TurnOnAsync(TimeOnly time)

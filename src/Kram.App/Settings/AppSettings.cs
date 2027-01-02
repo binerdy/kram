@@ -11,6 +11,12 @@ public sealed record AppSettings
 
     public TimeOnly? ReminderTime { get; init; }
 
+    public bool LooksForUpdates { get; init; } = true;
+
+    public DateTimeOffset? LookedForUpdatesAt { get; init; }
+
+    public string? NewestVersion { get; init; }
+
     // Tells the answers of this device apart from those of others.
     public string DeviceId { get; init; } = string.Empty;
 }

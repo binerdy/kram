@@ -7,4 +7,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Kram.Tests/Kram.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Kram.Release/Kram.Release.csproj" />
+  </Folder>
 </Solution>

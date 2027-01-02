@@ -3,6 +3,7 @@ using Kram.App.Foundation;
 using Kram.App.Notes;
 using Kram.App.Opening;
 using Kram.App.Settings;
+using Kram.App.Updating;
 using Kram.App.Welcome;
 using Kram.Core.Foundation.Sealing;
 using Kram.Core.Models;
@@ -25,6 +26,7 @@ public sealed class Workspace : IDisposable
         this.Settings = new SettingsFile(platform.DataFolder);
         this.Models = new ModelDesk(llama, this.Activity);
         this.Tunnels = new TunnelDesk(this, http);
+        this.Updates = new UpdateDesk(this);
         this.Door = new Door(Path.Combine(platform.DataFolder, "door.json"));
     }
 
@@ -45,6 +47,8 @@ public sealed class Workspace : IDisposable
     public ModelDesk Models { get; }
 
     public TunnelDesk Tunnels { get; }
+
+    public UpdateDesk Updates { get; }
 
     public Door Door { get; }
 

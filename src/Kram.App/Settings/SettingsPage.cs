@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kram.App.Foundation;
 using Kram.App.Frame;
+using Kram.App.Updating;
 using Kram.App.Welcome;
 using Kram.Core.Exporting;
 using Kram.Core.Models;
@@ -27,6 +28,7 @@ public sealed partial class SettingsPage : Page
         this.Language = this.Languages.First(option => option.Value == settings.Language);
         this.DailyCards = this.DailyLimits.FirstOrDefault(option => option.Value == settings.DailyCards) ?? this.DailyLimits[0];
         this.Reminder = this.Reminders.FirstOrDefault(option => option.Value == settings.ReminderTime) ?? this.Reminders[0];
+        this.LooksForUpdates = settings.LooksForUpdates;
         var catalog = workspace.Models.Llama.Folder.Catalog;
         this.Writers = [.. catalog.Writers.Select(model => new Option<LocalModel>($"{model.Name} · {SizeOf(model.File.Size)}", model))];
         var writer = workspace.Models.Writer ?? catalog.SuggestWriter(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
@@ -79,6 +81,15 @@ public sealed partial class SettingsPage : Page
 
     public bool IsPhone => this.workspace.Platform.IsPhone;
 
+    public UpdateDesk Updates => this.workspace.Updates;
+
+    public string Version => AppVersion.Installed;
+
+    public bool CanUpdate => this.workspace.Platform.Updater.CanUpdate;
+
+    [ObservableProperty]
+    public partial bool LooksForUpdates { get; set; }
+
     public string DataFolder => this.workspace.Platform.DataFolder;
 
     private string ExportName => $"Kram {this.workspace.Open.Plan.Today:yyyy-MM-dd}";
@@ -107,6 +118,8 @@ public sealed partial class SettingsPage : Page
             this.workspace.Open.NoteWaiting();
         }
     }
+
+    partial void OnLooksForUpdatesChanged(bool value) => this.Change(settings => settings with { LooksForUpdates = value });
 
     partial void OnReminderChanged(Option<TimeOnly?> value)
     {

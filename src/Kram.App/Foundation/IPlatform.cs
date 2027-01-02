@@ -23,6 +23,8 @@ public interface IPlatform
 
     IWayToHinkelstein WayToHinkelstein { get; }
 
+    IUpdater Updater { get; }
+
     int SyncPort => SyncHub.DefaultPort;
 
     bool CanScanCodes => false;

@@ -21,14 +21,14 @@
     <Style Selector="frame|MainView.phone Panel.bottom">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="frame|MainView.phone frame|SafeArea.typing Panel.bottom">
+    <Style Selector="frame|MainView.phone frame|SafeArea.typing Panel.bottom, frame|MainView.phone frame|SafeArea.typing Panel.news">
       <Setter Property="IsVisible" Value="False" />
     </Style>
   </UserControl.Styles>
   <Panel Background="{DynamicResource Ground}">
     <frame:SafeArea>
-      <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
-        <Panel Classes="side">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto,Auto">
+        <Panel Classes="side" Grid.RowSpan="2">
           <Border Classes="sections" Padding="10,20" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowsSections}">
             <DockPanel>
               <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="12,0,0,20">
@@ -50,7 +50,10 @@
           </Border>
         </Panel>
         <ContentControl Grid.Column="1" Content="{Binding Navigator.Current}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-        <Panel Classes="bottom" Grid.Row="1" Grid.ColumnSpan="2">
+        <Panel Classes="news" Grid.Row="1" Grid.Column="1">
+          <Button Classes="chip" Command="{Binding Updates.InstallCommand}" Content="{Binding Updates.Offer}" IsVisible="{Binding Updates.HasNews}" HorizontalAlignment="Right" Margin="12,4,12,8" />
+        </Panel>
+        <Panel Classes="bottom" Grid.Row="2" Grid.ColumnSpan="2">
           <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="4" IsVisible="{Binding ShowsSections}">
             <ListBox Classes="sections" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}">
               <ListBox.ItemsPanel>
