@@ -5,7 +5,7 @@ using Kram.Core.Notes;
 namespace Kram.Core.Tidying;
 
 // Points out thoughts in a long text that deserve a note of their own.
-public sealed class ThoughtFinder(LlamaCpp llama)
+public sealed class ThoughtFinder(IModelWriter model)
 {
     private const int LongestPiece = 8000;
 
@@ -21,7 +21,7 @@ public sealed class ThoughtFinder(LlamaCpp llama)
         var text = note.Words;
         foreach (var piece in TextPieces.Cut(text, LongestPiece))
         {
-            var answer = await llama.AskAsync<Answer>(Task, piece, cancellation).ConfigureAwait(false);
+            var answer = await model.AskAsync<Answer>(Task, piece, cancellation).ConfigureAwait(false);
             found.AddRange(answer.Thoughts.Where(thought => thought.Name.Length > 0 && text.Contains(thought.Passage, StringComparison.OrdinalIgnoreCase)));
         }
 

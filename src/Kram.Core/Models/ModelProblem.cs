@@ -7,4 +7,6 @@ public enum ModelProblem
     NotEnoughSpace,
     DownloadStopped,
     WrongFile,
+    NoAnswer,
+    KeyRefused,
 }

@@ -11,7 +11,7 @@ Take the file for your device from the [releases](https://github.com/binerdy/kra
 - On the phone, turn on Hinkelstein for passwords and passkeys in the settings of Android. Then the YubiKey opens Kram there too.
 - Every device has its own recovery code.
 - Once a day Kram looks on GitHub for a new version. It downloads and installs one only when you say so, and only if it is signed with the developer's YubiKey. You can turn the daily look off in **Settings**. Android asks once whether Kram may install apps.
-- The AI runs only on the computer.
+- The AI runs only on the computer. In **Settings** you can also connect an AI service that works like OpenAI, on the phone too. What you ask it about leaves your device. If it does not answer, the AI on the computer takes over; the phone has none of its own.
 
 ## Sync
 

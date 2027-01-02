@@ -67,13 +67,34 @@ public sealed partial class SettingsPage : Page
     [NotifyPropertyChangedFor(nameof(NeedsSetUp), nameof(Download))]
     public partial Option<LocalModel> Writer { get; set; }
 
-    public string ModelStatus => this.Models.Writer is { } writer && this.Models.CanCompare ? Texts.Format("models.ready", writer.Name) : Texts.Get("models.help");
+    public string ModelStatus => (this.Models.Writer, this.Models.Service) switch
+    {
+        ({ } writer, { } service) when this.Models.CanCompare => Texts.Format("models.standby", writer.Name, service.Name),
+        ({ } writer, null) when this.Models.CanCompare => Texts.Format("models.ready", writer.Name),
+        (_, { } service) => Texts.Format("models.helpBeside", service.Name),
+        _ => Texts.Get("models.help"),
+    };
 
-    public bool HasModels => this.Models.CanWrite || this.Models.CanCompare;
+    public bool HasModels => this.Models.Writer is not null || this.Models.CanCompare;
 
     public bool NeedsSetUp => this.Models.Writer != this.Writer.Value || !this.Models.CanCompare;
 
     public string Download => Texts.Format("models.download", SizeOf(this.Models.Llama.Folder.ToDownload(this.Writer.Value)));
+
+    public bool CanHaveService => this.workspace.IsOpen;
+
+    public bool HasService => this.Models.Service is not null;
+
+    public string ServiceStatus => this.Models.Service is { } service ? Texts.Format("service.ready", service.Name, service.Model) : Texts.Get("service.help");
+
+    [ObservableProperty]
+    public partial string ServiceAddress { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ServiceModel { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ServiceKey { get; set; } = string.Empty;
 
     public bool OpensWithTouch => this.workspace.Door.Passkey is not null;
 
@@ -142,6 +163,26 @@ public sealed partial class SettingsPage : Page
             this.ShowModels(this, new PropertyChangedEventArgs(null));
         }
     }
+
+    [RelayCommand]
+    private async Task ConnectServiceAsync()
+    {
+        if (ModelService.ReadAddress(this.ServiceAddress) is not { } address || string.IsNullOrWhiteSpace(this.ServiceModel) || string.IsNullOrWhiteSpace(this.ServiceKey))
+        {
+            this.workspace.Activity.Warn(Texts.Get("service.incomplete"));
+            return;
+        }
+
+        var service = new ModelService(address, this.ServiceModel.Trim(), this.ServiceKey.Trim());
+        if (await this.workspace.Activity.RunAsync("service.connecting", cancellation => this.Models.ConnectAsync(service, cancellation)))
+        {
+            (this.ServiceAddress, this.ServiceModel, this.ServiceKey) = (string.Empty, string.Empty, string.Empty);
+            this.workspace.Activity.Tell(Texts.Get("service.done"));
+        }
+    }
+
+    [RelayCommand]
+    private void DisconnectService() => this.Models.Disconnect();
 
     [RelayCommand]
     private async Task ConnectAsync()
@@ -241,6 +282,8 @@ public sealed partial class SettingsPage : Page
             this.OnPropertyChanged(nameof(this.HasModels));
             this.OnPropertyChanged(nameof(this.NeedsSetUp));
             this.OnPropertyChanged(nameof(this.Download));
+            this.OnPropertyChanged(nameof(this.HasService));
+            this.OnPropertyChanged(nameof(this.ServiceStatus));
         }
     }
 }

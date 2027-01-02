@@ -24,7 +24,7 @@ public sealed class Workspace : IDisposable
         this.Hinkelstein = new Hinkelstein(platform.WayToHinkelstein);
         this.Time = time;
         this.Settings = new SettingsFile(platform.DataFolder);
-        this.Models = new ModelDesk(llama, this.Activity);
+        this.Models = new ModelDesk(llama, http, this.Activity, time);
         this.Tunnels = new TunnelDesk(this, http);
         this.Updates = new UpdateDesk(this);
         this.Door = new Door(Path.Combine(platform.DataFolder, "door.json"));
@@ -73,6 +73,7 @@ public sealed class Workspace : IDisposable
     public void Enter(SealingKey key)
     {
         this.open = new OpenKram(this.Platform.DataFolder, key, this.Settings, this.Models, this.Time);
+        this.Models.Open(this.open.Service);
         this.open.WaitingChanged += (_, _) => this.WaitingChanged?.Invoke(this, EventArgs.Empty);
         this.open.Shared.Looking += (_, _) => this.Navigator.Current?.Hold();
         this.open.Shared.Received += (_, _) => this.Receive();

@@ -84,7 +84,7 @@ public sealed partial class NoteReader : ObservableObject
 
     public bool CanUseModel => this.Workspace.Models.CanWrite;
 
-    public bool CanSetUpModel => !this.CanUseModel && !this.Workspace.Platform.IsPhone;
+    public bool CanSetUpModel => !this.CanUseModel;
 
     internal Task LookForCloseNotesTask { get; private set; }
 
@@ -226,7 +226,7 @@ public sealed partial class NoteReader : ObservableObject
             .DistinctBy(note => note.Id)
             .Take(MostCandidates)
             .ToList();
-        var ideas = await new LinkAdviser(this.Workspace.Models.Llama).SuggestAsync(this.Note, candidates, this.Workspace.Open.Web, cancellation);
+        var ideas = await new LinkAdviser(this.Workspace.Models.Assistant).SuggestAsync(this.Note, candidates, this.Workspace.Open.Web, cancellation);
         this.Ideas.Clear();
         foreach (var idea in ideas)
         {
@@ -252,7 +252,7 @@ public sealed partial class NoteReader : ObservableObject
     [RelayCommand]
     private Task FindThoughtsAsync() => this.Workspace.Activity.RunAsync("model.thoughts", async cancellation =>
     {
-        var found = await new ThoughtFinder(this.Workspace.Models.Llama).FindAsync(this.Note, cancellation);
+        var found = await new ThoughtFinder(this.Workspace.Models.Assistant).FindAsync(this.Note, cancellation);
         this.Thoughts.Clear();
         foreach (var thought in found)
         {

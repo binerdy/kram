@@ -40,6 +40,7 @@ public sealed class OpenKram : IDisposable
         var answers = new AnswerLog(In("answers"), settings.Current.DeviceId);
         this.Plan = new StudyPlan(this.Cards, answers, time);
         this.Moves = new MoveMemory(answers, time);
+        this.Service = new ServiceFile(In("service", isShared: false));
         this.Devices = new DeviceList(Path.Combine(folder, "devices"), key.For("devices"));
         this.Shared = new SharedNotes([new NoteShelf(this.Notebook), new CardShelf(this.Cards), new AnswerShelf(answers), new VersionShelf(this.Versions)]);
         this.Web = new LinkWeb(this.Notebook.All);
@@ -69,6 +70,8 @@ public sealed class OpenKram : IDisposable
     public OtherVersions Versions { get; }
 
     public DeviceList Devices { get; }
+
+    public ServiceFile Service { get; }
 
     public SharedNotes Shared { get; }
 

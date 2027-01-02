@@ -4,7 +4,7 @@ Approved on 2026-12-31.
 
 ## TL;DR
 
-Kram is a private place for everything you learn, in any field, for life. You write down one thing at a time, link it to what you already know, and Kram makes sure you don't forget it. An AI on your own machine helps you link, tidy up and make things out of your notes. It suggests, you decide. Nothing leaves your devices. English and German, light and dark.
+Kram is a private place for everything you learn, in any field, for life. You write down one thing at a time, link it to what you already know, and Kram makes sure you don't forget it. An AI on your own machine helps you link, tidy up and make things out of your notes. It suggests, you decide. Nothing leaves your devices, unless you connect an AI service yourself. English and German, light and dark.
 
 ## The idea
 
@@ -87,7 +87,8 @@ Topics and fields are ordinary notes, and the *part of* links alone decide:
 
 Decided on 2026-12-31.
 
-- No server, no account, no AI over the internet.
+- No server and no account.
+- No AI over the internet, unless you connect a service yourself (decided on 2027-01-02). It then drafts and suggests first, on the phone too, and the AI on the computer takes over when it does not answer. Similar notes are always found on the computer. The key is encrypted like the notes and stays on that device.
 - Your devices pass notes directly to each other, encrypted, as in Hinkelstein. In the same network this happens by itself while Kram is open on both. Over the internet, the computer shows a code and the phone scans it.
 - Each device keeps its own key, passkey and recovery code.
 - Knowledge from work may be in Kram too, also on private devices.

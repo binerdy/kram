@@ -13,6 +13,8 @@
     <!-- The default compiles only what a blank app needs; everything else would be compiled anew at every start. -->
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Off by default on phones, but the questions to an AI need it to say which parts of an answer may be missing. -->
+    <NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
     <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' and Exists('C:\Program Files (x86)\Android\android-sdk')">C:\Program Files (x86)\Android\android-sdk</AndroidSdkDirectory>
   </PropertyGroup>
 

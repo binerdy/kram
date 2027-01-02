@@ -58,6 +58,24 @@
         </StackPanel>
       </Border>
 
+      <TextBlock Classes="heading" Text="{f:Text settings.service}" IsVisible="{Binding CanHaveService}" />
+      <Border Classes="card" IsVisible="{Binding CanHaveService}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding ServiceStatus}" />
+          <TextBlock Classes="soft" Text="{f:Text service.privacy}" />
+          <StackPanel Classes="form" Spacing="8" IsVisible="{Binding !HasService}">
+            <TextBlock Text="{f:Text service.address}" />
+            <TextBox Text="{Binding ServiceAddress}" PlaceholderText="https://…/v1" AutomationProperties.Name="{f:Text service.address}" />
+            <TextBlock Text="{f:Text service.model}" />
+            <TextBox Text="{Binding ServiceModel}" PlaceholderText="default" AutomationProperties.Name="{f:Text service.model}" />
+            <TextBlock Text="{f:Text service.key}" />
+            <TextBox Text="{Binding ServiceKey}" PasswordChar="•" AutomationProperties.Name="{f:Text service.key}" />
+          </StackPanel>
+          <Button Classes="primary" Command="{Binding ConnectServiceCommand}" Content="{f:Text service.connect}" IsVisible="{Binding !HasService}" />
+          <Button Command="{Binding DisconnectServiceCommand}" Content="{f:Text service.disconnect}" IsVisible="{Binding HasService}" />
+        </StackPanel>
+      </Border>
+
       <TextBlock Classes="heading" Text="{f:Text settings.look}" />
       <Border Classes="card">
         <StackPanel Classes="form" Spacing="8">

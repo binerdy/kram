@@ -5,16 +5,22 @@ using Kram.Core.Models;
 
 namespace Kram.App.Frame;
 
-// The AI on this computer. Kram works without it, only with fewer suggestions.
-public sealed partial class ModelDesk(LlamaCpp llama, Activity activity) : ObservableObject, IDisposable
+// The AI on this computer and the one of a service. Kram works without both, only with fewer suggestions.
+public sealed partial class ModelDesk(LlamaCpp llama, HttpClient http, Activity activity, TimeProvider time) : ObservableObject, IDisposable
 {
     private Action? stopSettingUp;
+    private ServiceFile? services;
 
     public LlamaCpp Llama => llama;
 
     public LocalModel? Writer => llama.Folder.Writer;
 
-    public bool CanWrite => this.Writer is not null;
+    public ModelService? Service => this.services?.Current;
+
+    // Whoever drafts and suggests at the moment.
+    public IModelWriter Assistant { get; private set; } = llama;
+
+    public bool CanWrite => this.Service is not null || this.Writer is not null;
 
     public bool CanCompare => llama.Folder.Comparer is not null;
 
@@ -56,6 +62,26 @@ public sealed partial class ModelDesk(LlamaCpp llama, Activity activity) : Obser
         }
     }
 
+    // The service is kept encrypted with the notes, so it is known only while they are open.
+    public void Open(ServiceFile file)
+    {
+        this.services = file;
+        this.ChooseAssistant();
+    }
+
+    public async Task ConnectAsync(ModelService service, CancellationToken cancellation)
+    {
+        await new OnlineWriter(http, service).CheckAsync(cancellation);
+        this.services!.Keep(service);
+        this.ChooseAssistant();
+    }
+
+    public void Disconnect()
+    {
+        this.services!.Forget();
+        this.ChooseAssistant();
+    }
+
     [RelayCommand]
     public void Cancel() => this.stopSettingUp?.Invoke();
 
@@ -66,4 +92,14 @@ public sealed partial class ModelDesk(LlamaCpp llama, Activity activity) : Obser
     }
 
     private static void Report(IProgress<int> shown, double done) => shown.Report((int)(done * 100));
+
+    private void ChooseAssistant()
+    {
+        this.Assistant = this.Service is { } service
+            ? new FallbackWriter(new OnlineWriter(http, service), llama, new Progress<ModelException>(this.TellWhoTookOver), time)
+            : llama;
+        this.OnPropertyChanged(nameof(this.Service));
+    }
+
+    private void TellWhoTookOver(ModelException problem) => activity.Tell($"{Activity.Explain(problem)} {Texts.Get("service.tookOver")}");
 }
