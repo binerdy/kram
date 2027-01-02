@@ -33,6 +33,10 @@ public sealed partial class StudyView : UserControl
         {
             page.TurnCommand.Execute(null);
         }
+        else if (e.Key == Key.Space && page.CanGoOn)
+        {
+            page.GoOnCommand.Execute(null);
+        }
         else if (e.Key is >= Key.D1 and <= Key.D4 && page.CanAnswer)
         {
             page.AnswerCommand.Execute((Answer)(e.Key - Key.D1));

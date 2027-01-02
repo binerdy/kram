@@ -23,7 +23,7 @@ public sealed class CardDrafter(LlamaCpp llama)
     public async Task<IReadOnlyList<CardDraft>> DraftAsync(Note note, CancellationToken cancellation)
     {
         var drafts = new List<CardDraft>();
-        foreach (var piece in TextPieces.Cut(LinkMarkdown.WithoutIds(note.Text), LongestPiece))
+        foreach (var piece in TextPieces.Cut(note.Words, LongestPiece))
         {
             var answer = await llama.AskAsync<Drafts>(Task, $"{note.Name}\n\n{piece}", cancellation).ConfigureAwait(false);
             drafts.AddRange(answer.Cards.Where(card => card.Question.Length > 0 && card.Solution.Length > 0));

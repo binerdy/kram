@@ -1,0 +1,22 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:chess="using:Kram.App.Chess"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Chess.PracticeView"
+  x:DataType="chess:PracticeOffer">
+  <Border Classes="card" Margin="0,8,0,0" HorizontalAlignment="Left">
+    <StackPanel Spacing="12">
+      <TextBlock Text="{f:Text chess.practise}" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="20">
+        <RadioButton IsChecked="{Binding IsWhite}" Content="{f:Text chess.white}" />
+        <RadioButton IsChecked="{Binding IsBlack}" Content="{f:Text chess.black}" />
+      </StackPanel>
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Button Classes="primary" Command="{Binding PractiseCommand}" CommandParameter="{x:Static chess:PracticeWay.WholeLine}" Content="{f:Text chess.wholeLine}" />
+        <Button Command="{Binding PractiseCommand}" CommandParameter="{x:Static chess:PracticeWay.OneMove}" Content="{f:Text chess.oneMove}" />
+      </WrapPanel>
+      <TextBlock Classes="soft" Text="{f:Text chess.practiseHelp}" MaxWidth="440" />
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -6,7 +6,7 @@ namespace Kram.App.Remembering;
 
 public sealed record CardRow(Flashcard Card, Note Note, CardProgress? Progress, DateOnly Today)
 {
-    public string Question => this.Card.Question;
+    public string Question => ChessCard.WithoutPosition(this.Card.Question);
 
     public string Solution => this.Card.Solution;
 

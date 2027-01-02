@@ -15,6 +15,9 @@ public sealed record Note
 
     public string Text { get; init; } = string.Empty;
 
+    // What the person wrote, without the addresses of links and without chess moves. For models that only need the words.
+    public string Words => LinkMarkdown.WithoutIds(ChessNotes.WithoutGames(this.Text));
+
     public IReadOnlyList<string> Tags => HashTag.ReadAll(this.Text);
 
     public IReadOnlyList<Link> Links { get; init; } = [];

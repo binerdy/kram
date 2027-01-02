@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Kram.App.Chess;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.Core.Notes;
@@ -75,9 +76,17 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         this.List();
     }
 
-    public override void Save() => (this.Pane as NoteEditor)?.Save();
+    public override void Save()
+    {
+        (this.Pane as NoteEditor)?.Save();
+        (this.Pane as NoteReader)?.Save();
+    }
 
-    public override void Hold() => (this.Pane as NoteEditor)?.SaveIfBegun();
+    public override void Hold()
+    {
+        (this.Pane as NoteEditor)?.SaveIfBegun();
+        (this.Pane as NoteReader)?.Save();
+    }
 
     public override void Receive() => this.Refresh();
 
@@ -147,6 +156,9 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         Kind = this.Kind?.Value ?? NoteKind.Thought,
         Text = this.WantedTag.Length > 0 ? $"#{this.WantedTag} " : string.Empty,
     });
+
+    [RelayCommand]
+    private void ImportChess() => workspace.Navigator.Go(new ImportPage(workspace));
 
     [RelayCommand]
     private void Back()

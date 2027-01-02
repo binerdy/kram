@@ -24,6 +24,7 @@
             <ComboBox Grid.Column="1" ItemsSource="{Binding Tags}" SelectedItem="{Binding Tag}" AutomationProperties.Name="{f:Text note.tag}" />
           </Grid>
           <Button Classes="small primary" Command="{Binding NewThoughtCommand}" Content="{f:Text notes.newThought}" HorizontalAlignment="Stretch" HotKey="Ctrl+N" />
+          <Button Classes="small" Command="{Binding ImportChessCommand}" Content="{f:Text chess.import}" HorizontalAlignment="Stretch" />
           <Button Classes="small" Command="{Binding DecideCommand}" IsVisible="{Binding HasToDecide}" HorizontalAlignment="Stretch">
             <TextBlock Text="{Binding ToDecide}" TextAlignment="Center" />
           </Button>

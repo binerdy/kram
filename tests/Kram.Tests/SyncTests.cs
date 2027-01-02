@@ -1,4 +1,5 @@
-﻿using Kram.Core.Notes;
+﻿using Kram.Core.Chess;
+using Kram.Core.Notes;
 using Kram.Core.Remembering;
 using Kram.Core.Syncing;
 using Kram.Tests.Support;
@@ -60,6 +61,25 @@ public sealed class SyncTests : IAsyncDisposable
         await (isDeskCalling ? this.desk.SyncWithAsync(this.phone) : this.phone.SyncWithAsync(this.desk));
 
         Assert.Equal("One here. Two. Three there.", this.desk.TextOf(id));
+        this.AssertSame();
+        Assert.Empty(this.desk.Versions.All);
+    }
+
+    [Fact]
+    public async Task Notes_on_different_positions_of_one_game_come_together_and_so_do_the_tries()
+    {
+        const string Before = "```pgn\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6\n```";
+        var id = await this.ShareAsync(Before);
+        this.desk.Rewrite(id, Before.Replace("e4 ", "e4 {Mine} ", StringComparison.Ordinal));
+        this.phone.Rewrite(id, Before.Replace("Bb5 ", "Bb5 {Yours} ", StringComparison.Ordinal));
+        new MoveMemory(this.desk.Answers, this.clock).Add(Position.Start, isFound: false);
+        var there = new MoveMemory(this.phone.Answers, this.clock);
+        Assert.Equal(1, there.NeedFor(Position.Start));
+
+        await this.desk.SyncWithAsync(this.phone);
+
+        Assert.Equal("```pgn\n1. e4 {Mine} e5 2. Nf3 Nc6 3. Bb5 {Yours} a6\n```", this.phone.TextOf(id));
+        Assert.True(there.NeedFor(Position.Start) > 1);
         this.AssertSame();
         Assert.Empty(this.desk.Versions.All);
     }

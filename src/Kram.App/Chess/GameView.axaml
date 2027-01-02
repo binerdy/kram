@@ -1,0 +1,28 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:chess="using:Kram.App.Chess"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:md="using:Kram.App.Foundation.Markdown"
+  x:Class="Kram.App.Chess.GameView"
+  x:DataType="chess:GameViewer">
+  <StackPanel Spacing="12" Margin="0,8,0,0">
+    <TextBlock Classes="danger" Text="{Binding Problem}" IsVisible="{Binding !CanRead}" />
+    <StackPanel Spacing="12" IsVisible="{Binding CanRead}">
+      <chess:ChessBoard Position="{Binding Position}" LastMove="{Binding LastMove}" IsFlipped="{Binding IsFlipped}" MaxWidth="440" HorizontalAlignment="Left" AutomationProperties.Name="{f:Text chess.board}" />
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" MaxWidth="440" HorizontalAlignment="Left">
+        <Button Classes="round" Command="{Binding BackCommand}" ToolTip.Tip="{f:Text chess.back}" AutomationProperties.Name="{f:Text chess.back}"><Path Classes="icon soft" Data="{StaticResource IconBack}" /></Button>
+        <Button Classes="round" Grid.Column="1" Command="{Binding NextCommand}" ToolTip.Tip="{f:Text chess.next}" AutomationProperties.Name="{f:Text chess.next}"><Path Classes="icon soft" Data="{StaticResource IconNext}" /></Button>
+        <TextBlock Grid.Column="2" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="130" />
+        <Button Classes="small" Grid.Column="3" Command="{Binding FlipCommand}" Content="{f:Text chess.flip}" VerticalAlignment="Center" />
+      </Grid>
+      <TextBlock Text="{Binding Comment}" IsVisible="{Binding HasComment}" LineHeight="24" />
+      <Button Classes="small" Command="{Binding WriteCommand}" Content="{f:Text chess.write}" IsVisible="{Binding !IsWriting}" />
+      <StackPanel x:Name="Writing" Spacing="8" IsVisible="{Binding IsWriting}" MaxWidth="440" HorizontalAlignment="Left">
+        <TextBox x:Name="Draft" Text="{Binding Draft}" TextWrapping="Wrap" MinHeight="90" MinWidth="300" VerticalContentAlignment="Top" PlaceholderText="{f:Text chess.note}" AutomationProperties.Name="{f:Text chess.note}" />
+        <Button Classes="small primary" Command="{Binding KeepCommand}" Content="{f:Text done}" />
+      </StackPanel>
+      <md:MarkdownView x:Name="MoveList" Blocks="{Binding Moves}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

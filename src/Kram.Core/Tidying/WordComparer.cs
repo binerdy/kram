@@ -38,7 +38,7 @@ public sealed partial class WordComparer : INoteComparer
     private static Dictionary<string, double> Count(Note note)
     {
         var names = string.Join(' ', Enumerable.Repeat(note.Name, NameWeight));
-        return WordPattern().Matches($"{names} {LinkMarkdown.WithoutIds(note.Text)}".ToUpperInvariant())
+        return WordPattern().Matches($"{names} {note.Words}".ToUpperInvariant())
             .SelectMany(word => Cut(word.Value))
             .CountBy(piece => piece)
             .ToDictionary(piece => piece.Key, piece => 1 + Math.Log(piece.Value));

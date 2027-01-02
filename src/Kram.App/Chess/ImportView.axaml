@@ -1,0 +1,19 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:chess="using:Kram.App.Chess"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Chess.ImportView"
+  x:DataType="chess:ImportPage">
+  <ScrollViewer>
+    <StackPanel Margin="24,16,24,40" Spacing="14" MaxWidth="640">
+      <Button Classes="round small" Command="{Binding CancelCommand}" ToolTip.Tip="{f:Text back}" AutomationProperties.Name="{f:Text back}"><Path Classes="icon soft" Data="{StaticResource IconBack}" /></Button>
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Classes="soft" Text="{f:Text chess.importHelp}" />
+      <Button Classes="primary" Command="{Binding OpenFileCommand}" Content="{f:Text chess.file}" />
+      <TextBlock Classes="soft" Text="{f:Text chess.pasteHelp}" Margin="0,10,0,0" />
+      <TextBox Classes="mono" Text="{Binding Pasted}" PlaceholderText="1. d4 d5 2. Nc3 Nf6 3. Bf4 …" AutomationProperties.Name="{f:Text chess.pasteHelp}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" MaxHeight="360" VerticalContentAlignment="Top" />
+      <Button Command="{Binding ImportPastedCommand}" Content="{f:Text chess.importDo}" IsEnabled="{Binding HasPasted}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

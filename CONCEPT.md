@@ -42,7 +42,26 @@ A link is written down once, in the note where you made it. Kram shows it from t
 
 **Remember.** Pick a note or a topic and Kram drafts flashcards from it. You check them, then Kram reminds you to go through them. A card you know well comes back after a longer and longer time, but never stops coming back. A daily limit keeps it doable when there are thousands of cards.
 
+**Play.** Some things are learned by doing them. The first is chess: import games as PGN, and Kram shows them on a board and lets you practise them. See [Chess](#chess).
+
 **Create.** Make something out of your own notes: a mind map, timeline, paper, book, presentation or picture. Kram shows which notes it used and marks what the AI added.
+
+## Chess
+
+A chess game is part of a note. You get it from a PGN file, which almost every chess program and website can save.
+
+- **Look:** step through the game and all its variations on a board.
+- **Write:** add a note to any position. It is saved inside the game, so other chess programs show it too.
+- **Practise:** choose a side and answer by moving the piece.
+  - *Whole line*: Kram plays the other side and picks one of the known replies each time. You have to recognise the variation and play it to the end.
+  - *Single moves*: ten positions from anywhere in the games, one move each.
+
+Kram remembers every position on its own. What you get wrong comes up more often, and so do the lines that lead there. It also becomes a flashcard, so the daily reminder brings it back. What you find at once comes back later and later.
+
+- Only the first try counts. A hint counts as a miss.
+- If several moves are written down as good, each of them is right. Moves marked as mistakes are never asked for.
+- A topic practises all games beneath it together. The same position counts once, whatever order of moves led there.
+- Right is what the games say. Kram does not judge moves by itself.
 
 ## Instead of one big graph
 
@@ -157,6 +176,8 @@ The full circle of write, link and remember. All five points are built, for Wind
 ## Later
 
 - A note in two languages: one idea with an English and a German side and a switch between them. You write the translation, or check a draft from the AI. Flashcards can ask in one language and answer in the other.
+- Stockfish on the computer, to check whether the move in a game really is the best one
+- More to play with than chess
 - Mind map and timeline
 - Papers, books and presentations
 - Pictures

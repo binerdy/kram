@@ -37,7 +37,7 @@ public sealed class MeaningComparer(LlamaCpp llama, SealedFolder folder) : INote
 
     private static string TextOf(Note note)
     {
-        var text = $"{note.Name}\n\n{LinkMarkdown.WithoutIds(note.Text)}";
+        var text = $"{note.Name}\n\n{note.Words}";
         return text[..Math.Min(text.Length, LongestText)];
     }
 

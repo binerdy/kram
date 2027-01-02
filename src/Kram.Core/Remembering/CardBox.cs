@@ -48,8 +48,8 @@ public sealed class CardBox
 
     public IReadOnlyList<Flashcard> Of(string noteId) => [.. this.cards.Values.Where(card => card.NoteId == noteId).OrderBy(card => card.Checked).ThenBy(card => card.Id, StringComparer.Ordinal)];
 
-    public Flashcard Add(string noteId, CardDraft draft) =>
-        this.Keep(new Flashcard(ReadableId.Create("card", "card", this.cards.ContainsKey), noteId, draft.Question.Trim(), draft.Solution.Trim(), this.time.GetUtcNow()));
+    public Flashcard Add(string noteId, CardDraft draft, string? id = null) =>
+        this.Keep(new Flashcard(id ?? ReadableId.Create("card", "card", this.cards.ContainsKey), noteId, draft.Question.Trim(), draft.Solution.Trim(), this.time.GetUtcNow()));
 
     public Flashcard Change(Flashcard card, CardDraft draft) =>
         this.Keep(card with { Question = draft.Question.Trim(), Solution = draft.Solution.Trim(), Checked = this.time.GetUtcNow() });

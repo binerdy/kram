@@ -15,6 +15,7 @@ Same technology and same rules as Hinkelstein. Code is written for people to rea
 - Notes are Markdown, encrypted on the disk and decrypted only in memory
 - Markdown is read by a small reader of our own, because notes need only a small part of it
 - DiffPlex compares two versions of a note. Putting them together is our own code, because its three-way merge loses changes that overlap.
+- Chess has small rules and a PGN reader of our own. The .NET libraries we found skip variations and comments, or are no longer maintained. Stockfish knows the rules but reads no PGN and adds about 80 MB per device. `ChessTests` compares the rules with published numbers.
 - The phone reads codes with CameraX and ZXing.Net, the computer draws them with QRCoder
 - No special work for quantum computers, except for the signature of updates, which comes from Hinkelstein
 - Velopack installs and updates Kram on Windows
@@ -36,7 +37,7 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
   -------------------------------------------
        Notes   Links   Models   Opening           what Kram is made of
   -------------------------------------------
-                 Foundation                       knows nothing about Kram
+            Chess   Foundation                       knows nothing about Kram
 ```
 
 - `Kram.Core`: everything without a user interface
@@ -52,6 +53,13 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 - `SyncTests` lets three devices change, delete and sync in random order until all have the same.
 
 - Both devices must speak the same version of the protocol (`SyncConversation`). It goes up whenever a note can hold something that an older Kram would lose.
+
+## Chess
+
+- A game is a `pgn` block in the text of a note. `Pgn.Annotate` changes only the one comment, so everything else stays as the file had it, and two devices can write at different positions.
+- `Theory` puts several games together by position, not by order of moves.
+- The id of a position is made from the position itself. So its flashcard and all tries on every device share one history, `MoveMemory`. It uses the same `answers` and the same `Schedule` as other cards.
+- `ChessPractice` draws replies and positions by chance, weighted by `MoveMemory.NeedFor`.
 
 ## Exporting
 

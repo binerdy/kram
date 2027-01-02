@@ -27,17 +27,19 @@ public sealed class Notebook
     // A new note gets its id here, from the name it has now.
     public Note Save(Note note)
     {
-        var now = this.time.GetUtcNow();
-        var isNew = note.Id.Length == 0;
-        var saved = note with
-        {
-            Id = isNew ? ReadableId.Create(note.Name, "note", this.notes.ContainsKey) : note.Id,
-            Created = isNew ? now : note.Created,
-            Changed = now,
-        };
-        this.Keep(saved);
-        this.Changed?.Invoke(this, EventArgs.Empty);
+        var saved = this.Write(note);
+        this.Announce();
         return saved;
+    }
+
+    public void SaveAll(IEnumerable<Note> many)
+    {
+        foreach (var note in many)
+        {
+            this.Write(note);
+        }
+
+        this.Announce();
     }
 
     public void Delete(string id)
@@ -78,6 +80,20 @@ public sealed class Notebook
     {
         var emptied = note with { Text = LinkMarkdown.Redirect(note.Text, from, to), Links = [] };
         return note.Links.Aggregate(emptied, (changed, link) => changed.LinkTo(link.To == from ? link with { To = to } : link));
+    }
+
+    private Note Write(Note note)
+    {
+        var now = this.time.GetUtcNow();
+        var isNew = note.Id.Length == 0;
+        var saved = note with
+        {
+            Id = isNew ? ReadableId.Create(note.Name, "note", this.notes.ContainsKey) : note.Id,
+            Created = isNew ? now : note.Created,
+            Changed = now,
+        };
+        this.Keep(saved);
+        return saved;
     }
 
     private void Keep(Note note)

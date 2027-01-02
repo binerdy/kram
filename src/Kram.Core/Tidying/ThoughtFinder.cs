@@ -18,7 +18,7 @@ public sealed class ThoughtFinder(LlamaCpp llama)
     public async Task<IReadOnlyList<FoundThought>> FindAsync(Note note, CancellationToken cancellation)
     {
         var found = new List<FoundThought>();
-        var text = LinkMarkdown.WithoutIds(note.Text);
+        var text = note.Words;
         foreach (var piece in TextPieces.Cut(text, LongestPiece))
         {
             var answer = await llama.AskAsync<Answer>(Task, piece, cancellation).ConfigureAwait(false);

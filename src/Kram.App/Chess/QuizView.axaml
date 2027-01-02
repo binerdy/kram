@@ -1,0 +1,39 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:chess="using:Kram.App.Chess"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Chess.QuizView"
+  x:DataType="chess:QuizPage">
+  <Grid RowDefinitions="Auto,*" Margin="16" MaxWidth="720">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+      <Button Classes="small" Command="{Binding StopCommand}" Content="{f:Text study.stop}" />
+      <ProgressBar Grid.Column="1" Value="{Binding Progress, Mode=OneWay}" Maximum="1" VerticalAlignment="Center" IsVisible="{Binding !IsLine}" />
+    </Grid>
+
+    <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="16" IsVisible="{Binding IsDone}">
+      <TextBlock Classes="title" Text="{Binding Result}" TextAlignment="Center" />
+      <TextBlock Text="{Binding Missed}" TextAlignment="Center" LineHeight="24" />
+      <TextBlock Classes="soft" Text="{Binding Known}" TextAlignment="Center" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+        <Button Classes="primary" Command="{Binding BeginCommand}" Content="{Binding More}" />
+        <Button Command="{Binding StopCommand}" Content="{f:Text done}" />
+      </StackPanel>
+    </StackPanel>
+
+    <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12" Margin="0,14,0,0" IsVisible="{Binding !IsDone}">
+      <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+      <chess:ChessBoard Grid.Row="1" Position="{Binding Position}" LastMove="{Binding LastMove}" IsFlipped="{Binding IsFlipped}" Hint="{Binding Hint}" CanMove="{Binding IsAsking}" Play="{Binding PlayCommand}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{f:Text chess.board}" />
+      <ScrollViewer Grid.Row="2" MaxHeight="130" IsVisible="{Binding Comment, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding Comment}" LineHeight="23" />
+      </ScrollViewer>
+      <Panel Grid.Row="3" MinHeight="44">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding IsAsking}">
+          <Button Command="{Binding GiveHintCommand}" Content="{f:Text chess.hint}" />
+          <Button Command="{Binding GiveAnswerCommand}" Content="{f:Text chess.show}" />
+        </StackPanel>
+        <Button Classes="primary" Command="{Binding ContinueCommand}" Content="{f:Text chess.continue}" HotKey="Enter" HorizontalAlignment="Center" IsVisible="{Binding CanContinue}" />
+      </Panel>
+    </Grid>
+  </Grid>
+</UserControl>

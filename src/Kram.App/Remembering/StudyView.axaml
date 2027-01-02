@@ -2,6 +2,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:cards="using:Kram.App.Remembering"
+  xmlns:chess="using:Kram.App.Chess"
   xmlns:core="using:Kram.Core.Remembering"
   xmlns:f="using:Kram.App.Foundation"
   xmlns:md="using:Kram.App.Foundation.Markdown"
@@ -35,6 +36,8 @@
           <StackPanel Spacing="18">
             <Button Classes="quiet small" Padding="0" Command="{Binding OpenNoteCommand}" Content="{Binding NoteName}" HorizontalAlignment="Left" ToolTip.Tip="{f:Text study.openNote}" />
             <md:MarkdownView Blocks="{Binding Question}" />
+            <chess:ChessBoard Position="{Binding Position}" IsFlipped="{Binding IsFlipped}" CanMove="{Binding CanTurn}" Play="{Binding PlayCommand}" IsVisible="{Binding Board, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="400" HorizontalAlignment="Center" AutomationProperties.Name="{f:Text chess.board}" />
+            <TextBlock Text="{Binding Verdict}" FontWeight="SemiBold" IsVisible="{Binding HasVerdict}" />
             <Border Height="1" Background="{DynamicResource Line}" IsVisible="{Binding IsTurned}" />
             <md:MarkdownView Blocks="{Binding Solution}" IsVisible="{Binding IsTurned}" />
           </StackPanel>
@@ -42,6 +45,7 @@
       </ScrollViewer>
       <Panel Grid.Row="1">
         <Button Classes="primary" Command="{Binding TurnCommand}" Content="{f:Text study.turn}" HorizontalAlignment="Center" IsVisible="{Binding CanTurn}" />
+        <Button Classes="primary" Command="{Binding GoOnCommand}" Content="{f:Text chess.continue}" HotKey="Enter" HorizontalAlignment="Center" IsVisible="{Binding CanGoOn}" />
         <UniformGrid Classes="answers" ColumnSpacing="8" RowSpacing="8" IsVisible="{Binding CanAnswer}">
           <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.NotKnown}" Content="{f:Text answer.NotKnown}" HorizontalAlignment="Stretch" ToolTip.Tip="1" />
           <Button Command="{Binding AnswerCommand}" CommandParameter="{x:Static core:Answer.Hard}" Content="{f:Text answer.Hard}" HorizontalAlignment="Stretch" ToolTip.Tip="2" />

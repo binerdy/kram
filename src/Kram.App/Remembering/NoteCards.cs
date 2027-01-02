@@ -101,7 +101,7 @@ public sealed partial class NoteCards : ObservableObject
     {
         if (this.Drafts.All(draft => draft.Known?.Id != row.Card.Id))
         {
-            this.Drafts.Insert(0, new DraftRow(new CardDraft(row.Question, row.Solution), row.Card));
+            this.Drafts.Insert(0, new DraftRow(new CardDraft(row.Card.Question, row.Card.Solution), row.Card));
         }
     }
 

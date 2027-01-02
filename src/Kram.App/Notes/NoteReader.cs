@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Kram.App.Chess;
 using Kram.App.Foundation;
 using Kram.App.Foundation.Markdown;
 using Kram.App.Frame;
@@ -37,6 +38,13 @@ public sealed partial class NoteReader : ObservableObject
     public partial Note Note { get; private set; }
 
     [ObservableProperty]
+    public partial IReadOnlyList<GameViewer> Games { get; private set; } = [];
+
+    // Null if neither this note nor one beneath it has a game.
+    [ObservableProperty]
+    public partial PracticeOffer? Practice { get; private set; }
+
+    [ObservableProperty]
     public partial NoteMap Map { get; private set; }
 
     [ObservableProperty]
@@ -63,7 +71,7 @@ public sealed partial class NoteReader : ObservableObject
 
     public string FormerNames => this.Note.FormerNames.Count > 0 ? Texts.Format("note.formerNames", string.Join(", ", this.Note.FormerNames)) : string.Empty;
 
-    public IReadOnlyList<Block> Blocks => LinkWords.Resolve(MarkdownReader.Read(this.Note.Text), this.Workspace.Open.Notebook);
+    public IReadOnlyList<Block> Blocks => LinkWords.Resolve(MarkdownReader.Read(ChessNotes.WithoutGames(this.Note.Text)), this.Workspace.Open.Notebook);
 
     public bool IsToDecide => this.Workspace.Open.ToDecide.Any(version => version.NoteId == this.Note.Id);
 
@@ -91,6 +99,14 @@ public sealed partial class NoteReader : ObservableObject
         this.Form = null;
     }
 
+    public void Save()
+    {
+        foreach (var game in this.Games)
+        {
+            game.Keep();
+        }
+    }
+
     // The note, its links or its cards may have changed on another device. What the person is doing here stays.
     public void Renew(Note note)
     {
@@ -113,6 +129,27 @@ public sealed partial class NoteReader : ObservableObject
         Side.ComesFrom or Side.LearnedHere => kind == LinkKind.ComesFrom,
         _ => kind == LinkKind.Related,
     };
+
+    // A board stays where the person left it, whatever else changes in the note.
+    partial void OnNoteChanged(Note value)
+    {
+        var texts = ChessNotes.GamesIn(value.Text);
+        this.Games = [.. texts.Select((text, index) => index < this.Games.Count ? this.Renew(this.Games[index], text) : this.View(text))];
+    }
+
+    private GameViewer View(string game) => new(game, (before, after) => this.Keep(this.Note with { Text = this.Note.Text.Replace(before, after, StringComparison.Ordinal) }));
+
+    private GameViewer Renew(GameViewer known, string text)
+    {
+        if (known.Text == text)
+        {
+            return known;
+        }
+
+        var viewer = this.View(text);
+        viewer.GoTo(known);
+        return viewer;
+    }
 
     [RelayCommand]
     private void Open(string id) => this.Page.Show(id);
@@ -243,7 +280,34 @@ public sealed partial class NoteReader : ObservableObject
         this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
     }
 
-    private void Draw() => this.Map = NoteMap.Draw(this.Name, this.Workspace.Open.Web.Around(this.Note.Id));
+    private void Draw()
+    {
+        this.Map = NoteMap.Draw(this.Name, this.Workspace.Open.Web.Around(this.Note.Id));
+        var hasGames = this.NotesToPractise().Any(note => ChessNotes.GamesIn(note.Text).Count > 0);
+        if (hasGames != (this.Practice is not null))
+        {
+            this.Practice = hasGames ? this.OfferPractice() : null;
+        }
+    }
+
+    private PracticeOffer OfferPractice()
+    {
+        var offer = new PracticeOffer(this.Workspace, () => this.NotesToPractise().SelectMany(ChessNotes.ReadGames));
+        offer.PropertyChanged += (_, _) => this.TurnBoards(offer.IsBlack);
+        this.TurnBoards(offer.IsBlack);
+        return offer;
+    }
+
+    private void TurnBoards(bool isFlipped)
+    {
+        foreach (var game in this.Games)
+        {
+            game.IsFlipped = isFlipped;
+        }
+    }
+
+    private IEnumerable<Note> NotesToPractise() =>
+        this.Workspace.Open.Web.Beneath(this.Note.Id).Prepend(this.Note.Id).Distinct().Select(this.Workspace.Open.Notebook.Find).OfType<Note>();
 
     private async Task LookForCloseNotesAsync()
     {

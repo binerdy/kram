@@ -17,7 +17,7 @@ public sealed record NoteItem(Note Note)
         get
         {
             var source = this.Note.Source.IsEmpty ? LinkMarkdown.WithoutIds(string.Join(" · ", SourceLine.ReadAll(this.Note.Text))) : this.Note.Source.ToString();
-            var text = new[] { this.Note.Description, source }.FirstOrDefault(known => known.Length > 0) ?? MarkdownReader.ReadPlain(this.Note.Text);
+            var text = new[] { this.Note.Description, source }.FirstOrDefault(known => known.Length > 0) ?? MarkdownReader.ReadPlain(ChessNotes.WithoutGames(this.Note.Text));
             return text[..Math.Min(text.Length, LongestExcerpt)];
         }
     }

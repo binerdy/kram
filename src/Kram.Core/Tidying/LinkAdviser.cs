@@ -29,8 +29,8 @@ public sealed class LinkAdviser(LlamaCpp llama)
             return [];
         }
 
-        var list = string.Join('\n', candidates.Select((candidate, index) => $"{index + 1}. {candidate.Name}: {Shorten(candidate.Text, LongestExcerpt)}"));
-        var answer = await llama.AskAsync<Answer>(Task, $"The note:\n{note.Name}\n{Shorten(note.Text, LongestText)}\n\nOther notes:\n{list}", cancellation).ConfigureAwait(false);
+        var list = string.Join('\n', candidates.Select((candidate, index) => $"{index + 1}. {candidate.Name}: {Shorten(candidate.Words, LongestExcerpt)}"));
+        var answer = await llama.AskAsync<Answer>(Task, $"The note:\n{note.Name}\n{Shorten(note.Words, LongestText)}\n\nOther notes:\n{list}", cancellation).ConfigureAwait(false);
         return [.. answer.Links
             .Where(link => link.Number >= 1 && link.Number <= candidates.Count)
             .DistinctBy(link => link.Number)
