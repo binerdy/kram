@@ -15,10 +15,9 @@ Two movements run through everything:
 
 ## What Kram does
 
-**Write.** Add, edit, delete and find notes, on the desktop and on the phone, by typing or speaking. There are two kinds:
+**Write.** Add, edit, delete and find notes, on the desktop and on the phone, by typing or speaking. A note is one thing you learned, in your own words, or the summary of a whole book or film.
 
-- **Thought:** one thing you learned, in your own words.
-- **Source:** a book, a film, a course, with its details and your summary. It can be as long as you like.
+Where it comes from is an ordinary line in the note: `Source: book, Introduction to Logic, Irving Copi, 1953`. If the book has its own note, write `Source: @` and pick it. Then everything you learned there is listed at the book.
 
 **Link.** A link says how two notes belong together:
 
@@ -94,7 +93,7 @@ When *Formal fallacies* becomes *Errors of form*:
 - Where a link still uses the former name, Kram shows **Formal fallacies (Errors of form)**. Your own wording stays as you wrote it.
 - The former name is free again for another note.
 
-You never type an ID: write `[[`, pick the note, and Kram fills in the rest.
+You never type an ID: write `@` and the beginning of a name, pick the note, and Kram fills in the rest. `[[` works too.
 
 ## Opening and closing
 

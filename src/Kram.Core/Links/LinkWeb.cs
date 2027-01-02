@@ -75,12 +75,14 @@ public sealed class LinkWeb
             }
         }
 
+        var sources = SourceLine.ReadAll(note.Text).SelectMany(LinkMarkdown.MentionedIn).ToHashSet();
         foreach (var id in LinkMarkdown.MentionedIn(note.Text).Where(id => id != note.Id && note.Links.All(link => link.To != id)))
         {
             if (this.notes.TryGetValue(id, out var other))
             {
-                yield return (note.Id, new Neighbour(other, Side.Related, string.Empty, null));
-                yield return (other.Id, new Neighbour(note, Side.Related, string.Empty, null));
+                var (here, there) = SidesOf(sources.Contains(id) ? LinkKind.ComesFrom : LinkKind.Related);
+                yield return (note.Id, new Neighbour(other, here, string.Empty, null));
+                yield return (other.Id, new Neighbour(note, there, string.Empty, null));
             }
         }
     }

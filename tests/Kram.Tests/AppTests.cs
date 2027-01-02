@@ -95,10 +95,26 @@ public sealed class AppTests : IDisposable
         var text = window.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "TextArea");
         text.Focus();
         text.CaretIndex = text.Text!.Length;
-        window.KeyTextInput(" See [[arg");
+        window.KeyTextInput(" See @arg");
         Picture("09-write");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         Assert.Contains("See [Argument](argument-", text.Text, StringComparison.Ordinal);
+
+        var count = workspace.Open.Notebook.All.Count;
+        window.KeyTextInput(" @Nobody");
+        Assert.True(((NoteEditor)((NotesPage)workspace.Navigator.Current).Pane!).Picker.IsOpen);
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.EndsWith($" @Nobody{Environment.NewLine}", text.Text, StringComparison.Ordinal);
+        Assert.Equal(count, workspace.Open.Notebook.All.Count);
+
+        window.KeyTextInput("@arg");
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        window.KeyTextInput("u");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.EndsWith($"{Environment.NewLine}@argu{Environment.NewLine}", text.Text, StringComparison.Ordinal);
+
+        window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+        Assert.False(((NoteEditor)((NotesPage)workspace.Navigator.Current).Pane!).Picker.IsOpen);
 
         workspace.Navigator.Start(new OverviewPage(workspace));
         Picture("10-fields");
@@ -183,7 +199,7 @@ public sealed class AppTests : IDisposable
         Picture("06-link");
         page.Edit(herring);
         Picture("07-write");
-        page.NewSourceCommand.Execute(null);
+        page.Edit(new Note { Name = "Syllogism", Text = $"Source: {LinkMarkdown.Print("Introduction to Logic", workspace.Open.Notebook.All.Single(note => note.Name == "Introduction to Logic").Id)}, chapter 5\n\nTwo claims from which a third one follows." });
         Picture("08-write-source");
 
         workspace.Navigator.Start(new OverviewPage(workspace));

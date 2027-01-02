@@ -10,6 +10,8 @@ namespace Kram.App.Notes;
 
 public sealed partial class NoteEditorView : UserControl
 {
+    private bool isTyping;
+
     public NoteEditorView()
     {
         this.InitializeComponent();
@@ -33,9 +35,19 @@ public sealed partial class NoteEditorView : UserControl
 
     private void FollowCaret(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == TextBox.CaretIndexProperty || e.Property == TextBox.TextProperty)
+        if (e.Property == TextBox.TextProperty)
         {
-            this.Editor?.Picker.Follow(this.TextArea.Text ?? string.Empty, this.TextArea.CaretIndex, this.Editor.Id);
+            this.isTyping = this.TextArea.IsFocused;
+        }
+        else if (e.Property == TextBox.CaretIndexProperty && this.Editor is { } editor)
+        {
+            // Walking through a text with the arrow keys must not open the picker, as it would take the keys.
+            if (this.isTyping || editor.Picker.IsOpen)
+            {
+                editor.Picker.Follow(this.TextArea.Text ?? string.Empty, this.TextArea.CaretIndex, editor.Id);
+            }
+
+            this.isTyping = false;
         }
     }
 
@@ -54,11 +66,11 @@ public sealed partial class NoteEditorView : UserControl
             case Key.Up:
                 editor.Picker.Move(-1);
                 break;
-            case Key.Enter or Key.Tab:
+            case Key.Enter or Key.Tab when editor.Picker.Chosen is not null:
                 this.InsertLink();
                 break;
             case Key.Escape:
-                editor.Picker.Close();
+                editor.Picker.Dismiss();
                 break;
             default:
                 return;

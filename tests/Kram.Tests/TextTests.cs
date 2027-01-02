@@ -88,6 +88,84 @@ public sealed partial class TextTests
         Assert.False(picker.IsOpen);
     }
 
+    [Theory]
+    [InlineData("@red", true)]
+    [InlineData("See @red her", true)]
+    [InlineData("(@red", true)]
+    [InlineData("See me@red", false)]
+    [InlineData("https://example.com/@red", false)]
+    [InlineData("See @ red", false)]
+    [InlineData("See @red\nher", false)]
+    [InlineData("See @[Red herring](red.md) red", false)]
+    public void An_at_sign_offers_notes_unless_it_belongs_to_an_address(string text, bool isOpen)
+    {
+        using var disk = new TestDisk();
+        var notebook = disk.OpenNotebook();
+        var herring = notebook.Save(new Note { Name = "Red herring" });
+        var picker = new LinkPicker(notebook);
+
+        picker.Follow(text, text.Length, string.Empty);
+
+        Assert.Equal(isOpen, picker.IsOpen);
+        if (isOpen)
+        {
+            Assert.Equal($"{text[..text.IndexOf('@', StringComparison.Ordinal)]}[Red herring]({herring.Id}.md)", picker.Insert(text).Text);
+        }
+    }
+
+    [Fact]
+    public void After_an_at_sign_a_new_note_is_offered_but_never_chosen_by_itself()
+    {
+        using var disk = new TestDisk();
+        var picker = new LinkPicker(disk.OpenNotebook());
+
+        picker.Follow("@Straw man", 10, string.Empty);
+        Assert.Null(picker.Chosen);
+        picker.Move(1);
+        Assert.Equal("New note “Straw man”", picker.Chosen?.Name);
+
+        picker.Follow("@Straw man, they said", 21, string.Empty);
+        Assert.False(picker.IsOpen);
+    }
+
+    [Theory]
+    [InlineData("Source: book, Logic, Copi, 1953", "book, Logic, Copi, 1953")]
+    [InlineData("A thought.\r\n  quelle:  Buch \r\nMore.", "Buch")]
+    [InlineData("Source: one\nSources: two", "one|two")]
+    [InlineData("The source: nobody knows.\nSource:\nOpen source: yes", "")]
+    public void A_line_of_its_own_tells_the_source(string text, string expected) =>
+        Assert.Equal(expected, string.Join('|', SourceLine.ReadAll(text)));
+
+    [Fact]
+    public void A_book_that_has_no_note_yet_is_chosen_at_once_in_the_line_of_the_source()
+    {
+        using var disk = new TestDisk();
+        var notebook = disk.OpenNotebook();
+        var picker = new LinkPicker(notebook);
+
+        picker.Follow("Text\nSource: @Logic", 19, string.Empty);
+        picker.Insert("Text\nSource: @Logic");
+
+        Assert.Equal("Logic", Assert.Single(notebook.All).Name);
+    }
+
+    [Fact]
+    public void A_dismissed_picker_stays_closed_until_the_next_sign()
+    {
+        using var disk = new TestDisk();
+        var notebook = disk.OpenNotebook();
+        notebook.Save(new Note { Name = "Red herring" });
+        var picker = new LinkPicker(notebook);
+
+        picker.Follow("@r", 2, string.Empty);
+        picker.Dismiss();
+        picker.Follow("@re", 3, string.Empty);
+        Assert.False(picker.IsOpen);
+
+        picker.Follow("@re @r", 6, string.Empty);
+        Assert.True(picker.IsOpen);
+    }
+
     [Fact]
     public void A_link_to_a_note_that_does_not_exist_yet_creates_it()
     {

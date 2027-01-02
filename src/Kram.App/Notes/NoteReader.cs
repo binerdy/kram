@@ -227,7 +227,7 @@ public sealed partial class NoteReader : ObservableObject
     {
         Name = thought.Name,
         Text = $"> {thought.Passage.ReplaceLineEndings(" ")}\n\n",
-        Links = [new Link(this.Note.Source is null ? LinkKind.Related : LinkKind.ComesFrom, this.Note.Id, this.Note.Name)],
+        Links = [new Link(this.Note.Source is not null || SourceLine.ReadAll(this.Note.Text).Any() ? LinkKind.ComesFrom : LinkKind.Related, this.Note.Id, this.Note.Name)],
     });
 
     private void Keep(Note changed)

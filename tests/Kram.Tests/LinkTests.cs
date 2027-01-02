@@ -23,6 +23,15 @@ public sealed class LinkTests
     }
 
     [Fact]
+    public void A_note_named_as_the_source_lists_everything_learned_there()
+    {
+        var web = new LinkWeb([new Note { Id = "book", Name = "Book" }, new Note { Id = "thought", Name = "Thought", Text = "Source: [Book](book.md), page 12\n\nSee [the book](book.md)." }]);
+
+        Assert.Equal([("Book", Side.ComesFrom, string.Empty)], web.Around("thought").Select(Describe));
+        Assert.Equal([("Thought", Side.LearnedHere, string.Empty)], web.Around("book").Select(Describe));
+    }
+
+    [Fact]
     public void Part_of_links_alone_make_topics_and_fields()
     {
         Assert.Equal(["Fallacies", "Logic"], Web.Topics.Select(note => note.Name));

@@ -1,17 +1,21 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Buffers;
+using System.Text.RegularExpressions;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Kram.App.Foundation;
 using Kram.Core.Notes;
 
 namespace Kram.App.Notes;
 
-// Appears while writing: after "[[" it offers notes, and the chosen one becomes a link in the text.
+// Appears while writing: after "@" or "[[" it offers notes, and the chosen one becomes a link in the text.
 public sealed partial class LinkPicker(Notebook notebook) : ObservableObject
 {
-    private const string Start = "[[";
     private const int MostChoices = 7;
+
+    private static readonly SearchValues<char> EndsOfSentences = SearchValues.Create(".,;:!?");
 
     private int start;
     private int end;
+    private int dismissed = -1;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOpen))]
@@ -25,20 +29,30 @@ public sealed partial class LinkPicker(Notebook notebook) : ObservableObject
     public void Follow(string text, int caret, string ownId)
     {
         this.end = Math.Clamp(caret, 0, text.Length);
-        this.start = text.LastIndexOf(Start, Math.Max(0, this.end - 1), StringComparison.Ordinal);
-        var typed = this.start >= 0 && this.start + Start.Length <= this.end ? text[(this.start + Start.Length)..this.end] : null;
-        if (typed is null || typed.AsSpan().ContainsAny("[]\n"))
+        var wish = WishPattern().Match(text, 0, this.end);
+        this.start = wish.Success ? wish.Index : -1;
+        if (this.start != this.dismissed)
+        {
+            this.dismissed = -1;
+        }
+
+        if (!wish.Success || this.start == this.dismissed)
         {
             this.Close();
             return;
         }
 
+        var typed = wish.Groups["name"].Value;
+        var isSurelyALink = wish.Groups["sign"].Value == "[[" || SourceLine.IsAt(text, this.start);
         var found = NoteSearch.Find(notebook.All, typed).Where(note => note.Id != ownId).Take(MostChoices).Select(note => new Option<Note>(new NoteItem(note).Name, note)).ToList();
         var name = typed.Trim();
-        this.Choices = name.Length > 0 && found.TrueForAll(choice => !choice.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+        var canBeNew = name.Length > 0 && (isSurelyALink || !name.AsSpan().ContainsAny(EndsOfSentences));
+        this.Choices = canBeNew && found.TrueForAll(choice => !choice.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
             ? [.. found, new Option<Note>(Texts.Format("link.create", name), new Note { Name = name })]
             : found;
-        this.Chosen = this.Choices.Count > 0 ? this.Choices[0] : null;
+
+        // An "@" may be just text, and then Enter at the end of the line must not create a note.
+        this.Chosen = (found.Count > 0 || isSurelyALink) && this.Choices.Count > 0 ? this.Choices[0] : null;
     }
 
     public void Move(int steps)
@@ -59,9 +73,20 @@ public sealed partial class LinkPicker(Notebook notebook) : ObservableObject
         return (changed, caret);
     }
 
+    // Stays closed while the person goes on writing at the same place.
+    public void Dismiss()
+    {
+        this.dismissed = this.start;
+        this.Close();
+    }
+
     public void Close()
     {
         this.Choices = [];
         this.Chosen = null;
     }
+
+    // The nearest sign before the caret. An "@" within a mail or web address is none.
+    [GeneratedRegex(@"(?:(?<sign>\[\[)|(?<![\p{L}\p{N}._%+/-])(?<sign>@)(?!\s))(?<name>[^\[\]\n]*?)$", RegexOptions.RightToLeft)]
+    private static partial Regex WishPattern();
 }

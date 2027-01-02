@@ -110,9 +110,6 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     private void NewThought() => this.Edit(new Note { Name = this.IsEmpty ? this.Search.Trim() : string.Empty });
 
     [RelayCommand]
-    private void NewSource() => this.Edit(new Note { Name = this.IsEmpty ? this.Search.Trim() : string.Empty, Source = new SourceDetails() });
-
-    [RelayCommand]
     private void Back()
     {
         this.Save();

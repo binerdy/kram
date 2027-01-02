@@ -19,10 +19,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
           <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="{f:Text notes.search}" AutomationProperties.Name="{f:Text notes.search}" />
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Classes="small primary" Command="{Binding NewThoughtCommand}" Content="{f:Text notes.newThought}" HorizontalAlignment="Stretch" HotKey="Ctrl+N" />
-            <Button Classes="small" Grid.Column="1" Command="{Binding NewSourceCommand}" Content="{f:Text notes.newSource}" ToolTip.Tip="{f:Text notes.newSourceHelp}" HorizontalAlignment="Stretch" />
-          </Grid>
+          <Button Classes="small primary" Command="{Binding NewThoughtCommand}" Content="{f:Text notes.newThought}" HorizontalAlignment="Stretch" HotKey="Ctrl+N" />
           <Button Classes="small" Command="{Binding DecideCommand}" IsVisible="{Binding HasToDecide}" HorizontalAlignment="Stretch">
             <TextBlock Text="{Binding ToDecide}" TextAlignment="Center" />
           </Button>
