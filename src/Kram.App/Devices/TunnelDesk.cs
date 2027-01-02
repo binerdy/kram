@@ -26,7 +26,7 @@ public sealed partial class TunnelDesk(Workspace workspace, HttpClient http) : O
 
     public string Status => this.Installed is null ? Texts.Get("tunnel.missing") : Texts.Format("tunnel.installed", this.Installed);
 
-    public string NextStep => this.Installed is null ? Texts.Format("tunnel.install", TunnelRelease.BuiltIn?.Megabytes) : Texts.Get("tunnel.look");
+    public string NextStep => this.Installed is null ? Texts.Format("tunnel.install", TunnelRelease.BuiltIn?.Megabytes) : Texts.Get("update.check");
 
     public static async Task<bool> TryAsync(Func<Task> work)
     {

@@ -60,16 +60,12 @@
 
       <TextBlock Classes="heading" Text="{f:Text settings.look}" />
       <Border Classes="card">
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-          <StackPanel Classes="form" Spacing="8">
-            <TextBlock Text="{f:Text settings.language}" />
-            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{f:Text settings.language}" />
-          </StackPanel>
-          <StackPanel Classes="form" Spacing="8" Grid.Column="1">
-            <TextBlock Text="{f:Text settings.theme}" />
-            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="{f:Text settings.theme}" />
-          </StackPanel>
-        </Grid>
+        <StackPanel Classes="form" Spacing="8">
+          <TextBlock Text="{f:Text settings.theme}" />
+          <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="{f:Text settings.theme}" />
+          <TextBlock Text="{f:Text settings.language}" />
+          <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{f:Text settings.language}" />
+        </StackPanel>
       </Border>
 
       <TextBlock Classes="heading" Text="{f:Text settings.files}" />

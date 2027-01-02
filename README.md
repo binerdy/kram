@@ -14,8 +14,8 @@ Take the file for your device from the [releases](https://github.com/binerdy/kra
 
 ## Sync
 
-1. On the computer: **Devices**, **Show a code**.
-2. On the phone: **Devices**, **Scan a code**. Confirm on the computer.
+1. On the computer: **Devices**, **Show code**.
+2. On the phone: **Devices**, **Scan code**. Confirm on the computer.
 
 - In the same network, both stay the same by themselves while Kram is open on both.
 - On the way: **Sync now** on both, and scan the code. The computer needs [cloudflared](https://github.com/cloudflare/cloudflared) for this; Kram offers to install it. Cloudflare passes on only encrypted data.

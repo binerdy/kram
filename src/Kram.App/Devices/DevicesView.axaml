@@ -45,8 +45,8 @@
       <TextBlock Classes="heading" Text="{f:Text tunnel.title}" IsVisible="{Binding CanUseTunnels}" />
       <Border Classes="card" IsVisible="{Binding CanUseTunnels}">
         <StackPanel Spacing="10">
-          <TextBlock Text="{Binding Tunnels.Status}" />
           <TextBlock Classes="soft" Text="{f:Text tunnel.help}" />
+          <TextBlock Text="{Binding Tunnels.Status}" />
           <Button Command="{Binding Tunnels.InstallCommand}" Content="{Binding Tunnels.NextStep}" />
         </StackPanel>
       </Border>
