@@ -1,0 +1,17 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:chess="using:Kram.App.Chess"
+  x:Class="Kram.App.Chess.NoteGamesView"
+  x:DataType="chess:NoteGames">
+  <StackPanel Spacing="8">
+    <ContentControl Content="{Binding Practice}" IsVisible="{Binding Practice, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ContentControl.ContentTemplate><DataTemplate x:DataType="chess:PracticeOffer"><chess:PracticeView /></DataTemplate></ContentControl.ContentTemplate>
+    </ContentControl>
+    <ItemsControl ItemsSource="{Binding Games}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="chess:GameViewer"><chess:GameView /></DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

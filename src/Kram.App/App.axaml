@@ -1,7 +1,6 @@
 <Application
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:chess="using:Kram.App.Chess"
   xmlns:devices="using:Kram.App.Devices"
   xmlns:notes="using:Kram.App.Notes"
   xmlns:opening="using:Kram.App.Opening"
@@ -41,8 +40,6 @@
     <DataTemplate DataType="overview:OverviewPage"><overview:OverviewView /></DataTemplate>
     <DataTemplate DataType="remembering:CardsPage"><remembering:CardsView /></DataTemplate>
     <DataTemplate DataType="remembering:StudyPage"><remembering:StudyView /></DataTemplate>
-    <DataTemplate DataType="chess:ImportPage"><chess:ImportView /></DataTemplate>
-    <DataTemplate DataType="chess:QuizPage"><chess:QuizView /></DataTemplate>
     <DataTemplate DataType="settings:SettingsPage"><settings:SettingsView /></DataTemplate>
   </Application.DataTemplates>
 </Application>

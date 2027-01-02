@@ -1,7 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Kram.App.Chess;
+using Kram.App.Extras;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.Core.Notes;
@@ -59,6 +59,8 @@ public sealed partial class NotesPage(Workspace workspace) : Page
 
     public bool IsEmpty => this.Items.Count == 0;
 
+    public IReadOnlyList<IExtra> Extras => [.. workspace.Open.Extras.Used];
+
     public string ToDecide => Texts.Format("compare.waiting", workspace.Open.ToDecide.Count);
 
     public bool HasToDecide => workspace.Open.ToDecide.Count > 0;
@@ -78,6 +80,7 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     {
         this.Renew();
         this.List();
+        this.OnPropertyChanged(nameof(this.Extras));
     }
 
     public override void Save()
@@ -184,7 +187,7 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     });
 
     [RelayCommand]
-    private void ImportChess() => workspace.Navigator.Go(new ImportPage(workspace));
+    private void StartExtra(IExtra extra) => workspace.Navigator.Go(extra.Start(workspace));
 
     [RelayCommand]
     private void Back()

@@ -1,4 +1,5 @@
-﻿using Kram.App.Notes;
+﻿using Kram.App.Extras;
+using Kram.App.Notes;
 using Kram.App.Settings;
 using Kram.Core.Foundation.Sealing;
 using Kram.Core.Foundation.Storage;
@@ -38,21 +39,22 @@ public sealed class OpenKram : IDisposable
         this.Cards = new CardBox(cards, time);
         this.Versions = new OtherVersions(versions);
         this.Damaged = notes.Damaged + cards.Damaged + versions.Damaged;
-        var answers = new AnswerLog(In("answers"), settings.Current.DeviceId);
-        this.Plan = new StudyPlan(this.Cards, answers, time);
-        this.Moves = new MoveMemory(answers, time);
+        this.Extras = new ExtraDesk(BuiltInExtras.All, In("extras", isShared: false), this.Notebook.All);
+        this.Answers = new AnswerLog(In("answers"), settings.Current.DeviceId);
+        this.Plan = new StudyPlan(this.Cards, this.Answers, time, this.Extras.CanAsk);
         this.Service = new ServiceFile(In("service", isShared: false));
         this.Folded = new FoldedTopics(In("folded", isShared: false));
         this.Devices = new DeviceList(Path.Combine(folder, "devices"), key.For("devices"));
-        this.Shared = new SharedNotes([new NoteShelf(this.Notebook), new CardShelf(this.Cards), new AnswerShelf(answers), new VersionShelf(this.Versions)]);
+        this.Shared = new SharedNotes([new NoteShelf(this.Notebook), new CardShelf(this.Cards), new AnswerShelf(this.Answers), new VersionShelf(this.Versions)]);
         this.Web = new LinkWeb(this.Notebook.All);
         this.Notebook.Changed += (_, _) => this.Web = new LinkWeb(this.Notebook.All);
         this.Cards.Changed += (_, _) => this.NoteWaiting();
+        this.Extras.Changed += (_, _) => this.NoteWaiting();
         this.Shared.Received += (_, _) => this.NoteWaiting();
         this.Notebook.Changed += this.Announce;
         this.Cards.Changed += this.Announce;
         this.Versions.Changed += this.Announce;
-        answers.Changed += this.Announce;
+        this.Answers.Changed += this.Announce;
         this.NoteWaiting();
     }
 
@@ -81,7 +83,9 @@ public sealed class OpenKram : IDisposable
 
     public StudyPlan Plan { get; }
 
-    public MoveMemory Moves { get; }
+    public AnswerLog Answers { get; }
+
+    public ExtraDesk Extras { get; }
 
     public LinkWeb Web { get; private set; }
 

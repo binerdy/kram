@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Kram.Core.Foundation.Storage;
 using Kram.Core.Foundation.Texts;
 
@@ -23,7 +24,13 @@ public sealed class AnswerLog
     // One text per month and device.
     public IReadOnlyDictionary<string, string> Texts => this.files.ToDictionary(file => file.Key, file => Print(file.Value));
 
-    public ILookup<string, GivenAnswer> ByCard => this.files.Values.SelectMany(answers => answers).OrderBy(answer => answer.Time).ToLookup(answer => answer.CardId);
+    // Sorting years of answers takes a while, so it happens only after a change.
+    [AllowNull]
+    public ILookup<string, GivenAnswer> ByCard
+    {
+        get => field ??= this.files.Values.SelectMany(answers => answers).OrderBy(answer => answer.Time).ToLookup(answer => answer.CardId);
+        private set;
+    }
 
     public void Add(GivenAnswer answer)
     {
@@ -34,6 +41,7 @@ public sealed class AnswerLog
         }
 
         answers.Add(answer);
+        this.ByCard = null;
         this.folder.Write(name, Print(answers));
         this.Announce();
     }
@@ -42,6 +50,7 @@ public sealed class AnswerLog
     public void TakeOver(string name, string text)
     {
         this.files[name] = Read(text);
+        this.ByCard = null;
         this.folder.Write(name, text);
     }
 

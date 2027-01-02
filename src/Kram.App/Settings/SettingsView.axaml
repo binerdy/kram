@@ -1,6 +1,7 @@
 <UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:extras="using:Kram.App.Extras"
   xmlns:f="using:Kram.App.Foundation"
   xmlns:settings="using:Kram.App.Settings"
   x:Class="Kram.App.Settings.SettingsView"
@@ -31,6 +32,28 @@
           </StackPanel>
         </Grid>
       </Border>
+
+      <TextBlock Classes="heading" Text="{f:Text settings.extras}" IsVisible="{Binding CanHaveExtras}" />
+      <ItemsControl ItemsSource="{Binding Extras}" IsVisible="{Binding CanHaveExtras}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="extras:ExtraRow">
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Extra.Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Extra.Help}" />
+                  <TextBlock Classes="soft" Text="{f:Text extra.keeps}" IsVisible="{Binding IsOn}" />
+                </StackPanel>
+                <Panel Grid.Column="1" VerticalAlignment="Top">
+                  <Button Classes="primary" Command="{Binding $parent[settings:SettingsView].((settings:SettingsPage)DataContext).AddOrRemoveCommand}" CommandParameter="{Binding}" Content="{f:Text extra.add}" IsVisible="{Binding !IsOn}" />
+                  <Button Command="{Binding $parent[settings:SettingsView].((settings:SettingsPage)DataContext).AddOrRemoveCommand}" CommandParameter="{Binding}" Content="{f:Text extra.remove}" IsVisible="{Binding IsOn}" />
+                </Panel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
 
       <TextBlock Classes="heading" Text="{f:Text settings.models}" IsVisible="{Binding !IsPhone}" />
       <Border Classes="card" IsVisible="{Binding !IsPhone}">

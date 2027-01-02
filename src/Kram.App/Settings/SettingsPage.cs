@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Kram.App.Extras;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Updating;
@@ -96,6 +97,10 @@ public sealed partial class SettingsPage : Page
     [ObservableProperty]
     public partial string ServiceKey { get; set; } = string.Empty;
 
+    public bool CanHaveExtras => this.workspace.IsOpen;
+
+    public IReadOnlyList<ExtraRow> Extras => this.CanHaveExtras ? [.. this.workspace.Open.Extras.All.Select(extra => new ExtraRow(extra, this.workspace.Open.Extras.IsOn(extra)))] : [];
+
     public bool OpensWithTouch => this.workspace.Door.Passkey is not null;
 
     public string TouchStatus => Texts.Get(this.OpensWithTouch ? "settings.touchOn" : "settings.touchOff");
@@ -183,6 +188,13 @@ public sealed partial class SettingsPage : Page
 
     [RelayCommand]
     private void DisconnectService() => this.Models.Disconnect();
+
+    [RelayCommand]
+    private void AddOrRemove(ExtraRow row)
+    {
+        this.workspace.Open.Extras.Set(row.Extra, !row.IsOn);
+        this.OnPropertyChanged(nameof(this.Extras));
+    }
 
     [RelayCommand]
     private async Task ConnectAsync()

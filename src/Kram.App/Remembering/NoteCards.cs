@@ -43,9 +43,9 @@ public sealed partial class NoteCards : ObservableObject
     public void List()
     {
         var open = this.workspace.Open;
-        this.Cards = [.. open.Cards.Of(this.noteId).Select(card => new CardRow(card, this.Note, open.Plan.ProgressOf(card), open.Plan.Today))];
+        this.Cards = [.. open.Cards.Of(this.noteId).Where(open.Extras.CanAsk).Select(card => new CardRow(card, this.Note, open.Plan.ProgressOf(card), open.Plan.Today))];
         var beneath = this.GatherBeneath();
-        this.Available = open.Cards.All.Count(card => beneath.Contains(card.NoteId));
+        this.Available = open.Plan.Cards.Count(card => beneath.Contains(card.NoteId));
     }
 
     private HashSet<string> GatherBeneath() => [.. this.workspace.Open.Web.Beneath(this.noteId), this.noteId];

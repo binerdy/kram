@@ -1,0 +1,12 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:chess="using:Kram.App.Chess"
+  xmlns:f="using:Kram.App.Foundation"
+  x:Class="Kram.App.Chess.BoardTaskView"
+  x:DataType="chess:BoardTask">
+  <StackPanel Spacing="18">
+    <chess:ChessBoard Position="{Binding Position}" IsFlipped="{Binding IsFlipped}" CanMove="{Binding CanMove}" Play="{Binding PlayCommand}" MaxWidth="400" HorizontalAlignment="Center" AutomationProperties.Name="{f:Text chess.board}" />
+    <TextBlock Text="{Binding Verdict}" FontWeight="SemiBold" IsVisible="{Binding HasVerdict}" />
+  </StackPanel>
+</UserControl>

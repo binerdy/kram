@@ -8,7 +8,8 @@ namespace Kram.Core.Remembering;
 // A flashcard whose question is a position on the board. The first line of its answer holds the moves that count as right.
 public sealed record ChessCard(Position Position, IReadOnlyList<Move> Good)
 {
-    private const string Language = "fen";
+    public const string Language = "fen";
+
     private const string Or = " / ";
     private const int IdBytes = 8;
 
@@ -39,6 +40,4 @@ public sealed record ChessCard(Position Position, IReadOnlyList<Move> Good)
         var moves = string.Join(Or, asked.AlsoGood.Prepend(asked.Wanted).Select(move => move.Label));
         return new CardDraft($"{question}\n\n{FencedText.Print(Language, Fen.Print(asked.At.Position))}", $"{moves}\n\n{asked.Wanted.Comment}".Trim());
     }
-
-    public static string WithoutPosition(string question) => FencedText.Without(question, Language);
 }

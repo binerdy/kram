@@ -54,6 +54,12 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 
 - Both devices must speak the same version of the protocol (`SyncConversation`). It goes up whenever a note can hold something that an older Kram would lose.
 
+## Extras
+
+- `IExtra` is all the rest of Kram knows about an extra: its name, its first page, its part of a note, its kind of flashcard. `BuiltInExtras` is the only place that lists them.
+- An extra keeps what it makes as a fenced block in a note or card, in a language of its own. So it is synced, exported and still there when the extra is not. `ExtraText` lists these languages.
+- `ExtraDesk` decides once per device and extra: on if the notes already hold something of it, otherwise off.
+
 ## Chess
 
 - A game is a `pgn` block in the text of a note. `Pgn.Annotate` changes only the one comment, so everything else stays as the file had it, and two devices can write at different positions.
@@ -79,6 +85,7 @@ Everything lies in `%LOCALAPPDATA%\KramData`, on a phone in the folder of the ap
 
 - `door.json`: the key of all notes, locked once for each way to open Kram
 - `notes`, `cards`, `answers`, `versions`, `meanings`: encrypted, with disguised file names. All but `meanings` are shared with linked devices.
+- `folded`, `service`, `extras`: what this device alone remembers: folded topics, the AI service, the extras in use. Encrypted as well.
 - `devices`: the linked devices, their keys and what was last in common with each, encrypted as well
 - `updates`: the last update that was downloaded
 - `tools`: cloudflared, if the person agreed to install it

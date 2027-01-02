@@ -1,6 +1,7 @@
 ﻿using Kram.Core.Chess;
 using Kram.Core.Foundation.Sealing;
 using Kram.Core.Foundation.Storage;
+using Kram.Core.Notes;
 using Kram.Core.Remembering;
 using Kram.Tests.Support;
 
@@ -166,7 +167,7 @@ public sealed class ChessPracticeTests : IDisposable
         var card = new Flashcard("card-1", "a-1", draft.Question, draft.Solution, default);
 
         Assert.Equal("2. Nf3! / 2. Nc3\n\nIt attacks.", draft.Solution);
-        Assert.Equal("What does White play?", ChessCard.WithoutPosition(draft.Question));
+        Assert.Equal("What does White play?", ExtraText.Without(draft.Question));
         Assert.Equal(["Nf3", "Nc3"], ChessCard.Read(card)!.Good.Select(move => MoveText.Print(question.At.Position, move)));
         Assert.Null(ChessCard.Read(card with { Question = "What is a fork?" }));
     }

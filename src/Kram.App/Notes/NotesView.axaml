@@ -1,6 +1,7 @@
 <UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:extras="using:Kram.App.Extras"
   xmlns:f="using:Kram.App.Foundation"
   xmlns:notes="using:Kram.App.Notes"
   x:Class="Kram.App.Notes.NotesView"
@@ -33,7 +34,14 @@
             <ComboBox Grid.Column="1" ItemsSource="{Binding Tags}" SelectedItem="{Binding Tag}" AutomationProperties.Name="{f:Text note.tag}" />
           </Grid>
           <Button Classes="small primary" Command="{Binding NewThoughtCommand}" Content="{f:Text notes.newThought}" HorizontalAlignment="Stretch" HotKey="Ctrl+N" />
-          <Button Classes="small" Command="{Binding ImportChessCommand}" Content="{f:Text chess.import}" HorizontalAlignment="Stretch" />
+          <ItemsControl ItemsSource="{Binding Extras}" IsVisible="{Binding Extras.Count}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="extras:IExtra">
+                <Button Classes="small" Command="{Binding $parent[notes:NotesView].((notes:NotesPage)DataContext).StartExtraCommand}" CommandParameter="{Binding}" Content="{Binding StartName}" HorizontalAlignment="Stretch" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <Button Classes="small" Command="{Binding DecideCommand}" IsVisible="{Binding HasToDecide}" HorizontalAlignment="Stretch">
             <TextBlock Text="{Binding ToDecide}" TextAlignment="Center" />
           </Button>

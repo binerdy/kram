@@ -42,13 +42,22 @@ A link is written down once, in the note where you made it. Kram shows it from t
 
 **Remember.** Pick a note or a topic and Kram drafts flashcards from it. You check them, then Kram reminds you to go through them. A card you know well comes back after a longer and longer time, but never stops coming back. A daily limit keeps it doable when there are thousands of cards.
 
-**Play.** Some things are learned by doing them. The first is chess: import games as PGN, and Kram shows them on a board and lets you practise them. See [Chess](#chess).
+**Play.** Some things are learned by doing them. This is for extras, which you add in the settings. The first is [chess](#chess).
+
+## Extras
+
+Not everyone needs everything, so what goes beyond notes and flashcards is an extra. A new Kram starts without any.
+
+- **Settings → Extras** adds or removes one, on each device by itself.
+- Removing deletes nothing. What an extra made stays in the notes, its flashcards wait, and both are back when you add it again.
+- If a note holds something an extra could show, the note offers to add it.
+- All extras come with Kram. The rest of Kram knows them only by one small description, `IExtra`, so that real plugins from other people could use it one day. That needs answers first: who may be trusted with unlocked notes, and how they come onto a phone.
 
 **Create.** Make something out of your own notes: a mind map, timeline, paper, book, presentation or picture. Kram shows which notes it used and marks what the AI added.
 
 ## Chess
 
-A chess game is part of a note. You get it from a PGN file, which almost every chess program and website can save.
+Chess is an [extra](#extras). A game is part of a note. You get it from a PGN file, which almost every chess program and website can save.
 
 - **Look:** step through the game and all its variations on a board. Of a very large game, Kram writes out only the line you are in, and a tap on a branch leads into it.
 - **Write:** add a note to any position. It is saved inside the game, so other chess programs show it too.
@@ -178,7 +187,7 @@ The full circle of write, link and remember. All five points are built, for Wind
 
 - A note in two languages: one idea with an English and a German side and a switch between them. You write the translation, or check a draft from the AI. Flashcards can ask in one language and answer in the other.
 - Stockfish on the computer, to check whether the move in a game really is the best one
-- More to play with than chess
+- More extras than chess, and plugins that other people write
 - Mind map and timeline
 - Papers, books and presentations
 - Pictures

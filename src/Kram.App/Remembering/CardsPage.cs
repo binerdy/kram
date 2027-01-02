@@ -33,7 +33,7 @@ public sealed partial class CardsPage(Workspace workspace) : Page
                 return Texts.Format("cards.waiting", this.Waiting);
             }
 
-            return Texts.Get(workspace.Open.Cards.All.Count > 0 ? "cards.nothing" : "cards.none");
+            return Texts.Get(workspace.Open.Plan.Cards.Any() ? "cards.nothing" : "cards.none");
         }
     }
 
@@ -41,7 +41,7 @@ public sealed partial class CardsPage(Workspace workspace) : Page
     {
         var open = workspace.Open;
         this.Waiting = open.Today.Count;
-        var perNote = open.Cards.All.CountBy(card => card.NoteId).ToDictionary();
+        var perNote = open.Plan.Cards.CountBy(card => card.NoteId).ToDictionary();
         var rows = new List<TopicRow>();
         foreach (var note in open.Notebook.All)
         {

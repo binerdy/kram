@@ -1,12 +1,14 @@
 ﻿namespace Kram.Core.Remembering;
 
-// Decides which cards are worth the person's time today.
-public sealed class StudyPlan(CardBox cards, AnswerLog log, TimeProvider time)
+// Decides which cards are worth the person's time today. A card that cannot be asked at the moment waits outside the plan.
+public sealed class StudyPlan(CardBox cards, AnswerLog log, TimeProvider time, Predicate<Flashcard>? canAsk = null)
 {
     // Of the cards for one day, at most every third is a new one. Otherwise the old ones pile up.
     private const int NewShare = 3;
 
     public DateOnly Today => Schedule.DayOf(time.GetUtcNow(), time.LocalTimeZone);
+
+    public IEnumerable<Flashcard> Cards => cards.All.Where(card => canAsk?.Invoke(card) != false);
 
     public static int NewPerDay(int dailyLimit) => Math.Max(1, dailyLimit / NewShare);
 
@@ -49,7 +51,7 @@ public sealed class StudyPlan(CardBox cards, AnswerLog log, TimeProvider time)
     private List<Seen> Look()
     {
         var answers = log.ByCard;
-        return [.. cards.All.Select(card => new Seen(card, Schedule.For(answers[card.Id], time.LocalTimeZone)))];
+        return [.. this.Cards.Select(card => new Seen(card, Schedule.For(answers[card.Id], time.LocalTimeZone)))];
     }
 
     private sealed record Seen(Flashcard Card, CardProgress? Progress);

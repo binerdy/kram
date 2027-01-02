@@ -6,12 +6,14 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Kram.App.Chess;
+using Kram.App.Extras;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Notes;
 using Kram.App.Remembering;
 using Kram.Core.Chess;
 using Kram.Core.Notes;
+using Kram.Core.Remembering;
 using Kram.Tests.Support;
 using static Kram.Tests.Support.Stage;
 
@@ -43,13 +45,15 @@ public sealed class ChessPageTests : IDisposable
         Texts.IsOnPhone = width < 640;
         using var workspace = new Workspace(new TestPlatform(this.folder, "kram-chess", Texts.IsOnPhone), chosen, this.llama.Open(Path.Combine(this.folder, "models"), this.clock), this.http, this.clock);
         Begin(workspace);
+        workspace.Open.Extras.Set(BuiltInExtras.All[0], isOn: true);
+        workspace.ShowNotes();
         var window = Show(workspace, width, height);
         void Picture(string name) => Save(window, $"chess-{language}-{name}");
 
-        ((NotesPage)workspace.Navigator.Current!).ImportChessCommand.Execute(null);
+        ((NotesPage)workspace.Navigator.Current!).StartExtraCommand.Execute(BuiltInExtras.All[0]);
         Picture("01-import");
         await Assert.IsType<ImportPage>(workspace.Navigator.Current).OpenFileCommand.ExecuteAsync(null);
-        var game = Assert.Single(ReaderIn(workspace).Games);
+        var game = Assert.Single(GamesIn(workspace).Games);
         for (var move = 0; move < 6; move++)
         {
             game.NextCommand.Execute(null);
@@ -72,11 +76,11 @@ public sealed class ChessPageTests : IDisposable
         window.Height = height;
         game.NextCommand.Execute(null);
         Assert.Equal("3... Bg4", game.Label);
-        Assert.Same(game, Assert.Single(ReaderIn(workspace).Games));
+        Assert.Same(game, Assert.Single(GamesIn(workspace).Games));
         game.BackCommand.Execute(null);
         Assert.Equal(("3. d4", "White opens the centre"), (game.Label, game.Comment));
         Assert.Contains("3. d4 {White opens the centre} Bg4 {The bishop", workspace.Open.Notebook.All.Single().Text, StringComparison.Ordinal);
-        var practice = ReaderIn(workspace).Practice!;
+        var practice = GamesIn(workspace).Practice!;
         Assert.True(practice.IsWhite);
         practice.IsBlack = true;
         Assert.True(game.IsFlipped);
@@ -109,7 +113,7 @@ public sealed class ChessPageTests : IDisposable
         Assert.True(line.IsAsking);
         line.StopCommand.Execute(null);
 
-        ReaderIn(workspace).Practice!.PractiseCommand.Execute(PracticeWay.OneMove);
+        GamesIn(workspace).Practice!.PractiseCommand.Execute(PracticeWay.OneMove);
         var single = Assert.IsType<QuizPage>(workspace.Navigator.Current);
         single.GiveAnswerCommand.Execute(null);
         single.ContinueCommand.Execute(null);
@@ -128,11 +132,11 @@ public sealed class ChessPageTests : IDisposable
         study.GoOnCommand.Execute(null);
         Assert.False(study.IsDone);
         Play(window, "g1", "f3");
-        Assert.Contains("Nf3", study.Verdict, StringComparison.Ordinal);
+        Assert.Contains("Nf3", Assert.IsType<BoardTask>(study.Task).Verdict, StringComparison.Ordinal);
         Picture("11-card-right");
         study.GoOnCommand.Execute(null);
         Assert.True(study.IsDone);
-        Assert.True(workspace.Open.Moves.IsKnown(Pgn.Read("1. e4 e5").Points.Last().Position));
+        Assert.True(new MoveMemory(workspace.Open.Answers, this.clock).IsKnown(Pgn.Read("1. e4 e5").Points.Last().Position));
         window.Close();
         Texts.IsOnPhone = false;
     });
@@ -143,12 +147,13 @@ public sealed class ChessPageTests : IDisposable
         Texts.Use("en");
         using var workspace = new Workspace(new TestPlatform(this.folder, "kram-chess"), new ChosenFolder(Path.Combine(this.folder, "chosen")), this.llama.Open(Path.Combine(this.folder, "models"), this.clock), this.http, this.clock);
         Begin(workspace);
+        workspace.Open.Extras.Set(BuiltInExtras.All[0], isOn: true);
         var window = Show(workspace, 1280, 840);
         var topic = ChessNotes.Import(workspace.Open.Notebook, "1. d4 d5 2. Nc3 Nf6 *\n\n1. d4 d5 2. Nc3 c6 3. Bf4 *\n\n1. d4 Nf6 2. Nc3 *", "Openings").Start!;
         workspace.ShowNote(topic.Id);
         Save(window, "chess-topic");
 
-        ReaderIn(workspace).Practice!.PractiseCommand.Execute(PracticeWay.OneMove);
+        GamesIn(workspace).Practice!.PractiseCommand.Execute(PracticeWay.OneMove);
 
         var page = Assert.IsType<QuizPage>(workspace.Navigator.Current);
         page.GiveAnswerCommand.Execute(null);
@@ -173,6 +178,8 @@ public sealed class ChessPageTests : IDisposable
         Assert.Equal("1. e4 c5 (1... e5 …) (1... a6) 2. Nf3 (2. c3 …) 2... d6 ", Written());
         return Task.CompletedTask;
     });
+
+    private static NoteGames GamesIn(Workspace workspace) => Assert.IsType<NoteGames>(Assert.Single(ReaderIn(workspace).Parts));
 
     private static void PlayToTheEnd(Workspace workspace, QuizPage page)
     {

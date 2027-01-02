@@ -7,7 +7,8 @@ namespace Kram.Core.Notes;
 // A chess game is a part of a note, as the plain text that every chess program can read.
 public static class ChessNotes
 {
-    private const string Language = "pgn";
+    public const string Language = "pgn";
+
     private const string Tag = "#chess";
     private const int YearLength = 4;
 
@@ -31,8 +32,6 @@ public static class ChessNotes
             yield return new NoteGame(note.Id, game);
         }
     }
-
-    public static string WithoutGames(string text) => FencedText.Without(text, Language);
 
     // Games that are here already are left out. Several at once become parts of one topic.
     public static ChessImport Import(Notebook notebook, string text, string topic)

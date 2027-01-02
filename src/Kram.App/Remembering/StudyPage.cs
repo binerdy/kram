@@ -1,10 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Kram.App.Extras;
 using Kram.App.Foundation;
 using Kram.App.Foundation.Markdown;
 using Kram.App.Frame;
 using Kram.App.Notes;
-using Kram.Core.Chess;
+using Kram.Core.Notes;
 using Kram.Core.Remembering;
 
 namespace Kram.App.Remembering;
@@ -16,7 +17,6 @@ public sealed partial class StudyPage : Page
     private readonly Queue<Flashcard> waiting;
     private readonly int total;
     private int known;
-    private bool isFound;
 
     public StudyPage(Workspace workspace, IReadOnlyList<Flashcard> cards)
     {
@@ -29,29 +29,21 @@ public sealed partial class StudyPage : Page
     public override string Title => Texts.Get("cards.title");
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Question), nameof(Solution), nameof(NoteName), nameof(IsDone), nameof(Progress), nameof(Done), nameof(CanTurn), nameof(CanAnswer), nameof(CanGoOn), nameof(Board), nameof(Position), nameof(IsFlipped))]
+    [NotifyPropertyChangedFor(nameof(Question), nameof(Solution), nameof(NoteName), nameof(IsDone), nameof(Progress), nameof(Done), nameof(CanTurn), nameof(CanAnswer), nameof(CanGoOn))]
     public partial Flashcard? Card { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanTurn), nameof(CanAnswer), nameof(CanGoOn), nameof(Position))]
+    [NotifyPropertyChangedFor(nameof(CanTurn), nameof(CanAnswer), nameof(CanGoOn))]
     public partial bool IsTurned { get; private set; }
 
-    public IReadOnlyList<Block> Question => MarkdownReader.Read(ChessCard.WithoutPosition(this.Card?.Question ?? string.Empty));
+    // Null if the person says how well they knew the card.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAnswer), nameof(CanGoOn))]
+    public partial CardTask? Task { get; private set; }
+
+    public IReadOnlyList<Block> Question => MarkdownReader.Read(ExtraText.Without(this.Card?.Question ?? string.Empty));
 
     public IReadOnlyList<Block> Solution => MarkdownReader.Read(this.Card?.Solution ?? string.Empty);
-
-    public ChessCard? Board => this.Card is { } card ? ChessCard.Read(card) : null;
-
-    public Position? Position => this.Board is { } board && this.IsTurned ? board.Position.Play(board.Good[0]) : this.Board?.Position;
-
-    public bool IsFlipped => this.Board?.Position.IsWhiteToMove == false;
-
-    // What came of a move on the board.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasVerdict))]
-    public partial string Verdict { get; private set; } = string.Empty;
-
-    public bool HasVerdict => this.Verdict.Length > 0;
 
     public string NoteName => this.Card is { } card && this.workspace.Open.Notebook.Find(card.NoteId) is { } note ? new NoteItem(note).Name : string.Empty;
 
@@ -59,27 +51,19 @@ public sealed partial class StudyPage : Page
 
     public bool CanTurn => this.Card is not null && !this.IsTurned;
 
-    public bool CanAnswer => this.Card is not null && this.IsTurned && this.Board is null;
+    public bool CanAnswer => this.Card is not null && this.IsTurned && this.Task is null;
 
-    // On a board the move was the answer.
-    public bool CanGoOn => this.Card is not null && this.IsTurned && this.Board is not null;
+    public bool CanGoOn => this.Card is not null && this.IsTurned && this.Task is not null;
 
     public double Progress => this.total == 0 ? 1 : (double)this.known / this.total;
 
     public string Done => Texts.Format("study.done", this.total);
 
     [RelayCommand]
-    private void Turn() => this.IsTurned = this.Card is not null;
-
-    [RelayCommand]
-    private void Play(Move move)
+    private void Turn()
     {
-        if (this.Board is { } board && this.CanTurn)
-        {
-            this.isFound = board.Good.Any(good => good.IsSameWay(move));
-            this.Verdict = Texts.Format(this.isFound ? "chess.right" : "chess.notRight", MoveText.Print(board.Position, move));
-            this.Turn();
-        }
+        this.IsTurned = this.Card is not null;
+        this.Task?.ShowSolution();
     }
 
     [RelayCommand]
@@ -96,7 +80,7 @@ public sealed partial class StudyPage : Page
     {
         if (this.CanGoOn)
         {
-            this.Settle(this.isFound ? Core.Remembering.Answer.Good : Core.Remembering.Answer.NotKnown);
+            this.Settle(this.Task!.IsFound ? Core.Remembering.Answer.Good : Core.Remembering.Answer.NotKnown);
         }
     }
 
@@ -131,9 +115,9 @@ public sealed partial class StudyPage : Page
 
     private void Next()
     {
-        this.isFound = false;
         this.IsTurned = false;
-        this.Verdict = string.Empty;
         this.Card = this.waiting.TryDequeue(out var next) ? next : null;
+        this.Task = next is null ? null : this.workspace.Open.Extras.Ask(next);
+        this.Task?.Done += (_, _) => this.Turn();
     }
 }

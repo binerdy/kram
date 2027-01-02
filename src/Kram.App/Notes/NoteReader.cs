@@ -1,13 +1,12 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Kram.App.Chess;
+using Kram.App.Extras;
 using Kram.App.Foundation;
 using Kram.App.Foundation.Markdown;
 using Kram.App.Frame;
 using Kram.App.Remembering;
 using Kram.App.Settings;
-using Kram.Core.Chess;
 using Kram.Core.Links;
 using Kram.Core.Notes;
 using Kram.Core.Tidying;
@@ -25,6 +24,7 @@ public sealed partial class NoteReader : ObservableObject
         this.Note = note;
         this.Cards = new NoteCards(page.Workspace, note);
         this.Draw();
+        this.ShowParts();
         this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
     }
 
@@ -35,15 +35,14 @@ public sealed partial class NoteReader : ObservableObject
     public NoteCards Cards { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Name), nameof(Facts), nameof(ChangedAt), nameof(Description), nameof(Detail), nameof(FormerNames), nameof(Blocks), nameof(HasText))]
+    [NotifyPropertyChangedFor(nameof(Name), nameof(Facts), nameof(ChangedAt), nameof(Description), nameof(Detail), nameof(FormerNames), nameof(Blocks), nameof(HasText), nameof(Missing))]
     public partial Note Note { get; private set; }
 
     [ObservableProperty]
-    public partial IReadOnlyList<GameViewer> Games { get; private set; } = [];
+    public partial IReadOnlyList<NotePart> Parts { get; private set; } = [];
 
-    // Null if neither this note nor one beneath it has a game.
-    [ObservableProperty]
-    public partial PracticeOffer? Practice { get; private set; }
+    // Extras that could show more of this note, but are not in use on this device.
+    public IReadOnlyList<ExtraRow> Missing => [.. this.Workspace.Open.Extras.MissingFor(this.Note.Text).Select(extra => new ExtraRow(extra, IsOn: false))];
 
     [ObservableProperty]
     public partial NoteMap Map { get; private set; }
@@ -72,7 +71,7 @@ public sealed partial class NoteReader : ObservableObject
 
     public string FormerNames => this.Note.FormerNames.Count > 0 ? Texts.Format("note.formerNames", string.Join(", ", this.Note.FormerNames)) : string.Empty;
 
-    public IReadOnlyList<Block> Blocks => LinkWords.Resolve(MarkdownReader.Read(ChessNotes.WithoutGames(this.Note.Text)), this.Workspace.Open.Notebook);
+    public IReadOnlyList<Block> Blocks => LinkWords.Resolve(MarkdownReader.Read(ExtraText.Without(this.Note.Text)), this.Workspace.Open.Notebook);
 
     public bool IsToDecide => this.Workspace.Open.ToDecide.Any(version => version.NoteId == this.Note.Id);
 
@@ -100,11 +99,18 @@ public sealed partial class NoteReader : ObservableObject
         this.Form = null;
     }
 
+    public void Keep(Note changed)
+    {
+        this.Note = this.Workspace.Open.Notebook.Save(changed);
+        this.Draw();
+        this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
+    }
+
     public void Save()
     {
-        foreach (var game in this.Games)
+        foreach (var part in this.Parts)
         {
-            game.Keep();
+            part.Save();
         }
     }
 
@@ -131,29 +137,17 @@ public sealed partial class NoteReader : ObservableObject
         _ => kind == LinkKind.Related,
     };
 
-    // A board stays where the person left it, whatever else changes in the note.
-    partial void OnNoteChanged(Note value)
-    {
-        var texts = ChessNotes.GamesIn(value.Text);
-        this.Games = [.. texts.Select((text, index) => index < this.Games.Count ? this.Renew(this.Games[index], text) : this.View(text))];
-    }
-
-    private GameViewer View(string game) => new(game, (before, after) => this.Keep(this.Note with { Text = this.Note.Text.Replace(before, after, StringComparison.Ordinal) }));
-
-    private GameViewer Renew(GameViewer known, string text)
-    {
-        if (known.Text == text)
-        {
-            return known;
-        }
-
-        var viewer = this.View(text);
-        viewer.GoTo(known);
-        return viewer;
-    }
-
     [RelayCommand]
     private void Open(string id) => this.Page.Show(id);
+
+    [RelayCommand]
+    private void AddExtra(IExtra extra)
+    {
+        this.Workspace.Open.Extras.Set(extra, isOn: true);
+        this.ShowParts();
+        this.OnPropertyChanged(nameof(this.Missing));
+        this.Page.Refresh();
+    }
 
     [RelayCommand]
     private void Compare() => this.Page.Compare(this.Note.Id);
@@ -274,45 +268,25 @@ public sealed partial class NoteReader : ObservableObject
         Links = [new Link(this.Note.Kind == NoteKind.Source || SourceLine.ReadAll(this.Note.Text).Any() ? LinkKind.ComesFrom : LinkKind.Related, this.Note.Id, this.Note.Name)],
     });
 
-    private void Keep(Note changed)
-    {
-        this.Note = this.Workspace.Open.Notebook.Save(changed);
-        this.Draw();
-        this.LookForCloseNotesTask = this.LookForCloseNotesAsync();
-    }
-
     private void Draw()
     {
         this.Map = NoteMap.Draw(this.Name, this.Workspace.Open.Web.Around(this.Note.Id));
-        var hasGames = this.Games.Count > 0 || this.NotesBeneath().Any(note => ChessNotes.GamesIn(note.Text).Count > 0);
-        if (hasGames != (this.Practice is not null))
+        foreach (var part in this.Parts)
         {
-            this.Practice = hasGames ? this.OfferPractice() : null;
+            part.Renew();
         }
     }
 
-    private PracticeOffer OfferPractice()
+    private void ShowParts()
     {
-        var offer = new PracticeOffer(this.Workspace, this.ReadGames);
-        offer.PropertyChanged += (_, _) => this.TurnBoards(offer.IsBlack);
-        this.TurnBoards(offer.IsBlack);
-        return offer;
-    }
-
-    private void TurnBoards(bool isFlipped)
-    {
-        foreach (var game in this.Games)
+        IReadOnlyList<NotePart> parts = [.. this.Workspace.Open.Extras.Used.Select(extra => extra.ShowIn(this))];
+        foreach (var part in parts)
         {
-            game.IsFlipped = isFlipped;
+            part.Renew();
         }
+
+        this.Parts = parts;
     }
-
-    // The games of this note are open already, and reading a large one again takes a while.
-    private IEnumerable<NoteGame> ReadGames() =>
-        this.Games.Select(viewer => viewer.Game).OfType<ChessGame>().Select(game => new NoteGame(this.Note.Id, game)).Concat(this.NotesBeneath().SelectMany(ChessNotes.ReadGames));
-
-    private IEnumerable<Note> NotesBeneath() =>
-        this.Workspace.Open.Web.Beneath(this.Note.Id).Where(id => id != this.Note.Id).Select(this.Workspace.Open.Notebook.Find).OfType<Note>();
 
     private async Task LookForCloseNotesAsync()
     {

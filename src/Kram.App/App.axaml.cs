@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Kram.App.Extras;
 using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Settings;
@@ -24,7 +25,11 @@ public class App : Application
 
     public Workspace? Workspace { get; private set; }
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        this.DataTemplates.AddRange(BuiltInExtras.All.SelectMany(extra => extra.Views));
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

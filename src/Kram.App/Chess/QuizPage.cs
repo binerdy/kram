@@ -19,6 +19,7 @@ public sealed partial class QuizPage : Page
     private readonly Workspace workspace;
     private readonly bool isWhite;
     private readonly PracticeWay way;
+    private readonly MoveMemory memory;
     private readonly ChessPractice practice;
     private readonly Dictionary<GamePoint, string> noteOf;
     private readonly Queue<QuizQuestion> waiting = [];
@@ -33,7 +34,8 @@ public sealed partial class QuizPage : Page
         this.isWhite = isWhite;
         this.way = way;
         this.noteOf = games.ToDictionary(game => game.Game.Start, game => game.NoteId);
-        this.practice = new ChessPractice(new Theory([.. games.Select(game => game.Game)], isWhite), workspace.Open.Moves, () => (double)RandomNumberGenerator.GetInt32(Chances) / Chances);
+        this.memory = new MoveMemory(workspace.Open.Answers, workspace.Time);
+        this.practice = new ChessPractice(new Theory([.. games.Select(game => game.Game)], isWhite), this.memory, () => (double)RandomNumberGenerator.GetInt32(Chances) / Chances);
         this.Begin();
     }
 
@@ -228,7 +230,7 @@ public sealed partial class QuizPage : Page
 
     private void Remember(bool isFound)
     {
-        this.workspace.Open.Moves.Add(this.question!.At.Position, isFound);
+        this.memory.Add(this.question!.At.Position, isFound);
         this.workspace.Open.NoteWaiting();
     }
 
