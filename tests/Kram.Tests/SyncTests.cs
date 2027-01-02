@@ -1,4 +1,5 @@
-﻿using Kram.Core.Remembering;
+﻿using Kram.Core.Notes;
+using Kram.Core.Remembering;
 using Kram.Core.Syncing;
 using Kram.Tests.Support;
 
@@ -59,6 +60,22 @@ public sealed class SyncTests : IAsyncDisposable
         await (isDeskCalling ? this.desk.SyncWithAsync(this.phone) : this.phone.SyncWithAsync(this.desk));
 
         Assert.Equal("One here. Two. Three there.", this.desk.TextOf(id));
+        this.AssertSame();
+        Assert.Empty(this.desk.Versions.All);
+    }
+
+    [Fact]
+    public async Task Type_and_description_reach_the_other_device_next_to_a_new_text()
+    {
+        var id = await this.ShareAsync("One. Two.");
+        this.desk.Describe(id, NoteKind.Question, "What comes after two");
+        this.phone.Rewrite(id, "One. Two. #counting");
+
+        await this.desk.SyncWithAsync(this.phone);
+
+        var note = this.phone.Notebook.Find(id)!;
+        Assert.Equal((NoteKind.Question, "What comes after two", "One. Two. #counting"), (note.Kind, note.Description, note.Text));
+        Assert.Equal(["counting"], this.desk.Notebook.Find(id)!.Tags);
         this.AssertSame();
         Assert.Empty(this.desk.Versions.All);
     }
@@ -332,7 +349,7 @@ public sealed class SyncTests : IAsyncDisposable
     {
         var device = dice.Pick(devices);
         var notes = device.Notebook.All.OrderBy(note => note.Id, StringComparer.Ordinal).ToList();
-        var action = dice.Roll(8);
+        var action = dice.Roll(9);
         if (action < 2 || notes.Count == 0)
         {
             device.Write($"Note {turn}", "One. Two. Three.");
@@ -356,6 +373,9 @@ public sealed class SyncTests : IAsyncDisposable
                 break;
             case 5:
                 device.Cards.Add(note.Id, new CardDraft($"q{turn}", "a"));
+                break;
+            case 6:
+                device.Describe(note.Id, (NoteKind)dice.Roll(5), $"{device.Name} {turn}");
                 break;
             default:
                 var other = dice.Pick([.. devices.Where(other => other != device)]);

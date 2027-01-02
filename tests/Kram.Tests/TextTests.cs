@@ -76,15 +76,15 @@ public sealed partial class TextTests
         using var disk = new TestDisk();
         var notebook = disk.OpenNotebook();
         var herring = notebook.Save(new Note { Name = "Red herring" });
-        var picker = new LinkPicker(notebook);
+        var picker = PickerFor(notebook);
 
-        picker.Follow("See [[red her and more", 13, string.Empty);
+        picker.Follow("See [[red her and more", 13);
         Assert.Equal(["Red herring", "New note “red her”"], picker.Choices.Select(choice => choice.Name));
         var (text, caret) = picker.Insert("See [[red her and more");
 
         Assert.Equal($"See [Red herring]({herring.Id}.md) and more", text);
         Assert.Equal(text.Length - " and more".Length, caret);
-        picker.Follow(text, caret, string.Empty);
+        picker.Follow(text, caret);
         Assert.False(picker.IsOpen);
     }
 
@@ -102,9 +102,9 @@ public sealed partial class TextTests
         using var disk = new TestDisk();
         var notebook = disk.OpenNotebook();
         var herring = notebook.Save(new Note { Name = "Red herring" });
-        var picker = new LinkPicker(notebook);
+        var picker = PickerFor(notebook);
 
-        picker.Follow(text, text.Length, string.Empty);
+        picker.Follow(text, text.Length);
 
         Assert.Equal(isOpen, picker.IsOpen);
         if (isOpen)
@@ -117,14 +117,14 @@ public sealed partial class TextTests
     public void After_an_at_sign_a_new_note_is_offered_but_never_chosen_by_itself()
     {
         using var disk = new TestDisk();
-        var picker = new LinkPicker(disk.OpenNotebook());
+        var picker = PickerFor(disk.OpenNotebook());
 
-        picker.Follow("@Straw man", 10, string.Empty);
+        picker.Follow("@Straw man", 10);
         Assert.Null(picker.Chosen);
         picker.Move(1);
         Assert.Equal("New note “Straw man”", picker.Chosen?.Name);
 
-        picker.Follow("@Straw man, they said", 21, string.Empty);
+        picker.Follow("@Straw man, they said", 21);
         Assert.False(picker.IsOpen);
     }
 
@@ -141,9 +141,9 @@ public sealed partial class TextTests
     {
         using var disk = new TestDisk();
         var notebook = disk.OpenNotebook();
-        var picker = new LinkPicker(notebook);
+        var picker = PickerFor(notebook);
 
-        picker.Follow("Text\nSource: @Logic", 19, string.Empty);
+        picker.Follow("Text\nSource: @Logic", 19);
         picker.Insert("Text\nSource: @Logic");
 
         Assert.Equal("Logic", Assert.Single(notebook.All).Name);
@@ -155,14 +155,14 @@ public sealed partial class TextTests
         using var disk = new TestDisk();
         var notebook = disk.OpenNotebook();
         notebook.Save(new Note { Name = "Red herring" });
-        var picker = new LinkPicker(notebook);
+        var picker = PickerFor(notebook);
 
-        picker.Follow("@r", 2, string.Empty);
+        picker.Follow("@r", 2);
         picker.Dismiss();
-        picker.Follow("@re", 3, string.Empty);
+        picker.Follow("@re", 3);
         Assert.False(picker.IsOpen);
 
-        picker.Follow("@re @r", 6, string.Empty);
+        picker.Follow("@re @r", 6);
         Assert.True(picker.IsOpen);
     }
 
@@ -171,13 +171,67 @@ public sealed partial class TextTests
     {
         using var disk = new TestDisk();
         var notebook = disk.OpenNotebook();
-        var picker = new LinkPicker(notebook);
+        var picker = PickerFor(notebook);
 
-        picker.Follow("[[Straw man", 11, string.Empty);
+        picker.Follow("[[Straw man", 11);
         picker.Insert("[[Straw man");
 
         Assert.Equal("Straw man", Assert.Single(notebook.All).Name);
     }
+
+    [Theory]
+    [InlineData("#ex", "#exam|#next-week")]
+    [InlineData("See #E", "#exam|#next-week")]
+    [InlineData("See #", "#exam|#next-week")]
+    [InlineData("See #exam", "")]
+    [InlineData("See #new", "")]
+    [InlineData("See # ex", "")]
+    [InlineData("C#ex", "")]
+    [InlineData("https://example.com/#ex", "")]
+    [InlineData("See @Straw #ex", "#exam|#next-week")]
+    public void A_hash_offers_the_tags_used_so_far(string text, string expected)
+    {
+        using var disk = new TestDisk();
+        var notebook = disk.OpenNotebook();
+        notebook.Save(new Note { Name = "One", Text = "#exam #next-week" });
+        notebook.Save(new Note { Name = "Two", Text = "#exam" });
+        var picker = PickerFor(notebook);
+
+        picker.Follow(text, text.Length);
+
+        Assert.Equal(expected, string.Join('|', picker.Choices.Select(choice => choice.Name)));
+    }
+
+    [Fact]
+    public void A_chosen_tag_leaves_one_space_behind_it()
+    {
+        using var disk = new TestDisk();
+        var notebook = disk.OpenNotebook();
+        notebook.Save(new Note { Name = "One", Text = "#exam" });
+        var picker = PickerFor(notebook);
+
+        picker.Follow("See #ex and", 7);
+
+        Assert.Equal(("See #exam and", 10), picker.Insert("See #ex and"));
+    }
+
+    [Theory]
+    [InlineData("#exam and #Exam, (#logic/basics)", "exam|logic/basics")]
+    [InlineData("# Title\n#2026-exam\n- #über", "2026-exam|über")]
+    [InlineData("We are #1. C#, a#b, https://a.example/#part", "")]
+    [InlineData("`#code` [see #this](a-1.md)\n```\n#include\n```\n#after", "after")]
+    public void Tags_are_words_with_a_hash_in_front(string text, string expected) =>
+        Assert.Equal(expected, string.Join('|', HashTag.ReadAll(text)));
+
+    [Theory]
+    [InlineData("See https://example.com/a_(b)?c=1.", "https://example.com/a_(b)?c=1")]
+    [InlineData("(https://example.com/a), more", "https://example.com/a")]
+    [InlineData("Source: book, http://example.com/a#part", "http://example.com/a#part")]
+    [InlineData("[web](https://example.com)", "https://example.com")]
+    [InlineData("Read for the #exam.", "#exam")]
+    [InlineData("`https://example.com` http://", "")]
+    public void Addresses_and_tags_lead_somewhere(string text, string expected) =>
+        Assert.Equal(expected, string.Concat(MarkdownReader.Read(text)[0].Pieces.Select(piece => piece.Target)));
 
     [Fact]
     public void A_long_text_is_cut_between_paragraphs()
@@ -186,6 +240,9 @@ public sealed partial class TextTests
         Assert.Equal(["aaaaa", "aa"], TextPieces.Cut("aaaaaaa", 5));
         Assert.Empty(TextPieces.Cut(string.Empty, 5));
     }
+
+    private static Picker PickerFor(Notebook notebook) =>
+        new(before => TagOffers.Find(notebook, before, string.Empty), before => LinkOffers.Find(notebook, before, string.Empty));
 
     private static IEnumerable<string> Gaps(string text) => GapPattern().Matches(text).Select(match => match.Value).Order();
 

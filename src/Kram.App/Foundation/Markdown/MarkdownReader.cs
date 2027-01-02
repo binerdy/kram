@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using Kram.Core.Foundation.Texts;
 
 namespace Kram.App.Foundation.Markdown;
 
@@ -115,12 +116,17 @@ public static partial class MarkdownReader
             return new Piece(italic.Value, IsItalic: true);
         }
 
+        if (match.Groups["address"].Success || match.Groups["sign"].Success)
+        {
+            return new Piece(match.Value, Target: match.Value);
+        }
+
         return match.Groups["code"] is { Success: true } code
             ? new Piece(code.Value, IsCode: true)
             : new Piece(EscapedPattern().Replace(match.Groups["link"].Value, "$1"), Target: match.Groups["target"].Value);
     }
 
-    [GeneratedRegex(@"\*\*(?<bold>[^*\n]+)\*\*|(?<![\w*])\*(?<italic>[^*\s][^*\n]*)\*(?![\w*])|`(?<code>[^`\n]+)`|\[(?<link>(?:\\.|[^\]\\])*)\]\((?<target>[^)\s]+)\)")]
+    [GeneratedRegex(@"\*\*(?<bold>[^*\n]+)\*\*|(?<![\w*])\*(?<italic>[^*\s][^*\n]*)\*(?![\w*])|`(?<code>[^`\n]+)`|\[(?<link>(?:\\.|[^\]\\])*)\]\((?<target>[^)\s]+)\)|(?<address>" + WebAddress.Pattern + ")|(?<sign>" + HashTag.Pattern + ")")]
     private static partial Regex PiecePattern();
 
     [GeneratedRegex(@"\\([\[\]\\])")]

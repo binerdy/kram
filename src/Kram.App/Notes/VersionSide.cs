@@ -22,9 +22,19 @@ public sealed class VersionSide(string where, Note shown, Note compared, IReadOn
 
     private static IEnumerable<string> DetailsOf(Note note)
     {
-        if (note.Source is { } source)
+        if (note.Kind != NoteKind.Thought)
         {
-            yield return string.Join(" · ", new[] { source.Medium, source.Author, source.Year }.Where(detail => detail.Length > 0));
+            yield return KindWords.NameOf(note.Kind);
+        }
+
+        if (note.Description.Length > 0)
+        {
+            yield return note.Description;
+        }
+
+        if (!note.Source.IsEmpty)
+        {
+            yield return note.Source.ToString();
         }
 
         foreach (var link in note.Links)

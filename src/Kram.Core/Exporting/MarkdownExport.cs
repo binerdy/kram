@@ -8,6 +8,7 @@ namespace Kram.Core.Exporting;
 // Writes everything as ordinary Markdown that any program can read. Afterwards nothing protects these files any more.
 public static class MarkdownExport
 {
+    private const string Index = "index.md";
     private const string Cards = "flashcards";
     private const string Versions = "other-versions";
 
@@ -17,7 +18,7 @@ public static class MarkdownExport
         {
             var path = Path.Combine(folder, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            await File.WriteAllTextAsync(path, text, Encoding.UTF8, cancellation).ConfigureAwait(false);
+            await File.WriteAllTextAsync(path, text, cancellation).ConfigureAwait(false);
         }
     }
 
@@ -40,8 +41,9 @@ public static class MarkdownExport
 
     private static IEnumerable<(string Name, string Text)> Print(IReadOnlyCollection<Note> notes, IReadOnlyCollection<Flashcard> cards, IReadOnlyCollection<OtherVersion> versions) =>
     [
-        .. notes.Select(note => ($"{note.Id}.md", NoteMarkdown.Print(note))),
-        .. cards.Select(card => ($"{Cards}/{card.Id}.md", CardBox.Print(card))),
-        .. versions.Where(version => !version.IsDeletion).Select(version => ($"{Versions}/{version.Id}.md", OtherVersions.Print(version))),
+        (Index, OpenKnowledge.PrintIndex(notes)),
+        .. notes.Select(note => ($"{note.Id}.md", OpenKnowledge.Print(note))),
+        .. cards.Select(card => ($"{Cards}/{card.Id}.md", OpenKnowledge.Print(card))),
+        .. versions.Where(version => !version.IsDeletion).Select(version => ($"{Versions}/{version.Id}.md", OpenKnowledge.Print(version))),
     ];
 }

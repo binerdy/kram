@@ -51,7 +51,7 @@ public sealed class Notebook
     {
         var moved = this.notes[from];
         var target = this.notes[into];
-        var joined = moved.Links.Aggregate(target with { Text = $"{target.Text}\n\n{moved.Text}".Trim('\n') }, (note, link) => note.LinkTo(link));
+        var joined = moved.Links.Aggregate(target.CompleteFrom(moved) with { Text = $"{target.Text}\n\n{moved.Text}".Trim('\n') }, (note, link) => note.LinkTo(link));
         this.Keep(Redirect(joined, from, into) with { Changed = this.time.GetUtcNow() });
         foreach (var note in this.notes.Values.Where(note => note.Id != from && note.Id != into && LeadsTo(note, from)).ToList())
         {

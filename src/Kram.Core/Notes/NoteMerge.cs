@@ -11,6 +11,8 @@ public static class NoteMerge
         var common = before ?? new Note();
         var fields = new FieldMerge();
         var name = fields.Combine(common.Name, mine.Name, theirs.Name);
+        var kind = fields.Combine(common.Kind, mine.Kind, theirs.Kind);
+        var description = fields.Combine(common.Description, mine.Description, theirs.Description);
         var source = CombineSources(fields, common.Source, mine.Source, theirs.Source);
         var links = CombineLinks(fields, common.Links, mine.Links, theirs.Links);
         var text = TextMerge.Combine(common.Text, mine.Text, theirs.Text);
@@ -21,16 +23,15 @@ public static class NoteMerge
             Changed = Later(mine.Changed, theirs.Changed),
         };
         return (new TwoSides<Note>(
-            Tidy(shared with { Name = name.Mine, Source = source.Mine, Links = links.Mine, Text = text.Mine }),
-            Tidy(shared with { Name = name.Theirs, Source = source.Theirs, Links = links.Theirs, Text = text.Theirs })),
+            Tidy(shared with { Name = name.Mine, Kind = kind.Mine, Description = description.Mine, Source = source.Mine, Links = links.Mine, Text = text.Mine }),
+            Tidy(shared with { Name = name.Theirs, Kind = kind.Theirs, Description = description.Theirs, Source = source.Theirs, Links = links.Theirs, Text = text.Theirs })),
             fields.IsConflict || text.IsConflict);
     }
 
-    public static Note KeepBoth(Note note, Note other) => Tidy(other.Links.Aggregate(note, AddMissing) with
+    public static Note KeepBoth(Note note, Note other) => Tidy(other.Links.Aggregate(note.CompleteFrom(other), AddMissing) with
     {
         Text = TextComparison.KeepBoth(note.Text, other.Text),
         FormerNames = [.. note.FormerNames.Union(other.FormerNames).Append(other.Name)],
-        Source = note.Source ?? other.Source,
     });
 
     private static Note AddMissing(Note note, Link link) =>
@@ -39,17 +40,11 @@ public static class NoteMerge
     // A name is never its own former name.
     private static Note Tidy(Note note) => note with { FormerNames = [.. note.FormerNames.Where(former => former.Length > 0 && former != note.Name)] };
 
-    private static TwoSides<SourceDetails?> CombineSources(FieldMerge fields, SourceDetails? before, SourceDetails? mine, SourceDetails? theirs)
+    private static TwoSides<SourceDetails> CombineSources(FieldMerge fields, SourceDetails before, SourceDetails mine, SourceDetails theirs)
     {
-        if (mine is null || theirs is null)
-        {
-            return fields.Combine(before, mine, theirs);
-        }
-
-        var common = before ?? new SourceDetails();
-        var medium = fields.Combine(common.Medium, mine.Medium, theirs.Medium);
-        var author = fields.Combine(common.Author, mine.Author, theirs.Author);
-        var year = fields.Combine(common.Year, mine.Year, theirs.Year);
+        var medium = fields.Combine(before.Medium, mine.Medium, theirs.Medium);
+        var author = fields.Combine(before.Author, mine.Author, theirs.Author);
+        var year = fields.Combine(before.Year, mine.Year, theirs.Year);
         return new(new SourceDetails(medium.Mine, author.Mine, year.Mine), new SourceDetails(medium.Theirs, author.Theirs, year.Theirs));
     }
 

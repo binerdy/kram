@@ -33,7 +33,7 @@ public sealed partial class NoteReader : ObservableObject
     public NoteCards Cards { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Name), nameof(Detail), nameof(FormerNames), nameof(Blocks), nameof(HasText))]
+    [NotifyPropertyChangedFor(nameof(Name), nameof(Facts), nameof(ChangedAt), nameof(Description), nameof(Detail), nameof(FormerNames), nameof(Blocks), nameof(HasText))]
     public partial Note Note { get; private set; }
 
     [ObservableProperty]
@@ -53,7 +53,13 @@ public sealed partial class NoteReader : ObservableObject
 
     public string Name => new NoteItem(this.Note).Name;
 
-    public string Detail => this.Note.Source is null ? string.Empty : new NoteItem(this.Note).Detail;
+    public string Facts => $"{KindWords.NameOf(this.Note.Kind)} · {Texts.Format("note.changed", Texts.Ago(this.Note.Changed))}";
+
+    public string ChangedAt => this.Note.Changed.ToLocalTime().ToString("f", Texts.Culture);
+
+    public string Description => this.Note.Description;
+
+    public string Detail => this.Note.Source.ToString();
 
     public string FormerNames => this.Note.FormerNames.Count > 0 ? Texts.Format("note.formerNames", string.Join(", ", this.Note.FormerNames)) : string.Empty;
 
@@ -227,7 +233,7 @@ public sealed partial class NoteReader : ObservableObject
     {
         Name = thought.Name,
         Text = $"> {thought.Passage.ReplaceLineEndings(" ")}\n\n",
-        Links = [new Link(this.Note.Source is not null || SourceLine.ReadAll(this.Note.Text).Any() ? LinkKind.ComesFrom : LinkKind.Related, this.Note.Id, this.Note.Name)],
+        Links = [new Link(this.Note.Kind == NoteKind.Source || SourceLine.ReadAll(this.Note.Text).Any() ? LinkKind.ComesFrom : LinkKind.Related, this.Note.Id, this.Note.Name)],
     });
 
     private void Keep(Note changed)

@@ -16,6 +16,8 @@ public sealed class NoteTests : IDisposable
         var note = this.disk.OpenNotebook().Save(new Note
         {
             Name = "Sein und Zeit",
+            Kind = NoteKind.Source,
+            Description = "What it means: to be",
             Text = "Dasein.\n\n## Links\n\nA chapter of my own, no links.",
             Source = new SourceDetails("Buch", "Heidegger", "1927"),
             Links = [new Link(LinkKind.Related, "being-2p8x", "Being [and] nothing", "both ask, what is")],
@@ -23,7 +25,7 @@ public sealed class NoteTests : IDisposable
 
         var read = this.disk.OpenNotebook().Find(note.Id)!;
 
-        Assert.Equal((note.Name, note.Text, note.Source, note.Created), (read.Name, read.Text, read.Source, read.Created));
+        Assert.Equal((note.Name, note.Kind, note.Description, note.Text, note.Source, note.Created), (read.Name, read.Kind, read.Description, read.Text, read.Source, read.Created));
         Assert.Equal(note.Links, read.Links);
     }
 
@@ -52,6 +54,18 @@ public sealed class NoteTests : IDisposable
             """.ReplaceLineEndings("\n"),
             NoteMarkdown.Print(note),
             StringComparison.Ordinal);
+    }
+
+    // Otherwise the first sync with a new version would take every old note for a changed one.
+    [Theory]
+    [InlineData("kind: thought\n")]
+    [InlineData("kind: source\nmedium: Book\nauthor: Irving Copi\nyear: 1953\n")]
+    [InlineData("kind: source\n")]
+    public void A_note_from_an_older_version_stays_letter_by_letter(string facts)
+    {
+        var text = $"---\n{facts}created: 2026-12-31T10:00:00Z\nchanged: 2027-01-01T10:00:00Z\n---\n\n# Logic\n\nA text.\n";
+
+        Assert.Equal(text, NoteMarkdown.Print(NoteMarkdown.Read("logic-1", text)));
     }
 
     [Theory]
@@ -121,8 +135,8 @@ public sealed class NoteTests : IDisposable
     {
         var notebook = this.disk.OpenNotebook();
         var logic = notebook.Save(new Note { Name = "Logic" });
-        var old = notebook.Save(new Note { Name = "Red herring", Text = "Old." });
-        var copy = notebook.Save(new Note { Name = "Distraction", Text = "New.", Links = [new Link(LinkKind.PartOf, logic.Id, "Logic"), new Link(LinkKind.Related, old.Id, "Red herring")] });
+        var old = notebook.Save(new Note { Name = "Red herring", Text = "Old.", Kind = NoteKind.Principle });
+        var copy = notebook.Save(new Note { Name = "Distraction", Text = "New.", Kind = NoteKind.Question, Description = "Leads away.", Links = [new Link(LinkKind.PartOf, logic.Id, "Logic"), new Link(LinkKind.Related, old.Id, "Red herring")] });
         var other = notebook.Save(new Note { Name = "Debate", Text = $"Watch for {LinkMarkdown.Print("distraction", copy.Id)}.", Links = [new Link(LinkKind.BuildsOn, copy.Id, "Distraction")] });
 
         notebook.Join(copy.Id, old.Id);
@@ -130,6 +144,7 @@ public sealed class NoteTests : IDisposable
         var reopened = this.disk.OpenNotebook();
         Assert.Null(reopened.Find(copy.Id));
         Assert.Equal("Old.\n\nNew.", reopened.Find(old.Id)!.Text);
+        Assert.Equal((NoteKind.Principle, "Leads away."), (reopened.Find(old.Id)!.Kind, reopened.Find(old.Id)!.Description));
         Assert.Equal(logic.Id, Assert.Single(reopened.Find(old.Id)!.Links).To);
         Assert.Equal(old.Id, Assert.Single(reopened.Find(other.Id)!.Links).To);
         Assert.Equal([old.Id], LinkMarkdown.MentionedIn(reopened.Find(other.Id)!.Text));

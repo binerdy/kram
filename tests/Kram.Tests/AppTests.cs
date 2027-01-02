@@ -100,6 +100,11 @@ public sealed class AppTests : IDisposable
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         Assert.Contains("See [Argument](argument-", text.Text, StringComparison.Ordinal);
 
+        window.KeyTextInput(" #ex");
+        Picture("09-write-tag");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.EndsWith(" #exam ", text.Text, StringComparison.Ordinal);
+
         var count = workspace.Open.Notebook.All.Count;
         window.KeyTextInput(" @Nobody");
         Assert.True(((NoteEditor)((NotesPage)workspace.Navigator.Current).Pane!).Picker.IsOpen);
@@ -197,6 +202,11 @@ public sealed class AppTests : IDisposable
         ReaderIn(workspace).Cards.KeepCommand.Execute(ReaderIn(workspace).Cards.Drafts[0]);
         ReaderIn(workspace).StartLinkingCommand.Execute(null);
         Picture("06-link");
+        page.ListTag("exam");
+        Assert.True(page.ShowsList);
+        Picture("06-tag");
+        Assert.True(page.GoBack());
+        Assert.Equal(herring.Id, ReaderIn(workspace).Note.Id);
         page.Edit(herring);
         Picture("07-write");
         page.Edit(new Note { Name = "Syllogism", Text = $"Source: {LinkMarkdown.Print("Introduction to Logic", workspace.Open.Notebook.All.Single(note => note.Name == "Introduction to Logic").Id)}, chapter 5\n\nTwo claims from which a third one follows." });
@@ -264,7 +274,8 @@ public sealed class AppTests : IDisposable
         await exporting;
 
         await using var zip = await ZipFile.OpenReadAsync(Assert.Single(Directory.GetFiles(Path.Combine(this.folder, "chosen"), "*.zip")), TestContext.Current.CancellationToken);
-        Assert.Equal(workspace.Open.Notebook.All.Count, zip.Entries.Count(entry => !entry.FullName.Contains('/', StringComparison.Ordinal)));
+        Assert.Equal(workspace.Open.Notebook.All.Count + 1, zip.Entries.Count(entry => !entry.FullName.Contains('/', StringComparison.Ordinal)));
+        Assert.NotNull(zip.GetEntry("index.md"));
         Assert.Single(zip.Entries, entry => entry.FullName.StartsWith("flashcards/", StringComparison.Ordinal));
         Assert.NotNull(zip.GetEntry($"{herring.Id}.md"));
     });
@@ -399,6 +410,54 @@ public sealed class AppTests : IDisposable
         await deleting;
         Assert.Null(notebook.Find(herring.Id));
         Assert.Empty(workspace.Open.Cards.All);
+    });
+
+    [Fact]
+    public Task Type_and_tag_narrow_the_list_and_a_new_note_fits_in() => Run(() =>
+    {
+        Texts.Use("en");
+        using var workspace = this.CreateWorkspace();
+        Begin(workspace);
+        var page = Assert.IsType<NotesPage>(workspace.Navigator.Current);
+        Assert.False(page.HasFilters);
+        var herring = Fill(workspace.Open.Notebook);
+        workspace.ShowNote(herring.Id);
+        page = (NotesPage)workspace.Navigator.Current;
+        var window = Show(workspace, 1280, 840);
+        Assert.Equal(["All tags", "#debate", "#exam"], page.Tags.Select(tag => tag.Name));
+
+        page.ListTag("Exam");
+        Assert.Equal(["Introduction to Logic", "Red herring"], page.Items.Select(item => item.Name).Order());
+        Save(window, "en-20-filtered");
+        page.Kind = page.Kinds.Single(kind => kind.Value == NoteKind.Source);
+        Assert.Equal(["Introduction to Logic"], page.Items.Select(item => item.Name));
+
+        page.NewThoughtCommand.Execute(null);
+        var editor = Assert.IsType<NoteEditor>(page.Pane);
+        editor.Save();
+        Assert.Empty(editor.Id);
+        editor.Name = "Being and Time";
+        editor.Author = "Heidegger";
+        editor.FinishCommand.Execute(null);
+        Assert.Equal(["Being and Time", "Introduction to Logic"], page.Items.Select(item => item.Name).Order());
+
+        page.Kind = page.Kinds.Single(kind => kind.Value == NoteKind.Principle);
+        foreach (var note in workspace.Open.Notebook.All.ToList())
+        {
+            workspace.Open.Notebook.Save(note with { Kind = NoteKind.Thought, Text = note.Text.Replace("#exam", string.Empty, StringComparison.Ordinal) });
+        }
+
+        page.Refresh();
+        Assert.Empty(page.Items);
+        Assert.True(page.HasFilters);
+
+        page.ListTag("debate");
+        workspace.Open.Notebook.Save(herring with { Text = "Nothing." });
+        page.Refresh();
+        Assert.Equal("All tags", page.Tag?.Name);
+        Assert.Equal(workspace.Open.Notebook.All.Count, page.Items.Count);
+        window.Close();
+        return Task.CompletedTask;
     });
 
     [Fact]

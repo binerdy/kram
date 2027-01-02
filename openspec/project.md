@@ -51,6 +51,13 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 - A deletion is remembered for good, together with fingerprints of the deleted text. So a device that was away for long cannot bring it back, and a text nobody has seen is never deleted.
 - `SyncTests` lets three devices change, delete and sync in random order until all have the same.
 
+- Both devices must speak the same version of the protocol (`SyncConversation`). It goes up whenever a note can hold something that an older Kram would lose.
+
+## Exporting
+
+- The export has its own header, written by `OpenKnowledge` for version 0.3 of the Open Knowledge Format. How Kram stores a note can therefore change without touching the export.
+- What the format has no word for starts with `x-kram-`.
+
 ## Updates
 
 - `release.json` on GitHub lists every file of a release with its size and fingerprint. Two signatures cover it: one from a key inside the YubiKey, one that also holds against quantum computers. Kram trusts only the keys in `release-signers.txt`, never GitHub or the network.

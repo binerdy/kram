@@ -42,16 +42,17 @@ internal static class Stage
         var philosophy = notebook.Save(new Note { Name = "Philosophy" });
         var logic = notebook.Save(new Note { Name = "Logic", Text = "How to think without fooling yourself.", Links = [new Link(LinkKind.PartOf, philosophy.Id, "Philosophy")] });
         var fallacies = notebook.Save(new Note { Name = "Informal fallacies", Text = "Errors in what an argument says, not in its form.", Links = [new Link(LinkKind.PartOf, logic.Id, "Logic")] });
-        var relevance = notebook.Save(new Note { Name = "Relevance", Text = "A reason is relevant if it makes the claim more likely." });
+        var relevance = notebook.Save(new Note { Name = "Relevance", Kind = NoteKind.Principle, Text = "A reason is relevant if it makes the claim more likely." });
         var argument = notebook.Save(new Note { Name = "Argument", Text = "Reasons that support a claim." });
         var straw = notebook.Save(new Note { Name = "Straw man", Text = "A fallacy: attacking a weaker version of what was said.", Links = [new Link(LinkKind.PartOf, fallacies.Id, "Informal fallacies")] });
-        var book = notebook.Save(new Note { Name = "Introduction to Logic", Text = "A classic.", Source = new SourceDetails("Book", "Irving Copi", "1953") });
+        var book = notebook.Save(new Note { Name = "Introduction to Logic", Kind = NoteKind.Source, Text = "A classic. #exam https://example.com/logic", Source = new SourceDetails("Book", "Irving Copi", "1953") });
         notebook.Save(new Note { Name = "Ad hominem", Text = "A fallacy that distracts by attacking the person." });
         notebook.Save(new Note { Name = "Sourdough", Text = "Flour, water, time." });
         return notebook.Save(new Note
         {
             Name = "Red herring",
-            Text = $"An argument that **distracts** from the question instead of answering it. It works because the new topic is more interesting or easier.\n\n## How to spot it\n\n- Ask: does this help to answer the question?\n- Compare it with {LinkMarkdown.Print("relevance", relevance.Id)}.\n\n> The name comes from strong-smelling smoked fish that led dogs off a trail.",
+            Description = "A new topic that leads away from the question",
+            Text = $"An argument that **distracts** from the question instead of answering it. It works because the new topic is more interesting or easier.\n\n## How to spot it\n\n- Ask: does this help to answer the question?\n- Compare it with {LinkMarkdown.Print("relevance", relevance.Id)}.\n\n> The name comes from strong-smelling smoked fish that led dogs off a trail.\n\n#exam #debate",
             Links =
             [
                 new Link(LinkKind.PartOf, fallacies.Id, "Informal fallacies"),

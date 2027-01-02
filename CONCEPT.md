@@ -19,6 +19,15 @@ Two movements run through everything:
 
 Where it comes from is an ordinary line in the note: `Source: book, Introduction to Logic, Irving Copi, 1953`. If the book has its own note, write `Source: @` and pick it. Then everything you learned there is listed at the book.
 
+Every note can say a little about itself. All of it is optional:
+
+- **Type:** thought, principle, question, how-to or source. Without a choice, it is a thought.
+- **Description:** one sentence that says what the note is about. The list shows it under the name.
+- **Tags:** ordinary words in the text with `#` in front, such as `#exam`. Kram offers the ones you already use, so the same thing does not get two tags. They are for what a note is *for*. What it is *about* stays a *part of* link.
+- **Last change:** Kram keeps it by itself.
+
+The list can be narrowed to one type and one tag. Tapping a tag shows every note that has it.
+
 **Link.** A link says how two notes belong together:
 
 - *builds on*: digs down
@@ -126,6 +135,8 @@ Flashcards are readable text as well. When you answered them is kept apart from 
 
 All notes can be exported at any time as a folder of ordinary Markdown files. The links in it work in other programs too.
 
+The export follows the [Open Knowledge Format](https://okf.md/spec/), so other programs and AIs know what each file is. Every note says its type, title, description, tags and last change on top, and `index.md` leads to all of them.
+
 ## What Kram is not
 
 - Not a part of Hinkelstein. Hinkelstein only opens it.
@@ -145,6 +156,7 @@ The full circle of write, link and remember. All five points are built, for Wind
 
 ## Later
 
+- A note in two languages: one idea with an English and a German side and a switch between them. You write the translation, or check a draft from the AI. Flashcards can ask in one language and answer in the other.
 - Mind map and timeline
 - Papers, books and presentations
 - Pictures

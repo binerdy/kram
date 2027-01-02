@@ -32,8 +32,10 @@ public sealed class CardBox
             ["note"] = card.NoteId,
             ["checked"] = UtcTime.Print(card.Checked),
         };
-        return new HeadedText(facts, $"{QuestionTitle}{card.Question.ReplaceLineEndings("\n")}{SolutionTitle}{card.Solution.ReplaceLineEndings("\n")}").Print();
+        return new HeadedText(facts, PrintBody(card)).Print();
     }
+
+    public static string PrintBody(Flashcard card) => $"{QuestionTitle}{card.Question.ReplaceLineEndings("\n")}{SolutionTitle}{card.Solution.ReplaceLineEndings("\n")}";
 
     public static Flashcard Read(string id, string markdown)
     {

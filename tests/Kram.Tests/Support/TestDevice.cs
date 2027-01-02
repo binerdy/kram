@@ -134,6 +134,12 @@ internal sealed class TestDevice : IAsyncDisposable, IOwner
         this.Notebook.Save(this.Notebook.Find(id)! with { Text = text });
     }
 
+    public void Describe(string id, NoteKind kind, string description)
+    {
+        this.Clock.Pass(TimeSpan.FromMinutes(1));
+        this.Notebook.Save(this.Notebook.Find(id)! with { Kind = kind, Description = description });
+    }
+
     public string TextOf(string id) => this.Notebook.Find(id)!.Text;
 
     public async ValueTask DisposeAsync()

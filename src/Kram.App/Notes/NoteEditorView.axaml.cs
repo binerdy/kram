@@ -17,7 +17,7 @@ public sealed partial class NoteEditorView : UserControl
         this.InitializeComponent();
         this.TextArea.PropertyChanged += this.FollowCaret;
         this.TextArea.AddHandler(KeyDownEvent, this.SteerPicker, RoutingStrategies.Tunnel);
-        this.PickerList.AddHandler(PointerReleasedEvent, (_, _) => this.InsertLink(), RoutingStrategies.Bubble, handledEventsToo: true);
+        this.PickerList.AddHandler(PointerReleasedEvent, (_, _) => this.InsertChosen(), RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
     private NoteEditor? Editor => this.DataContext as NoteEditor;
@@ -44,7 +44,7 @@ public sealed partial class NoteEditorView : UserControl
             // Walking through a text with the arrow keys must not open the picker, as it would take the keys.
             if (this.isTyping || editor.Picker.IsOpen)
             {
-                editor.Picker.Follow(this.TextArea.Text ?? string.Empty, this.TextArea.CaretIndex, editor.Id);
+                editor.Picker.Follow(this.TextArea.Text ?? string.Empty, this.TextArea.CaretIndex);
             }
 
             this.isTyping = false;
@@ -67,7 +67,7 @@ public sealed partial class NoteEditorView : UserControl
                 editor.Picker.Move(-1);
                 break;
             case Key.Enter or Key.Tab when editor.Picker.Chosen is not null:
-                this.InsertLink();
+                this.InsertChosen();
                 break;
             case Key.Escape:
                 editor.Picker.Dismiss();
@@ -79,7 +79,7 @@ public sealed partial class NoteEditorView : UserControl
         e.Handled = true;
     }
 
-    private void InsertLink()
+    private void InsertChosen()
     {
         if (this.Editor is { Picker.Chosen: not null } editor)
         {

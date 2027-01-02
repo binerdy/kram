@@ -7,27 +7,41 @@ public static class NoteMarkdown
     private const string TitleStart = "# ";
     private const string LinksTitle = "## Links";
     private const string FormerNamesSeparator = " | ";
-    private const string Source = "source";
+
+    private static readonly Dictionary<NoteKind, string> Kinds = new()
+    {
+        [NoteKind.Thought] = "thought",
+        [NoteKind.Principle] = "principle",
+        [NoteKind.Question] = "question",
+        [NoteKind.HowTo] = "how-to",
+        [NoteKind.Source] = "source",
+    };
 
     public static string Print(Note note)
     {
         var facts = new Dictionary<string, string>
         {
-            ["kind"] = note.Source is null ? "thought" : Source,
-            ["medium"] = note.Source?.Medium ?? string.Empty,
-            ["author"] = note.Source?.Author ?? string.Empty,
-            ["year"] = note.Source?.Year ?? string.Empty,
+            ["kind"] = Kinds[note.Kind],
+            ["description"] = note.Description,
+            ["medium"] = note.Source.Medium,
+            ["author"] = note.Source.Author,
+            ["year"] = note.Source.Year,
             ["created"] = UtcTime.Print(note.Created),
             ["changed"] = UtcTime.Print(note.Changed),
             ["former names"] = string.Join(FormerNamesSeparator, note.FormerNames),
         };
+        return new HeadedText(facts, PrintBody(note)).Print();
+    }
+
+    public static string PrintBody(Note note)
+    {
         IEnumerable<string> parts = [TitleStart + note.Name.ReplaceLineEndings(" "), note.Text.ReplaceLineEndings("\n").Trim('\n')];
         if (note.Links.Count > 0)
         {
             parts = [.. parts, LinksTitle, string.Join('\n', note.Links.Select(LinkMarkdown.Print))];
         }
 
-        return new HeadedText(facts, string.Join("\n\n", parts.Where(part => part.Length > 0))).Print();
+        return string.Join("\n\n", parts.Where(part => part.Length > 0));
     }
 
     public static Note Read(string id, string markdown)
@@ -39,10 +53,12 @@ public static class NoteMarkdown
         {
             Id = id,
             Name = name,
+            Kind = Kinds.FirstOrDefault(kind => kind.Value == headed.Get("kind")).Key,
+            Description = headed.Get("description"),
             Text = text,
             Links = links,
             FormerNames = headed.Get("former names").Split(FormerNamesSeparator, StringSplitOptions.RemoveEmptyEntries),
-            Source = headed.Get("kind") == Source ? new SourceDetails(headed.Get("medium"), headed.Get("author"), headed.Get("year")) : null,
+            Source = new SourceDetails(headed.Get("medium"), headed.Get("author"), headed.Get("year")),
             Created = UtcTime.Read(headed.Get("created")),
             Changed = UtcTime.Read(headed.Get("changed")),
         };

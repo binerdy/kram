@@ -16,10 +16,8 @@ public sealed record NoteItem(Note Note)
     {
         get
         {
-            var details = this.Note.Source is { } source
-                ? string.Join(" · ", new[] { source.Medium, source.Author, source.Year }.Where(detail => detail.Length > 0))
-                : LinkMarkdown.WithoutIds(string.Join(" · ", SourceLine.ReadAll(this.Note.Text)));
-            var text = details.Length > 0 ? details : MarkdownReader.ReadPlain(this.Note.Text);
+            var source = this.Note.Source.IsEmpty ? LinkMarkdown.WithoutIds(string.Join(" · ", SourceLine.ReadAll(this.Note.Text))) : this.Note.Source.ToString();
+            var text = new[] { this.Note.Description, source }.FirstOrDefault(known => known.Length > 0) ?? MarkdownReader.ReadPlain(this.Note.Text);
             return text[..Math.Min(text.Length, LongestExcerpt)];
         }
     }

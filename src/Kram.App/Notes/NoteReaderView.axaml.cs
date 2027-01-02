@@ -45,9 +45,14 @@ public sealed partial class NoteReaderView : UserControl
 
     private async Task FollowAsync(string target)
     {
+        var reader = this.DataContext as NoteReader;
         if (LinkWords.NoteIn(target) is { } id)
         {
-            (this.DataContext as NoteReader)?.OpenCommand.Execute(id);
+            reader?.OpenCommand.Execute(id);
+        }
+        else if (target[0] == '#')
+        {
+            reader?.Page.ListTag(target[1..]);
         }
         else if (Uri.TryCreate(target, UriKind.Absolute, out var address) && (address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeHttp))
         {

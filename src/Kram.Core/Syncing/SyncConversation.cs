@@ -5,7 +5,7 @@ namespace Kram.Core.Syncing;
 // Brings two linked devices to the same state. The caller puts everything together, so the two can never come to different results.
 internal sealed class SyncConversation(SecureChannel channel, LinkedDevice device, string myId, string myName, DeviceList devices, SharedNotes notes, IOwner owner)
 {
-    private const int SpokenProtocol = 1;
+    private const int SpokenProtocol = 2;
     private const int ItemsAtOnce = 50;
 
     private readonly AgreedTexts agreed = devices.AgreedWith(device.Id);

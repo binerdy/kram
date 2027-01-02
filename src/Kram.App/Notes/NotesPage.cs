@@ -19,6 +19,20 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     [ObservableProperty]
     public partial string Search { get; set; } = string.Empty;
 
+    public IReadOnlyList<Option<NoteKind?>> Kinds { get; } = [AnyKind, .. Enum.GetValues<NoteKind>().Select(kind => new Option<NoteKind?>(KindWords.NameOf(kind), kind))];
+
+    [ObservableProperty]
+    public partial Option<NoteKind?>? Kind { get; set; } = AnyKind;
+
+    [ObservableProperty]
+    public partial IReadOnlyList<Option<string>> Tags { get; private set; } = [AnyTag];
+
+    [ObservableProperty]
+    public partial Option<string>? Tag { get; set; } = AnyTag;
+
+    [ObservableProperty]
+    public partial bool HasFilters { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     public partial IReadOnlyList<NoteItem> Items { get; private set; } = [];
@@ -48,6 +62,12 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     public bool HasToDecide => workspace.Open.ToDecide.Count > 0;
 
     public bool CanGoBack => this.visited.Count > 0 || this.Pane is Comparison || (this.IsNarrow && this.Pane is not null);
+
+    private static Option<NoteKind?> AnyKind => new(Texts.Get("notes.anyKind"), null);
+
+    private static Option<string> AnyTag => new(Texts.Get("notes.anyTag"), string.Empty);
+
+    private string WantedTag => this.Tag?.Value ?? string.Empty;
 
     public override void Refresh()
     {
@@ -96,6 +116,20 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         }
     }
 
+    // Everything with this tag. Without room for both, the list takes the place of the note.
+    public void ListTag(string tag)
+    {
+        this.Search = string.Empty;
+        this.Kind = this.Kinds[0];
+        this.Tag = this.Tags.FirstOrDefault(known => known.Value.Equals(tag, StringComparison.OrdinalIgnoreCase)) ?? this.Tags[0];
+        if (this.IsNarrow && this.Pane is NoteReader reader)
+        {
+            this.visited.Push(reader.Note.Id);
+            this.Pane = null;
+            this.List();
+        }
+    }
+
     public void ShowNothing()
     {
         this.visited.Clear();
@@ -107,7 +141,12 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     private void Decide() => this.Compare(workspace.Open.ToDecide[0].NoteId);
 
     [RelayCommand]
-    private void NewThought() => this.Edit(new Note { Name = this.IsEmpty ? this.Search.Trim() : string.Empty });
+    private void NewThought() => this.Edit(new Note
+    {
+        Name = this.IsEmpty ? this.Search.Trim() : string.Empty,
+        Kind = this.Kind?.Value ?? NoteKind.Thought,
+        Text = this.WantedTag.Length > 0 ? $"#{this.WantedTag} " : string.Empty,
+    });
 
     [RelayCommand]
     private void Back()
@@ -143,6 +182,10 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     }
 
     partial void OnSearchChanged(string value) => this.List();
+
+    partial void OnKindChanged(Option<NoteKind?>? value) => this.ListAnew();
+
+    partial void OnTagChanged(Option<string>? value) => this.ListAnew();
 
     partial void OnSelectedChanged(NoteItem? value)
     {
@@ -200,13 +243,41 @@ public sealed partial class NotesPage(Workspace workspace) : Page
         this.List();
     }
 
+    private void ListAnew()
+    {
+        if (!this.isFollowing)
+        {
+            this.List();
+        }
+    }
+
     private void List()
     {
         this.isFollowing = true;
-        this.Items = [.. NoteSearch.Find(workspace.Open.Notebook.All, this.Search).Select(note => new NoteItem(note))];
+        var all = workspace.Open.Notebook.All;
+        this.ListTags(all);
+        this.Items = [.. NoteSearch.Find(all.Where(this.IsWanted), this.Search).Select(note => new NoteItem(note))];
         this.Selected = this.Pane is NoteReader reader ? this.Items.FirstOrDefault(item => item.Id == reader.Note.Id) : null;
         this.isFollowing = false;
         this.OnPropertyChanged(nameof(this.ToDecide));
         this.OnPropertyChanged(nameof(this.HasToDecide));
+    }
+
+    private bool IsWanted(Note note) =>
+        (this.Kind?.Value is not { } kind || note.Kind == kind) && (this.WantedTag.Length == 0 || NoteTags.Has(note, this.WantedTag));
+
+    // The box forgets its choice when it gets new tags, so the choice is made again. A tag nobody uses any more is none.
+    private void ListTags(IReadOnlyCollection<Note> all)
+    {
+        var wanted = this.Tag;
+        IReadOnlyList<Option<string>> tags = [AnyTag, .. NoteTags.UsedIn(all).Order(StringComparer.CurrentCultureIgnoreCase).Select(tag => new Option<string>($"#{tag}", tag))];
+        if (tags.Count != this.Tags.Count || tags.Except(this.Tags).Any())
+        {
+            this.Tags = tags;
+            this.Tag = null;
+            this.Tag = tags.FirstOrDefault(tag => tag == wanted) ?? tags[0];
+        }
+
+        this.HasFilters = tags.Count > 1 || this.Kind?.Value is not null || all.Any(note => note.Kind != NoteKind.Thought);
     }
 }

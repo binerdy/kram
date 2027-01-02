@@ -60,17 +60,29 @@ public sealed class MergingTests
     public void Each_device_may_change_another_part_of_a_note()
     {
         var before = new Note { Id = "a-1", Name = "Menhir", Text = "A stone.", Links = [new Link(LinkKind.PartOf, "stones-1", "Stones")], Changed = Morning };
-        var mine = before.Rename("Standing stone") with { Changed = Morning.AddHours(2) };
-        var theirs = before.LinkTo(new Link(LinkKind.Related, "dolmen-1", "Dolmen")).Unlink(before.Links[0]) with { Text = "A tall stone.", Changed = Morning.AddHours(1) };
+        var mine = before.Rename("Standing stone") with { Kind = NoteKind.Principle, Changed = Morning.AddHours(2) };
+        var theirs = before.LinkTo(new Link(LinkKind.Related, "dolmen-1", "Dolmen")).Unlink(before.Links[0]) with { Text = "A tall stone.", Description = "Old and tall.", Changed = Morning.AddHours(1) };
 
         var (notes, isConflict) = NoteMerge.Combine(before, mine, theirs);
 
         Assert.False(isConflict);
         Assert.Equal("Standing stone", notes.Mine.Name);
+        Assert.Equal((NoteKind.Principle, "Old and tall."), (notes.Mine.Kind, notes.Mine.Description));
         Assert.Equal(["Menhir"], notes.Mine.FormerNames);
         Assert.Equal("A tall stone.", notes.Mine.Text);
         Assert.Equal("dolmen-1", Assert.Single(notes.Mine.Links).To);
         Assert.Equal(Morning.AddHours(2), notes.Mine.Changed);
+    }
+
+    [Fact]
+    public void Two_different_descriptions_are_for_the_person_to_decide()
+    {
+        var before = new Note { Id = "a-1", Name = "Menhir", Text = "A stone." };
+
+        var (notes, isConflict) = NoteMerge.Combine(before, before with { Description = "Tall." }, before with { Description = "Old." });
+
+        Assert.True(isConflict);
+        Assert.Equal(("Tall.", "Old."), (notes.Mine.Description, notes.Theirs.Description));
     }
 
     [Fact]

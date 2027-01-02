@@ -1,6 +1,7 @@
 ﻿using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Kram.App.Foundation;
 using Kram.Core.Notes;
 using Kram.Core.Tidying;
 
@@ -23,12 +24,15 @@ public sealed partial class NoteEditor : ObservableObject
         this.page = page;
         this.original = note;
         this.saved = note;
-        this.Picker = new LinkPicker(page.Workspace.Open.Notebook);
+        var notebook = page.Workspace.Open.Notebook;
+        this.Picker = new Picker(before => TagOffers.Find(notebook, before, this.Id), before => LinkOffers.Find(notebook, before, this.Id));
         this.Name = note.Name;
+        this.Kind = this.Kinds.First(kind => kind.Value == note.Kind);
+        this.Description = note.Description;
         this.Text = note.Text;
-        this.Medium = note.Source?.Medium ?? string.Empty;
-        this.Author = note.Source?.Author ?? string.Empty;
-        this.Year = note.Source?.Year ?? string.Empty;
+        this.Medium = note.Source.Medium;
+        this.Author = note.Source.Author;
+        this.Year = note.Source.Year;
         this.rest = new DispatcherTimer { Interval = Pause };
         this.rest.Tick += (_, _) => this.Rest();
         this.PropertyChanged += (_, change) =>
@@ -41,16 +45,25 @@ public sealed partial class NoteEditor : ObservableObject
         };
     }
 
-    public LinkPicker Picker { get; }
+    public Picker Picker { get; }
+
+    public IReadOnlyList<Option<NoteKind>> Kinds { get; } = [.. Enum.GetValues<NoteKind>().Select(kind => new Option<NoteKind>(KindWords.NameOf(kind), kind))];
 
     public string Id => this.saved.Id;
 
     public bool IsNew => this.original.Id.Length == 0;
 
-    public bool IsSource => this.original.Source is not null;
+    public bool IsSource => this.Kind.Value == NoteKind.Source || !this.original.Source.IsEmpty;
 
     [ObservableProperty]
     public partial string Name { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSource))]
+    public partial Option<NoteKind> Kind { get; set; }
+
+    [ObservableProperty]
+    public partial string Description { get; set; }
 
     [ObservableProperty]
     public partial string Text { get; set; }
@@ -77,16 +90,18 @@ public sealed partial class NoteEditor : ObservableObject
         Id = this.saved.Id,
         Created = this.saved.Created,
         Changed = this.saved.Changed,
+        Kind = this.Kind.Value,
+        Description = this.Description.ReplaceLineEndings(" ").Trim(),
         Text = this.Text.ReplaceLineEndings("\n").Trim('\n'),
-        Source = this.IsSource ? new SourceDetails(this.Medium.Trim(), this.Author.Trim(), this.Year.Trim()) : null,
+        Source = new SourceDetails(this.Medium.Trim(), this.Author.Trim(), this.Year.Trim()),
     };
 
     public void Save()
     {
         this.rest.Stop();
         var current = this.Current;
-        var isWorthKeeping = current.Id.Length > 0 || current.Name.Length > 0 || (current.Text.Length > 0 && current.Text != this.original.Text);
-        var isChanged = current.Name != this.saved.Name || current.Text != this.saved.Text || current.Source != this.saved.Source || current.Id.Length == 0;
+        var isWorthKeeping = current.Id.Length > 0 || current.Name.Length > 0 || current.Description.Length > 0 || (current.Text.Length > 0 && current.Text != this.original.Text);
+        var isChanged = current.Id.Length == 0 || WhatIsWritten(current) != WhatIsWritten(this.saved);
         if (isWorthKeeping && isChanged)
         {
             this.saved = this.page.Workspace.Open.Notebook.Save(current);
@@ -118,11 +133,16 @@ public sealed partial class NoteEditor : ObservableObject
         }
 
         this.Name = note.Name;
-        this.Medium = note.Source?.Medium ?? string.Empty;
-        this.Author = note.Source?.Author ?? string.Empty;
-        this.Year = note.Source?.Year ?? string.Empty;
+        this.Kind = this.Kinds.First(kind => kind.Value == note.Kind);
+        this.Description = note.Description;
+        this.Medium = note.Source.Medium;
+        this.Author = note.Source.Author;
+        this.Year = note.Source.Year;
         this.OnPropertyChanged(nameof(this.IsSource));
     }
+
+    private static (string Name, NoteKind Kind, string Description, string Text, SourceDetails Source) WhatIsWritten(Note note) =>
+        (note.Name, note.Kind, note.Description, note.Text, note.Source);
 
     [RelayCommand]
     private void Finish()

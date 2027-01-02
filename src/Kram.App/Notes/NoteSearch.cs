@@ -10,7 +10,7 @@ public static class NoteSearch
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         static bool Has(string where, string word) => where.Contains(word, StringComparison.CurrentCultureIgnoreCase);
         static string NamesOf(Note note) => string.Join(' ', note.FormerNames.Append(note.Name));
-        static string AllOf(Note note) => $"{NamesOf(note)} {note.Source?.Author} {note.Source?.Medium} {note.Source?.Year} {note.Text}";
+        static string AllOf(Note note) => $"{NamesOf(note)} {note.Description} {note.Source} {note.Text}";
 
         return words.Length == 0
             ? [.. notes.OrderByDescending(note => note.Changed)]
