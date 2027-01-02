@@ -58,6 +58,8 @@
   "notes.title": "Notes",
   "notes.search": "Search",
   "notes.newThought": "New thought",
+  "notes.fold": "Hide what belongs to “{0}”",
+  "notes.unfold": "Show what belongs to “{0}”",
   "notes.none": "Nothing here yet.",
   "notes.pick": "Pick a note, or write down what you learned today.",
   "notes.anyKind": "All types",

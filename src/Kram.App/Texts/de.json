@@ -58,6 +58,8 @@
   "notes.title": "Notizen",
   "notes.search": "Suchen",
   "notes.newThought": "Neuer Gedanke",
+  "notes.fold": "Notizen unter «{0}» ausblenden",
+  "notes.unfold": "Notizen unter «{0}» anzeigen",
   "notes.none": "Noch nichts hier.",
   "notes.pick": "Wähle eine Notiz, oder schreib auf, was du heute gelernt hast.",
   "notes.anyKind": "Alle Arten",

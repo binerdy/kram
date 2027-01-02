@@ -13,6 +13,15 @@
       <Setter Property="Grid.Column" Value="0" />
       <Setter Property="Grid.ColumnSpan" Value="2" />
     </Style>
+    <Style Selector="TextBlock.item">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock.item.topic">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Path.icon.chevron.folded">
+      <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+    </Style>
   </UserControl.Styles>
   <Grid ColumnDefinitions="270,*">
     <Border Classes="list" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="12,16,12,0" IsVisible="{Binding ShowsList}">
@@ -31,13 +40,21 @@
         </StackPanel>
         <Panel>
           <TextBlock Classes="soft" Text="{f:Text notes.none}" IsVisible="{Binding IsEmpty}" Margin="8,12" />
-          <ListBox Classes="plain" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox x:Name="NoteList" Classes="plain" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="notes:NoteItem">
-                <StackPanel>
-                  <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="soft" Text="{Binding Detail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+              <DataTemplate x:DataType="notes:NoteRow">
+                <Grid ColumnDefinitions="*,Auto" Margin="{Binding Indent}">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="item" Classes.topic="{Binding IsTopic}" Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="soft" Text="{Binding Detail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetail}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="quiet small" Padding="8,2,4,2" Margin="6,-8,-8,-8" Command="{Binding $parent[notes:NotesView].((notes:NotesPage)DataContext).FoldCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsTopic}" ToolTip.Tip="{Binding FoldName}" AutomationProperties.Name="{Binding FoldName}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                      <TextBlock Classes="soft" Text="{Binding Beneath}" VerticalAlignment="Center" />
+                      <Path Classes="icon soft chevron" Classes.folded="{Binding IsFolded}" Data="{StaticResource IconDown}" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>

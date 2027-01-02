@@ -26,7 +26,7 @@ Every note can say a little about itself. All of it is optional:
 - **Tags:** ordinary words in the text with `#` in front, such as `#exam`. Kram offers the ones you already use, so the same thing does not get two tags. They are for what a note is *for*. What it is *about* stays a *part of* link.
 - **Last change:** Kram keeps it by itself.
 
-The list can be narrowed to one type and one tag. Tapping a tag shows every note that has it.
+The list shows topics like folders: first the topics with what is part of them, which can be folded, then the notes without a topic, newest first. It can be narrowed to one type and one tag; then, and while searching, it is a plain list. Tapping a tag shows every note that has it.
 
 **Link.** A link says how two notes belong together:
 

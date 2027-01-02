@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kram.App.Chess;
 using Kram.App.Foundation;
@@ -36,10 +37,10 @@ public sealed partial class NotesPage(Workspace workspace) : Page
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
-    public partial IReadOnlyList<NoteItem> Items { get; private set; } = [];
+    public partial ObservableCollection<NoteRow> Items { get; private set; } = [];
 
     [ObservableProperty]
-    public partial NoteItem? Selected { get; set; }
+    public partial NoteRow? Selected { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNothingOpen), nameof(ShowsList), nameof(ShowsPane), nameof(CanGoBack))]
@@ -69,6 +70,9 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     private static Option<string> AnyTag => new(Texts.Get("notes.anyTag"), string.Empty);
 
     private string WantedTag => this.Tag?.Value ?? string.Empty;
+
+    // Who looks for something wants the best match first, wherever it belongs.
+    private bool IsLooking => this.Search.Trim().Length > 0 || this.Kind?.Value is not null || this.WantedTag.Length > 0;
 
     public override void Refresh()
     {
@@ -147,6 +151,28 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     }
 
     [RelayCommand]
+    public void Fold(NoteRow topic)
+    {
+        topic.IsFolded = !topic.IsFolded;
+        workspace.Open.Folded.Set(topic.Id, topic.IsFolded);
+        var place = this.Items.IndexOf(topic) + 1;
+        if (topic.IsFolded)
+        {
+            while (place < this.Items.Count && this.Items[place].Depth > topic.Depth)
+            {
+                this.Items.RemoveAt(place);
+            }
+        }
+        else
+        {
+            foreach (var row in new NoteOutline(workspace.Open.Web, workspace.Open.Folded).ReadBeneath(topic))
+            {
+                this.Items.Insert(place++, row);
+            }
+        }
+    }
+
+    [RelayCommand]
     private void Decide() => this.Compare(workspace.Open.ToDecide[0].NoteId);
 
     [RelayCommand]
@@ -199,7 +225,7 @@ public sealed partial class NotesPage(Workspace workspace) : Page
 
     partial void OnTagChanged(Option<string>? value) => this.ListAnew();
 
-    partial void OnSelectedChanged(NoteItem? value)
+    partial void OnSelectedChanged(NoteRow? value)
     {
         if (!this.isFollowing && value is not null)
         {
@@ -266,10 +292,13 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     private void List()
     {
         this.isFollowing = true;
+        var before = this.Selected?.Place;
         var all = workspace.Open.Notebook.All;
         this.ListTags(all);
-        this.Items = [.. NoteSearch.Find(all.Where(this.IsWanted), this.Search).Select(note => new NoteItem(note))];
-        this.Selected = this.Pane is NoteReader reader ? this.Items.FirstOrDefault(item => item.Id == reader.Note.Id) : null;
+        this.Items = [.. this.IsLooking
+            ? NoteSearch.Find(all.Where(this.IsWanted), this.Search).Select(note => new NoteRow(note, [], 0, isFolded: false))
+            : new NoteOutline(workspace.Open.Web, workspace.Open.Folded).ReadAll(all)];
+        this.Selected = this.Pane is NoteReader reader ? this.Items.Where(row => row.Id == reader.Note.Id).OrderByDescending(row => row.Place == before).FirstOrDefault() : null;
         this.isFollowing = false;
         this.OnPropertyChanged(nameof(this.ToDecide));
         this.OnPropertyChanged(nameof(this.HasToDecide));

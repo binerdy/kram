@@ -1,4 +1,5 @@
-﻿using Kram.App.Settings;
+﻿using Kram.App.Notes;
+using Kram.App.Settings;
 using Kram.Core.Foundation.Sealing;
 using Kram.Core.Foundation.Storage;
 using Kram.Core.Links;
@@ -41,6 +42,7 @@ public sealed class OpenKram : IDisposable
         this.Plan = new StudyPlan(this.Cards, answers, time);
         this.Moves = new MoveMemory(answers, time);
         this.Service = new ServiceFile(In("service", isShared: false));
+        this.Folded = new FoldedTopics(In("folded", isShared: false));
         this.Devices = new DeviceList(Path.Combine(folder, "devices"), key.For("devices"));
         this.Shared = new SharedNotes([new NoteShelf(this.Notebook), new CardShelf(this.Cards), new AnswerShelf(answers), new VersionShelf(this.Versions)]);
         this.Web = new LinkWeb(this.Notebook.All);
@@ -72,6 +74,8 @@ public sealed class OpenKram : IDisposable
     public DeviceList Devices { get; }
 
     public ServiceFile Service { get; }
+
+    public FoldedTopics Folded { get; }
 
     public SharedNotes Shared { get; }
 

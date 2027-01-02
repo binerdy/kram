@@ -25,6 +25,8 @@ public sealed class LinkWeb
     public IReadOnlyList<Neighbour> Around(string id) =>
         [.. this.neighbours[id].DistinctBy(neighbour => (neighbour.Note.Id, neighbour.Side)).OrderBy(neighbour => neighbour.Note.Name, StringComparer.CurrentCultureIgnoreCase)];
 
+    public IReadOnlyList<Note> PartsOf(string id) => [.. this.parts[id].Distinct().Select(part => this.notes[part]).OrderBy(note => note.Name, StringComparer.CurrentCultureIgnoreCase)];
+
     // Everything that is part of this note, and part of those parts, down to the last one.
     public IReadOnlySet<string> Beneath(string id) => Follow(id, this.parts);
 
