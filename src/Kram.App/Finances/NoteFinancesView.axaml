@@ -1,0 +1,139 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:f="using:Kram.App.Foundation"
+  xmlns:finances="using:Kram.App.Finances"
+  x:Class="Kram.App.Finances.NoteFinancesView"
+  x:DataType="finances:NoteFinances"
+  IsVisible="{Binding IsHere}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Bank" Color="#257DE0" />
+          <SolidColorBrush x:Key="Investments" Color="#E2662A" />
+          <SolidColorBrush x:Key="PensionFund" Color="#00A888" />
+          <SolidColorBrush x:Key="Pillar3a" Color="#6A4CE2" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Bank" Color="#338CED" />
+          <SolidColorBrush x:Key="Investments" Color="#E76624" />
+          <SolidColorBrush x:Key="PensionFund" Color="#00A888" />
+          <SolidColorBrush x:Key="Pillar3a" Color="#9887EF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border.key">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <StackPanel Spacing="16" IsVisible="{Binding IsReading}">
+      <TextBlock Text="{f:Text finance.empty}" IsVisible="{Binding IsEmpty}" />
+      <StackPanel Spacing="2" IsVisible="{Binding !IsEmpty}">
+        <TextBlock Classes="soft" Text="{Binding Title}" />
+        <TextBlock Text="{Binding Wealth}" FontSize="34" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Change}" IsVisible="{Binding Change, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+      <Border Classes="card" IsVisible="{Binding Missing, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Text="{Binding Missing}" />
+      </Border>
+
+      <StackPanel Spacing="10" IsVisible="{Binding HasChart}">
+        <Grid RowDefinitions="160,20">
+          <Panel DataContext="{Binding Chart}" VerticalAlignment="Bottom" Height="{x:Static finances:WealthChart.Height}" x:DataType="finances:WealthChart">
+            <StackPanel VerticalAlignment="Bottom" Height="{Binding LineHeight}">
+              <Border Height="1" Background="{DynamicResource Line}" />
+            </StackPanel>
+          </Panel>
+          <ItemsControl ItemsSource="{Binding Chart.Bars}" Grid.RowSpan="2" VerticalAlignment="Top">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="finances:YearBar">
+                <Button Classes="quiet" Command="{Binding $parent[finances:NoteFinancesView].((finances:NoteFinances)DataContext).WriteCommand}" CommandParameter="{Binding Year}" Padding="0" CornerRadius="4" VerticalAlignment="Top" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Bottom" ToolTip.Tip="{Binding Summary}" AutomationProperties.Name="{Binding Summary}">
+                  <Grid RowDefinitions="160,20">
+                    <Border CornerRadius="4,4,0,0" ClipToBounds="True" VerticalAlignment="Bottom" MaxWidth="24" Margin="1,0">
+                      <StackPanel MinWidth="24">
+                        <Border Background="{DynamicResource Pillar3a}" Height="{Binding Pillar3a}" IsVisible="{Binding Pillar3a}" />
+                        <Panel Height="{Binding PensionFund}" IsVisible="{Binding PensionFund}"><Border Background="{DynamicResource PensionFund}" Margin="0,2,0,0" /></Panel>
+                        <Panel Height="{Binding Investments}" IsVisible="{Binding Investments}"><Border Background="{DynamicResource Investments}" Margin="0,2,0,0" /></Panel>
+                        <Panel Height="{Binding Bank}" IsVisible="{Binding Bank}"><Border Background="{DynamicResource Bank}" Margin="0,2,0,0" /></Panel>
+                      </StackPanel>
+                    </Border>
+                    <TextBlock Grid.Row="1" Classes="soft" FontSize="12" Text="{Binding Label}" TextWrapping="NoWrap" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <WrapPanel ItemSpacing="16" LineSpacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key" Background="{DynamicResource Bank}" /><TextBlock Classes="soft" Text="{f:Text finance.Bank}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key" Background="{DynamicResource Investments}" /><TextBlock Classes="soft" Text="{f:Text finance.Investments}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key" Background="{DynamicResource PensionFund}" /><TextBlock Classes="soft" Text="{f:Text finance.PensionFund}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="key" Background="{DynamicResource Pillar3a}" /><TextBlock Classes="soft" Text="{f:Text finance.Pillar3a}" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="14" Height="1" Background="{DynamicResource InkSoft}" VerticalAlignment="Center" /><TextBlock Classes="soft" Text="{Binding Chart.LineLabel}" /></StackPanel>
+        </WrapPanel>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="finances:YearRow">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+              <Button Classes="row" Command="{Binding $parent[finances:NoteFinancesView].((finances:NoteFinances)DataContext).WriteCommand}" CommandParameter="{Binding Year}" Padding="4,10">
+                <StackPanel Spacing="2">
+                  <Grid ColumnDefinitions="56,Auto,*">
+                    <TextBlock Text="{Binding Year}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{Binding Wealth}" FontWeight="Medium" />
+                    <TextBlock Grid.Column="2" Text="{Binding Change}" TextAlignment="Right" />
+                  </Grid>
+                  <TextBlock Classes="soft" Text="{Binding Parts}" />
+                </StackPanel>
+              </Button>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Classes="primary" Command="{Binding AddYearCommand}" Content="{f:Text finance.addYear}" />
+      <TextBlock Classes="soft" Text="{f:Text finance.privacy}" />
+    </StackPanel>
+
+    <StackPanel Spacing="16" IsVisible="{Binding !IsReading}">
+      <StackPanel Classes="form" Spacing="8">
+        <TextBlock Text="{f:Text finance.year}" />
+        <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding Year}" AutomationProperties.Name="{f:Text finance.year}" MaxWidth="160" HorizontalAlignment="Left" MinWidth="120" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Form.Groups}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="18" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="finances:KindGroup">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="quiet small" Command="{Binding AddCommand}" Content="{f:Text finance.addAccount}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="finances:BalanceRow">
+                    <Grid ColumnDefinitions="3*,2*" ColumnSpacing="8">
+                      <TextBox Text="{Binding Name}" PlaceholderText="{Binding $parent[ItemsControl].((finances:KindGroup)DataContext).Example}" AutomationProperties.Name="{f:Text finance.accountName}" />
+                      <TextBox Grid.Column="1" Text="{Binding Amount}" PlaceholderText="{Binding Hint}" TextAlignment="Right" AutomationProperties.Name="{f:Text finance.amount}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="soft" Text="{f:Text finance.formHelp}" />
+      <Button Classes="primary" Command="{Binding FinishCommand}" Content="{f:Text done}" />
+    </StackPanel>
+  </Panel>
+</UserControl>

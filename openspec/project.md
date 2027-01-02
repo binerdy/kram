@@ -37,7 +37,7 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
   -------------------------------------------
        Notes   Links   Models   Opening           what Kram is made of
   -------------------------------------------
-            Chess   Foundation                       knows nothing about Kram
+        Chess   Finances   Foundation                knows nothing about Kram
 ```
 
 - `Kram.Core`: everything without a user interface
@@ -66,6 +66,11 @@ The higher, the more specific. The lower, the more general. A layer uses only wh
 - `Theory` puts several games together by position, not by order of moves.
 - The id of a position is made from the position itself. So its flashcard and all tries on every device share one history, `MoveMemory`. It uses the same `answers` and the same `Schedule` as other cards.
 - `ChessPractice` draws replies and positions by chance, weighted by `MoveMemory.NeedFor`.
+
+## Finances
+
+- A `finance` block holds one line per year and account: `2026;Bank;48200.50;UBS`. Two devices can fill in different accounts at the same time. Lines that `Ledger` cannot read stay as they are.
+- `Note.Words`, the only text an AI gets, leaves the block out like every `ExtraText`.
 
 ## Exporting
 

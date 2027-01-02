@@ -28,7 +28,7 @@ public sealed class ChessExtra : IExtra
 
     public string StartName => Texts.Get("chess.import");
 
-    public Page Start(Workspace workspace) => new ImportPage(workspace);
+    public void Start(Workspace workspace) => workspace.Navigator.Go(new ImportPage(workspace));
 
     public NotePart ShowIn(NoteReader reader) => new NoteGames(reader);
 

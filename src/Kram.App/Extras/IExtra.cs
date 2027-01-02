@@ -1,5 +1,4 @@
 ﻿using Avalonia.Controls.Templates;
-using Kram.App.Foundation;
 using Kram.App.Frame;
 using Kram.App.Notes;
 using Kram.Core.Remembering;
@@ -21,10 +20,10 @@ public interface IExtra
     // How its pages, parts of notes and tasks look.
     IEnumerable<IDataTemplate> Views { get; }
 
-    // What the button above the notes says that leads to its first page.
+    // What the button above the notes says that leads into the extra.
     string StartName { get; }
 
-    Page Start(Workspace workspace);
+    void Start(Workspace workspace);
 
     NotePart ShowIn(NoteReader reader);
 

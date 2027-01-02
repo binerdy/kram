@@ -42,7 +42,7 @@ A link is written down once, in the note where you made it. Kram shows it from t
 
 **Remember.** Pick a note or a topic and Kram drafts flashcards from it. You check them, then Kram reminds you to go through them. A card you know well comes back after a longer and longer time, but never stops coming back. A daily limit keeps it doable when there are thousands of cards.
 
-**Play.** Some things are learned by doing them. This is for extras, which you add in the settings. The first is [chess](#chess).
+**Play.** Some things are learned by doing them. This is for extras, which you add in the settings. The first two are [chess](#chess) and [finances](#finances).
 
 ## Extras
 
@@ -71,6 +71,16 @@ Kram remembers every position on its own. What you get wrong comes up more often
 - If several moves are written down as good, each of them is right. Moves marked as mistakes are never asked for.
 - A topic practises all games beneath it together. The same position counts once, whatever order of moves led there.
 - Right is what the games say. Kram does not judge moves by itself.
+
+## Finances
+
+An [extra](#extras) that shows how your wealth changes from year to year. You enter what each account held at the end of a year, nothing else.
+
+- **Accounts:** bank accounts, investments such as the total of a Swissquote portfolio, pension fund and pillar 3a. Together they are your wealth.
+- **No AHV:** it keeps no savings for anyone, so there is no balance to enter. What matters there is having no gaps, and that fits as a sentence in the note.
+- **See:** the wealth at the end of the latest year, a bar for every year, and how much it changed.
+- **Going back is quick:** a new year starts with the accounts of the year next to it. An account that stood at 0 is closed and not asked for again.
+- Everything stands in one note, encrypted and synced like any other. An AI never gets to see the numbers.
 
 ## Instead of one big graph
 

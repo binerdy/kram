@@ -187,7 +187,7 @@ public sealed partial class NotesPage(Workspace workspace) : Page
     });
 
     [RelayCommand]
-    private void StartExtra(IExtra extra) => workspace.Navigator.Go(extra.Start(workspace));
+    private void StartExtra(IExtra extra) => extra.Start(workspace);
 
     [RelayCommand]
     private void Back()

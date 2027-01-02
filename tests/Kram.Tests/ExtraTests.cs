@@ -52,8 +52,10 @@ public sealed class ExtraTests : IDisposable
         workspace.Navigator.Start(settings);
         window.Height = 1900;
         Save(window, $"extra-{language}-01-settings-off");
-        settings.AddOrRemoveCommand.Execute(Assert.Single(settings.Extras));
-        Assert.True(Assert.Single(settings.Extras).IsOn);
+        ExtraRow Row() => settings.Extras.Single(row => row.Extra == Chess);
+        Assert.DoesNotContain(settings.Extras, row => row.IsOn);
+        settings.AddOrRemoveCommand.Execute(Row());
+        Assert.True(Row().IsOn);
         Save(window, $"extra-{language}-02-settings-on");
         window.Height = height;
 
